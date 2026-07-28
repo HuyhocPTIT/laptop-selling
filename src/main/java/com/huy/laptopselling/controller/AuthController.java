@@ -1,0 +1,84 @@
+package com.huy.laptopselling.controller;
+
+import com.huy.laptopselling.dto.AuthResponseDTO;
+import com.huy.laptopselling.dto.LoginDTO;
+import com.huy.laptopselling.dto.RegisterRequestDTO;
+import com.huy.laptopselling.entity.Role;
+import com.huy.laptopselling.entity.User;
+import com.huy.laptopselling.exception.BadRequestException;
+import com.huy.laptopselling.repository.RoleRepository;
+import com.huy.laptopselling.repository.UserRepository;
+import com.huy.laptopselling.security.JwtTokenProvider;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/auth")
+public class AuthController {
+    @Autowired
+    private AuthenticationManager authenticationManager;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private RoleRepository roleRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private JwtTokenProvider tokenProvider;
+
+    @PostMapping("/register")
+    public ResponseEntity<String> registerUser(@RequestBody RegisterRequestDTO dto) {
+        if (userRepository.existsByUsername(dto.getUsername())) {
+            throw new BadRequestException("Username is already taken");
+        }
+
+        if (userRepository.existsByEmail(dto.getEmail())) {
+            throw new BadRequestException("Email is already in use");
+        }
+
+        User user = new User();
+        user.setUsername(dto.getUsername());
+        user.setPassword(passwordEncoder.encode(dto.getPassword()));
+        user.setEmail(dto.getEmail());
+        user.setFullName(dto.getFullName());
+        user.setPhone(dto.getPhone());
+        user.setAddress(dto.getAddress());
+
+        Role userRole = roleRepository.findByRoleName("CUSTOMER")
+                .orElseGet(() -> {
+                    Role role = new Role();
+                    role.setRoleName("CUSTOMER");
+                    return roleRepository.save(role);
+                });
+        user.setRole(userRole);
+        userRepository.save(user);
+        return ResponseEntity.ok("User registered successfully");
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<AuthResponseDTO> authenticateUser(@RequestBody LoginDTO loginDTO) {
+        Authentication authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                        loginDTO.getUsername(),
+                        loginDTO.getPassword()
+                )
+        );
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+
+        String jwt = tokenProvider.generateToken(authentication);
+        return ResponseEntity.ok(new AuthResponseDTO(jwt));
+    }
+}
