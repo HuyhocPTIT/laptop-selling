@@ -9,6 +9,7 @@ import com.huy.laptopselling.exception.BadRequestException;
 import com.huy.laptopselling.repository.RoleRepository;
 import com.huy.laptopselling.repository.UserRepository;
 import com.huy.laptopselling.security.JwtTokenProvider;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -40,7 +41,7 @@ public class AuthController {
     private JwtTokenProvider tokenProvider;
 
     @PostMapping("/register")
-    public ResponseEntity<String> registerUser(@RequestBody RegisterRequestDTO dto) {
+    public ResponseEntity<String> registerUser(@Valid @RequestBody RegisterRequestDTO dto) {
         if (userRepository.existsByUsername(dto.getUsername())) {
             throw new BadRequestException("Username is already taken");
         }
@@ -69,7 +70,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponseDTO> authenticateUser(@RequestBody LoginDTO loginDTO) {
+    public ResponseEntity<AuthResponseDTO> authenticateUser(@Valid @RequestBody LoginDTO loginDTO) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         loginDTO.getUsername(),

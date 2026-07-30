@@ -1,6 +1,5 @@
 package com.huy.laptopselling.security;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -47,8 +46,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/categories/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/brands/**").permitAll()
 
-                        // 3. Khách hàng đã đăng nhập mới được Checkout đặt hàng
-                        .requestMatchers("/api/orders/checkout").hasAnyRole("CUSTOMER", "ADMIN")
+                        // 3. Khách hàng đã đăng nhập mới được Checkout đặt hàng và xem lịch sử đơn hàng
+                        .requestMatchers("/api/orders/checkout", "/api/orders/my-orders", "/api/orders/{id}").hasAnyRole("CUSTOMER", "ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/orders/*/status").hasRole("ADMIN")
 
                         // 4. Các thao tác thêm, sửa, xóa Sản phẩm/Danh mục/Hãng chỉ dành cho ADMIN
                         .requestMatchers(HttpMethod.POST, "/api/products/**", "/api/categories/**", "/api/brands/**").hasRole("ADMIN")
