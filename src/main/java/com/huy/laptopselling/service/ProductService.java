@@ -2,17 +2,21 @@ package com.huy.laptopselling.service;
 
 import com.huy.laptopselling.dto.ProductRequestDTO;
 import com.huy.laptopselling.dto.ProductResponseDTO;
+import com.huy.laptopselling.dto.ProductSpecDTO;
 import com.huy.laptopselling.entity.Brand;
 import com.huy.laptopselling.entity.Category;
 import com.huy.laptopselling.entity.Product;
+import com.huy.laptopselling.entity.ProductSpec;
 import com.huy.laptopselling.exception.ResourceNotFoundException;
 import com.huy.laptopselling.repository.BrandRepository;
 import com.huy.laptopselling.repository.CategoryRepository;
 import com.huy.laptopselling.repository.ProductRepository;
+import com.huy.laptopselling.repository.ProductSpecRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -26,6 +30,9 @@ public class ProductService {
 
     @Autowired
     private BrandRepository brandRepository;
+
+    @Autowired
+    private ProductSpecRepository productSpecRepository;
 
     public Product getProductById(Long id) {
         return productRepository.findById(id).orElse(null);
@@ -88,9 +95,24 @@ public class ProductService {
         if (product.getBrand() != null) {
             dto.setBrandName(product.getBrand().getName());
         }
+
+        if (product.getProductSpec() != null) {
+            ProductSpec spec = product.getProductSpec();
+            ProductSpecDTO specDTO = new ProductSpecDTO();
+            specDTO.setCpu(spec.getCpu());
+            specDTO.setRam(spec.getRam());
+            specDTO.setSsd(spec.getSsd());
+            specDTO.setGpu(spec.getGpu());
+            specDTO.setScreenSize(spec.getScreenSize());
+            specDTO.setWeight(spec.getWeight());
+            specDTO.setBattery(spec.getBattery());
+
+            dto.setProductSpec(specDTO);
+        }
         return dto;
     }
 
+    @Transactional
     public Product createProduct(ProductRequestDTO dto) {
         Product product = new Product();
         product.setName(dto.getName());
@@ -112,6 +134,21 @@ public class ProductService {
             product.setBrand(brand);
         }
 
-        return productRepository.save(product);
+        Product savedProduct = productRepository.save(product);
+
+        if (dto.getProductSpec() != null) {
+            ProductSpec spec = new ProductSpec();
+            spec.setCpu(dto.getProductSpec().getCpu());
+            spec.setRam(dto.getProductSpec().getRam());
+            spec.setSsd(dto.getProductSpec().getSsd());
+            spec.setGpu(dto.getProductSpec().getGpu());
+            spec.setScreenSize(dto.getProductSpec().getScreenSize());
+            spec.setWeight(dto.getProductSpec().getWeight());
+            spec.setBattery(dto.getProductSpec().getBattery());
+            spec.setProduct(savedProduct);
+            productSpecRepository.save(spec);
+            savedProduct.setProductSpec(spec);
+        }
+        return savedProduct;
     }
 }

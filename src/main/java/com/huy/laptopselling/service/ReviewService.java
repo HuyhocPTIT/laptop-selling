@@ -1,0 +1,74 @@
+package com.huy.laptopselling.service;
+
+import com.huy.laptopselling.dto.ReviewRequestDTO;
+import com.huy.laptopselling.dto.ReviewResponseDTO;
+import com.huy.laptopselling.entity.Product;
+import com.huy.laptopselling.entity.Review;
+import com.huy.laptopselling.entity.User;
+import com.huy.laptopselling.exception.ResourceNotFoundException;
+import com.huy.laptopselling.repository.ProductRepository;
+import com.huy.laptopselling.repository.ReviewRepository;
+import com.huy.laptopselling.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+public class ReviewService {
+    @Autowired
+    private ReviewRepository reviewRepository;
+
+    @Autowired
+    private ProductRepository productRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    public ReviewResponseDTO createReview(ReviewRequestDTO dto){
+        String currentUsername = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user = userRepository.findByUsername(currentUsername)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with username: " + currentUsername));
+        Product product = productRepository.findById(dto.getProductId())
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + dto.getProductId()));
+
+        Review review = new Review();
+        review.setUser(user);
+        review.setProduct(product);
+        review.setRating(dto.getRating());
+        review.setComment(dto.getComment());
+        review.setCreatedAt(LocalDateTime.now());
+
+        Review savedReview = reviewRepository.save(review);
+        return convertToResponseDTO(savedReview);
+    }
+
+    public List<ReviewResponseDTO> getReviewsByProduct(Long productId){
+        if (!productRepository.existsById(productId)){
+            throw new ResourceNotFoundException("Product not found with id: " + productId);
+        }
+
+        List<Review> reviews = reviewRepository.findByProductIdOrderByCreatedAtDesc(productId);
+        return reviews.stream().map(this::convertToResponseDTO).toList();
+    }
+
+    private ReviewResponseDTO convertToResponseDTO(Review review) {
+        ReviewResponseDTO dto = new ReviewResponseDTO();
+        dto.setId(review.getId());
+        dto.setRating(review.getRating());
+        dto.setComment(review.getComment());
+        dto.setCreatedAt(LocalDate.from(review.getCreatedAt()));
+
+        if (review.getUser() != null) {
+            dto.setUsername(review.getUser().getUsername());
+        }
+        if (review.getProduct() != null) {
+            dto.setProductId(review.getProduct().getId());
+            dto.setProductName(review.getProduct().getName());
+        }
+        return dto;
+    }
+}

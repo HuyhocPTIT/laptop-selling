@@ -1,5 +1,6 @@
 package com.huy.laptopselling.dto;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -24,4 +25,7 @@ public class ProductRequestDTO {
 
     private Long categoryId;
     private Long brandId;
+
+    @Valid
+    private ProductSpecDTO productSpec;
 }

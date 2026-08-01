@@ -55,6 +55,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/products/**", "/api/categories/**", "/api/brands/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/products/**", "/api/categories/**", "/api/brands/**").hasRole("ADMIN")
 
+                        .requestMatchers(HttpMethod.GET, "/api/reviews/product/**").permitAll() //Xem review tu do
+                        .requestMatchers(HttpMethod.POST, "/api/reviews/**").hasAnyRole("CUSTOMER", "ADMIN") //Can dang nhap de rv
+
                         // Tất cả các request còn lại phải xác thực
                         .anyRequest().authenticated()
                 );

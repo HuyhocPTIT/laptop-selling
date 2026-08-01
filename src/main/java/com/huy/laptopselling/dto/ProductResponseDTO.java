@@ -13,4 +13,5 @@ public class ProductResponseDTO {
     private Integer stockQuantity;
     private String categoryName;
     private String brandName;
+    private ProductSpecDTO productSpec;
 }

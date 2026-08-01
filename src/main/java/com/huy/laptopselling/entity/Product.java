@@ -2,6 +2,7 @@ package com.huy.laptopselling.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import org.hibernate.engine.internal.Cascade;
 
 @Entity
 @Table(name = "products")
@@ -24,4 +25,7 @@ public class Product {
     @ManyToOne
     @JoinColumn(name = "brand_id")
     private  Brand brand;
+
+    @OneToOne(mappedBy = "product", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private ProductSpec productSpec;
 }
