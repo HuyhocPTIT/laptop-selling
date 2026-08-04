@@ -2,7 +2,6 @@ package com.huy.laptopselling.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
-import org.hibernate.engine.internal.Cascade;
 
 @Entity
 @Table(name = "products")

@@ -3,7 +3,6 @@ package com.huy.laptopselling.controller;
 import com.huy.laptopselling.entity.Order;
 import com.huy.laptopselling.exception.ResourceNotFoundException;
 import com.huy.laptopselling.repository.OrderRepository;
-import com.huy.laptopselling.service.OrderService;
 import com.huy.laptopselling.service.VNPayService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
