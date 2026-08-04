@@ -58,6 +58,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/reviews/product/**").permitAll() //Xem review tu do
                         .requestMatchers(HttpMethod.POST, "/api/reviews/**").hasAnyRole("CUSTOMER", "ADMIN") //Can dang nhap de rv
 
+                        .requestMatchers("/api/payment/vnpay-return").permitAll()
+                        .requestMatchers("/api/payment/create-vnpay-url/**").hasAnyRole("CUSTOMER", "ADMIN")
+
                         // Tất cả các request còn lại phải xác thực
                         .anyRequest().authenticated()
                 );
