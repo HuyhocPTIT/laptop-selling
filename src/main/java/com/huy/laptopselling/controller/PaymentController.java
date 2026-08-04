@@ -35,18 +35,30 @@ public class PaymentController {
     }
 
     @GetMapping("/vnpay-return")
-    public ResponseEntity<Map<String, String>> vnpayReturn(
-            @RequestParam(value = "vnp_ResponseCode") String responseCode,
-            @RequestParam(value = "vnp_TxnRef") String txnRef){
+    public ResponseEntity<Map<String, String>> vnpayReturn(@RequestParam Map<String, String> allParams) {
 
         Map<String, String> result = new HashMap<>();
-        Long orderId = Long.parseLong(txnRef);
+        String responseCode = allParams.get("vnp_ResponseCode");
+        String txnRef = allParams.get("vnp_TxnRef");
 
+        if (txnRef == null || responseCode == null) {
+            result.put("status", "FAILED");
+            result.put("message", "Thieu thong tin giao dich tu VNPay.");
+            return ResponseEntity.badRequest().body(result);
+        }
+
+        boolean isValidChecksum = vnpayService.verifyCallback(allParams);
+        if (!isValidChecksum) {
+            result.put("status", "FAILED");
+            result.put("message", "Chu ky VNPay khong hop le (Invalid Checksum). Giao dich co the bi gia mao!");
+            return ResponseEntity.badRequest().body(result);
+        }
+
+        Long orderId = Long.parseLong(txnRef);
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + orderId));
 
-        // responseCode = "00" -> thanh cong
-        if ("00".equals(responseCode)){
+        if ("00".equals(responseCode)) {
             order.setStatus("PAID");
             orderRepository.save(order);
 

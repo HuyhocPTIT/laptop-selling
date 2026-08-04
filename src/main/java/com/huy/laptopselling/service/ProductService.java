@@ -44,6 +44,7 @@ public class ProductService {
         productRepository.deleteById(id);
     }
 
+    @Transactional
     public ProductResponseDTO updateProduct(Long id, ProductRequestDTO dto) {
         Product existingProduct = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
@@ -65,6 +66,24 @@ public class ProductService {
             Brand brand = brandRepository.findById(dto.getBrandId())
                     .orElseThrow(() -> new ResourceNotFoundException("Brand not found with id: " + dto.getBrandId()));
             existingProduct.setBrand(brand);
+        }
+
+        if (dto.getProductSpec() != null) {
+            ProductSpec spec = existingProduct.getProductSpec();
+            if (spec == null) {
+                spec = new ProductSpec();
+                spec.setProduct(existingProduct);
+            }
+            if (dto.getProductSpec().getCpu() != null) spec.setCpu(dto.getProductSpec().getCpu());
+            if (dto.getProductSpec().getRam() != null) spec.setRam(dto.getProductSpec().getRam());
+            if (dto.getProductSpec().getSsd() != null) spec.setSsd(dto.getProductSpec().getSsd());
+            if (dto.getProductSpec().getGpu() != null) spec.setGpu(dto.getProductSpec().getGpu());
+            if (dto.getProductSpec().getScreenSize() != null) spec.setScreenSize(dto.getProductSpec().getScreenSize());
+            if (dto.getProductSpec().getWeight() != null) spec.setWeight(dto.getProductSpec().getWeight());
+            if (dto.getProductSpec().getBattery() != null) spec.setBattery(dto.getProductSpec().getBattery());
+
+            productSpecRepository.save(spec);
+            existingProduct.setProductSpec(spec);
         }
 
         Product updatedProduct = productRepository.save(existingProduct);
