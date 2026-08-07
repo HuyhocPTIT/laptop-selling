@@ -38,6 +38,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable()) // Tắt CSRF do dùng Stateless REST API
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/", "/index.html", "/assets/**", "/pages/**", "/admin/**", "/css/**", "/js/**", "/favicon.ico", "/*.html", "/**/*.html", "/**/*.css", "/**/*.js").permitAll()
                         // 1. Cho phép truy cập tự do tới các API Đăng ký / Đăng nhập
                         .requestMatchers("/api/auth/**").permitAll()
 

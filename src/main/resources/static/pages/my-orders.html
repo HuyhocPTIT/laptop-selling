@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đơn hàng của tôi — LaptopHub</title>
+  <link rel="stylesheet" href="../assets/css/design-system.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/layouts.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <a href="/index.html" class="navbar-brand">
+        <div class="navbar-brand-logo">L</div>
+        <span class="navbar-brand-name">Laptop<span>Hub</span></span>
+      </a>
+      <div class="navbar-actions" style="margin-left:auto">
+        <button class="theme-toggle" id="theme-toggle">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+        </button>
+        <a href="/index.html" class="btn btn-ghost btn-sm">Trang chủ</a>
+        <button class="btn btn-ghost btn-sm" id="logout-btn">Đăng xuất</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container" style="padding-top:var(--space-8);padding-bottom:var(--space-16)">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Đơn hàng của tôi</h1>
+        <p class="page-description">Theo dõi trạng thái tất cả đơn hàng</p>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div id="orders-loading" class="page-loader">
+      <div class="spinner"></div>
+      <p>Đang tải đơn hàng...</p>
+    </div>
+
+    <!-- Error -->
+    <div id="orders-error" class="empty-state" style="display:none">
+      <svg class="empty-state__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <h3 class="empty-state__title">Không thể tải đơn hàng</h3>
+      <p class="empty-state__description" id="orders-error-msg"></p>
+      <button class="btn btn-primary" id="orders-retry">Thử lại</button>
+    </div>
+
+    <!-- Empty -->
+    <div id="orders-empty" class="empty-state" style="display:none">
+      <svg class="empty-state__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M9 11l3 3L22 4"/>
+        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+      </svg>
+      <h3 class="empty-state__title">Chưa có đơn hàng</h3>
+      <p class="empty-state__description">Bạn chưa đặt hàng nào. Hãy bắt đầu mua sắm!</p>
+      <a href="/pages/products.html" class="btn btn-primary">Mua ngay</a>
+    </div>
+
+    <!-- Orders Table -->
+    <div id="orders-container" style="display:none">
+      <div class="table-wrapper">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Mã đơn</th>
+              <th>Ngày đặt</th>
+              <th>Sản phẩm</th>
+              <th>Tổng tiền</th>
+              <th>Trạng thái</th>
+              <th>Thanh toán</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="orders-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="../js/pages/my-orders.js"></script>
+</body>
+</html>

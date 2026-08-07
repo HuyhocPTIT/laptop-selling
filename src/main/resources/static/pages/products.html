@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Khám phá hàng nghìn mẫu laptop chính hãng tại LaptopHub — Gaming, Văn phòng, Đồ họa, MacBook.">
+  <meta name="keywords" content="danh sách laptop, mua laptop, laptop gaming, laptop văn phòng">
+  <title>Sản phẩm — LaptopHub</title>
+  <link rel="stylesheet" href="../assets/css/design-system.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/layouts.css">
+  <style>
+    .products-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: var(--space-8);
+      padding: var(--space-8) 0;
+    }
+
+    /* Sidebar Filter */
+    .filter-sidebar {
+      position: sticky;
+      top: calc(var(--navbar-height) + var(--space-6));
+      height: fit-content;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .filter-section {
+      background: var(--surface-base);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-lg);
+      overflow: hidden;
+    }
+
+    .filter-section-header {
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--border-color);
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-semibold);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-options {
+      padding: var(--space-3);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .filter-option {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-2);
+      border-radius: var(--border-radius-md);
+      cursor: pointer;
+      transition: background-color var(--transition-fast);
+      font-size: var(--font-size-sm);
+      color: var(--text-secondary);
+    }
+
+    .filter-option:hover { background-color: var(--surface-sunken); color: var(--text-primary); }
+    .filter-option.active { color: var(--color-primary); font-weight: var(--font-weight-medium); }
+    .filter-option input { accent-color: var(--color-primary); }
+
+    .price-range {
+      padding: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .price-inputs {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .price-input {
+      padding: 8px var(--space-2);
+      font-size: var(--font-size-xs);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--border-radius-md);
+      background: var(--surface-base);
+      color: var(--text-primary);
+      width: 100%;
+    }
+
+    /* Products Main */
+    .products-toolbar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+      flex-wrap: wrap;
+    }
+
+    .products-count {
+      font-size: var(--font-size-sm);
+      color: var(--text-muted);
+    }
+
+    .sort-select {
+      margin-left: auto;
+      min-width: 180px;
+    }
+
+    .product-grid-main {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-5);
+    }
+
+    /* Active filters */
+    .active-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin-bottom: var(--space-4);
+    }
+
+    .active-filter-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: 4px var(--space-3);
+      background-color: var(--color-primary-light);
+      color: var(--color-primary);
+      border-radius: var(--border-radius-full);
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-medium);
+    }
+
+    .active-filter-tag button {
+      color: var(--color-primary);
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      padding: 0;
+      display: flex;
+    }
+
+    @media (max-width: 1024px) {
+      .products-layout { grid-template-columns: 220px 1fr; gap: var(--space-6); }
+      .product-grid-main { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      .products-layout { grid-template-columns: 1fr; }
+      .filter-sidebar { display: none; }
+      .filter-sidebar.mobile-open { display: flex; position: fixed; inset: 0; z-index: var(--z-modal); overflow-y: auto; background: var(--surface-base); padding: var(--space-4); }
+      .mobile-filter-btn { display: flex !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR (shared) -->
+  <nav class="navbar" id="navbar">
+    <div class="container navbar-inner">
+      <a href="/index.html" class="navbar-brand">
+        <div class="navbar-brand-logo">L</div>
+        <span class="navbar-brand-name">Laptop<span>Hub</span></span>
+      </a>
+      <div class="navbar-search">
+        <div class="search-bar">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input id="search-input" type="text" class="input" placeholder="Tìm kiếm laptop..." autocomplete="off">
+        </div>
+      </div>
+      <ul class="navbar-nav">
+        <li><a href="/index.html">Trang chủ</a></li>
+        <li><a href="/pages/products.html" class="active">Sản phẩm</a></li>
+      </ul>
+      <div class="navbar-actions">
+        <a href="/pages/cart.html" class="cart-btn" id="cart-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="cart-badge" id="cart-count" style="display:none">0</span>
+        </a>
+        <button class="theme-toggle" id="theme-toggle" aria-label="Theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+        <div id="auth-area"></div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" style="padding: var(--space-4) 0 0" aria-label="Breadcrumb">
+      <a href="/index.html">Trang chủ</a>
+      <span class="breadcrumb-separator">›</span>
+      <span class="breadcrumb-current">Sản phẩm</span>
+    </nav>
+
+    <div class="products-layout">
+      <!-- ═══════ FILTER SIDEBAR ═══════ -->
+      <aside class="filter-sidebar" id="filter-sidebar">
+        <!-- Search (mobile only) -->
+        <div class="filter-section">
+          <div class="filter-section-header">Tìm kiếm</div>
+          <div style="padding:var(--space-3)">
+            <div class="search-bar">
+              <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              <input type="text" id="sidebar-search" class="input" placeholder="Tên sản phẩm..." style="font-size:var(--font-size-sm)">
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Filter -->
+        <div class="filter-section">
+          <div class="filter-section-header">
+            Danh mục
+            <button class="btn btn-ghost btn-xs" id="clear-category" style="display:none">Xóa</button>
+          </div>
+          <div class="filter-options" id="category-options">
+            <div class="spinner spinner-sm" style="margin:var(--space-4) auto"></div>
+          </div>
+        </div>
+
+        <!-- Brand Filter -->
+        <div class="filter-section">
+          <div class="filter-section-header">
+            Thương hiệu
+            <button class="btn btn-ghost btn-xs" id="clear-brand" style="display:none">Xóa</button>
+          </div>
+          <div class="filter-options" id="brand-options">
+            <div class="spinner spinner-sm" style="margin:var(--space-4) auto"></div>
+          </div>
+        </div>
+
+        <!-- Price Range -->
+        <div class="filter-section">
+          <div class="filter-section-header">Khoảng giá</div>
+          <div class="price-range">
+            <div class="price-inputs">
+              <input type="number" id="min-price" class="price-input" placeholder="Từ" min="0">
+              <span style="color:var(--text-muted);font-size:var(--font-size-sm)">—</span>
+              <input type="number" id="max-price" class="price-input" placeholder="Đến" min="0">
+            </div>
+            <button class="btn btn-secondary btn-sm btn-full" id="apply-price">Áp dụng</button>
+          </div>
+        </div>
+
+        <!-- Clear All -->
+        <button class="btn btn-ghost btn-sm btn-full" id="clear-all-filters">Xóa tất cả bộ lọc</button>
+      </aside>
+
+      <!-- ═══════ PRODUCTS MAIN ═══════ -->
+      <main>
+        <!-- Toolbar -->
+        <div class="products-toolbar">
+          <div>
+            <h1 style="font-size:var(--font-size-xl);font-weight:var(--font-weight-bold);color:var(--text-primary)">Tất cả sản phẩm</h1>
+            <p class="products-count" id="products-count">Đang tải...</p>
+          </div>
+          <button class="btn btn-ghost btn-sm mobile-filter-btn" id="mobile-filter-btn" style="display:none">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            Bộ lọc
+          </button>
+          <select class="select sort-select" id="sort-select" style="max-width:200px">
+            <option value="default">Mặc định</option>
+            <option value="price-asc">Giá thấp → cao</option>
+            <option value="price-desc">Giá cao → thấp</option>
+            <option value="name-asc">Tên A → Z</option>
+          </select>
+        </div>
+
+        <!-- Active Filters -->
+        <div class="active-filters" id="active-filters"></div>
+
+        <!-- Skeleton Grid -->
+        <div class="product-grid-main" id="skeleton-grid">
+          ${[...Array(6)].map(() => `
+            <div class="product-card">
+              <div class="skeleton" style="height:200px;border-radius:0"></div>
+              <div style="padding:var(--space-4);display:flex;flex-direction:column;gap:var(--space-2)">
+                <div class="skeleton skeleton-text" style="width:50%"></div>
+                <div class="skeleton skeleton-title" style="width:85%"></div>
+                <div class="skeleton skeleton-text" style="width:70%"></div>
+                <div class="skeleton skeleton-title" style="width:45%;margin-top:var(--space-2)"></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- Product Grid -->
+        <div class="product-grid-main stagger-children" id="product-grid" style="display:none"></div>
+
+        <!-- Empty -->
+        <div id="product-empty" class="empty-state" style="display:none">
+          <svg class="empty-state__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <h3 class="empty-state__title">Không tìm thấy sản phẩm</h3>
+          <p class="empty-state__description" id="empty-desc">Thử thay đổi từ khóa hoặc bộ lọc.</p>
+          <button class="btn btn-primary" id="clear-search-btn">Xóa bộ lọc</button>
+        </div>
+
+        <!-- Error -->
+        <div id="product-error" class="empty-state" style="display:none">
+          <svg class="empty-state__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <h3 class="empty-state__title">Không thể tải sản phẩm</h3>
+          <p class="empty-state__description" id="error-desc"></p>
+          <button class="btn btn-primary" id="retry-btn">Thử lại</button>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" id="pagination" style="margin-top:var(--space-8);display:none"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Footer minimal -->
+  <div style="height:var(--space-16)"></div>
+
+  <script type="module" src="../js/pages/products.js"></script>
+</body>
+</html>

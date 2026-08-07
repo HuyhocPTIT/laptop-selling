@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Đăng ký tài khoản LaptopHub để trải nghiệm mua sắm tốt nhất.">
+  <title>Đăng ký — LaptopHub</title>
+  <link rel="stylesheet" href="../assets/css/design-system.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0F172A 0%, #1E3A5F 50%, #1E1B4B 100%);
+      padding: var(--space-6) var(--space-4);
+    }
+    .auth-container { width: 100%; max-width: 520px; }
+    .auth-brand { text-align: center; margin-bottom: var(--space-6); }
+    .auth-logo {
+      width: 52px; height: 52px;
+      background: linear-gradient(135deg, var(--color-primary) 0%, #7C3AED 100%);
+      border-radius: var(--border-radius-xl);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: var(--font-size-2xl); font-weight: var(--font-weight-bold); color: white;
+      margin-bottom: var(--space-3);
+      box-shadow: 0 8px 32px rgba(37, 99, 235, 0.4);
+    }
+    .auth-brand-name { font-size: var(--font-size-2xl); font-weight: var(--font-weight-bold); color: white; }
+    .auth-brand-name span { color: #60A5FA; }
+    .auth-card {
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: var(--border-radius-2xl);
+      padding: var(--space-8);
+    }
+    .auth-title { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); color: white; margin-bottom: var(--space-1); }
+    .auth-subtitle { font-size: var(--font-size-sm); color: rgba(255,255,255,0.5); margin-bottom: var(--space-6); }
+    .auth-input { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.15); color: white; }
+    .auth-input::placeholder { color: rgba(255,255,255,0.35); }
+    .auth-input:focus { border-color: var(--color-primary); background: rgba(255,255,255,0.12); box-shadow: 0 0 0 3px rgba(37,99,235,0.25); }
+    .auth-input.error { border-color: var(--color-error); }
+    .auth-label { color: rgba(255,255,255,0.75); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+    .auth-footer { text-align: center; margin-top: var(--space-5); font-size: var(--font-size-sm); color: rgba(255,255,255,0.5); }
+    .auth-footer a { color: #60A5FA; font-weight: var(--font-weight-medium); }
+    .back-home { display: flex; align-items: center; justify-content: center; gap: var(--space-2); margin-top: var(--space-6); font-size: var(--font-size-sm); color: rgba(255,255,255,0.4); text-decoration: none; transition: color var(--transition-fast); }
+    .back-home:hover { color: rgba(255,255,255,0.8); text-decoration: none; }
+    .error-banner { background: rgba(220,38,38,0.15); border: 1px solid rgba(220,38,38,0.3); color: #FCA5A5; border-radius: var(--border-radius-lg); padding: var(--space-3) var(--space-4); font-size: var(--font-size-sm); display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); }
+    .success-banner { background: rgba(22,163,74,0.15); border: 1px solid rgba(22,163,74,0.3); color: #86EFAC; border-radius: var(--border-radius-lg); padding: var(--space-3) var(--space-4); font-size: var(--font-size-sm); margin-bottom: var(--space-4); text-align: center; }
+    @media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-brand">
+      <div class="auth-logo">L</div>
+      <div class="auth-brand-name">Laptop<span>Hub</span></div>
+    </div>
+
+    <div class="auth-card">
+      <h1 class="auth-title">Tạo tài khoản</h1>
+      <p class="auth-subtitle">Điền thông tin để đăng ký tài khoản miễn phí</p>
+
+      <div id="success-banner" class="success-banner" style="display:none">
+        ✓ Đăng ký thành công! Đang chuyển hướng đến trang đăng nhập...
+      </div>
+      <div id="error-banner" class="error-banner" style="display:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="error-text"></span>
+      </div>
+
+      <form id="register-form" novalidate>
+        <div class="form-row" style="margin-bottom:var(--space-4)">
+          <div class="form-group">
+            <label class="form-label auth-label required" for="username">Tên đăng nhập</label>
+            <input type="text" id="username" class="input auth-input" placeholder="vd: nguyenvana" autocomplete="username" required>
+            <div class="form-error-msg" id="username-error" style="display:none;color:#FCA5A5"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label auth-label required" for="fullName">Họ và tên</label>
+            <input type="text" id="fullName" class="input auth-input" placeholder="Nguyễn Văn A" autocomplete="name" required>
+            <div class="form-error-msg" id="fullName-error" style="display:none;color:#FCA5A5"></div>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:var(--space-4)">
+          <label class="form-label auth-label required" for="email">Email</label>
+          <input type="email" id="email" class="input auth-input" placeholder="email@example.com" autocomplete="email" required>
+          <div class="form-error-msg" id="email-error" style="display:none;color:#FCA5A5"></div>
+        </div>
+
+        <div class="form-row" style="margin-bottom:var(--space-4)">
+          <div class="form-group">
+            <label class="form-label auth-label required" for="password">Mật khẩu</label>
+            <input type="password" id="password" class="input auth-input" placeholder="Tối thiểu 6 ký tự" autocomplete="new-password" required>
+            <div class="form-error-msg" id="password-error" style="display:none;color:#FCA5A5"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label auth-label required" for="confirmPassword">Xác nhận mật khẩu</label>
+            <input type="password" id="confirmPassword" class="input auth-input" placeholder="Nhập lại mật khẩu" autocomplete="new-password" required>
+            <div class="form-error-msg" id="confirmPassword-error" style="display:none;color:#FCA5A5"></div>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:var(--space-4)">
+          <label class="form-label auth-label required" for="phone">Số điện thoại</label>
+          <input type="tel" id="phone" class="input auth-input" placeholder="0901234567" autocomplete="tel" required>
+          <div class="form-error-msg" id="phone-error" style="display:none;color:#FCA5A5"></div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:var(--space-6)">
+          <label class="form-label auth-label" for="address">Địa chỉ</label>
+          <input type="text" id="address" class="input auth-input" placeholder="Số nhà, đường, quận, thành phố" autocomplete="street-address">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full btn-lg" id="register-btn">
+          Tạo tài khoản
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        Đã có tài khoản? <a href="/pages/login.html" id="go-login">Đăng nhập</a>
+      </div>
+    </div>
+
+    <a href="/index.html" class="back-home">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      Quay về trang chủ
+    </a>
+  </div>
+
+  <script type="module" src="../js/pages/register.js"></script>
+</body>
+</html>

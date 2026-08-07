@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Chi tiết sản phẩm laptop chính hãng tại LaptopHub.">
+  <title>Chi tiết sản phẩm — LaptopHub</title>
+  <link rel="stylesheet" href="../assets/css/design-system.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/layouts.css">
+  <style>
+    .product-detail-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-10);
+      margin-top: var(--space-6);
+    }
+    .product-gallery {
+      background: var(--surface-base);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-xl);
+      padding: var(--space-6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: 4/3;
+      overflow: hidden;
+    }
+    .product-gallery img {
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .product-info {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+    .product-brand {
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-semibold);
+      color: var(--color-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .product-title {
+      font-size: var(--font-size-3xl);
+      font-weight: var(--font-weight-bold);
+      color: var(--text-primary);
+      line-height: var(--line-height-tight);
+    }
+    .product-price-box {
+      background: var(--surface-base);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-lg);
+      padding: var(--space-4) var(--space-6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .product-price {
+      font-size: var(--font-size-3xl);
+      font-weight: var(--font-weight-bold);
+      color: var(--color-accent);
+    }
+    .specs-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--font-size-sm);
+    }
+    .specs-table tr:nth-child(even) {
+      background-color: var(--surface-sunken);
+    }
+    .specs-table td {
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--border-color);
+    }
+    .specs-table td:first-child {
+      font-weight: var(--font-weight-semibold);
+      color: var(--text-secondary);
+      width: 40%;
+    }
+    .review-item {
+      padding: var(--space-4) 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .review-item:last-child {
+      border-bottom: none;
+    }
+    @media (max-width: 768px) {
+      .product-detail-layout { grid-template-columns: 1fr; gap: var(--space-6); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="container navbar-inner">
+      <a href="/index.html" class="navbar-brand">
+        <div class="navbar-brand-logo">L</div>
+        <span class="navbar-brand-name">Laptop<span>Hub</span></span>
+      </a>
+      <div class="navbar-search">
+        <div class="search-bar">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input id="search-input" type="text" class="input" placeholder="Tìm kiếm laptop..." autocomplete="off">
+        </div>
+      </div>
+      <ul class="navbar-nav">
+        <li><a href="/index.html">Trang chủ</a></li>
+        <li><a href="/pages/products.html">Sản phẩm</a></li>
+      </ul>
+      <div class="navbar-actions">
+        <a href="/pages/cart.html" class="cart-btn" id="cart-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="cart-badge" id="cart-count" style="display:none">0</span>
+        </a>
+        <button class="theme-toggle" id="theme-toggle" aria-label="Theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg>
+        </button>
+        <div id="auth-area"></div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <nav class="breadcrumb" style="padding: var(--space-4) 0 0" aria-label="Breadcrumb">
+      <a href="/index.html">Trang chủ</a>
+      <span class="breadcrumb-separator">›</span>
+      <a href="/pages/products.html">Sản phẩm</a>
+      <span class="breadcrumb-separator">›</span>
+      <span class="breadcrumb-current" id="breadcrumb-title">Đang tải...</span>
+    </nav>
+
+    <!-- Loading State -->
+    <div id="product-loading" class="page-loader">
+      <div class="spinner spinner-lg"></div>
+      <p>Đang tải chi tiết sản phẩm...</p>
+    </div>
+
+    <!-- Error State -->
+    <div id="product-error" class="empty-state" style="display:none">
+      <svg class="empty-state__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <h3 class="empty-state__title">Không tìm thấy sản phẩm</h3>
+      <p class="empty-state__description" id="error-msg">Sản phẩm không tồn tại hoặc đã bị xóa.</p>
+      <a href="/pages/products.html" class="btn btn-primary">Xem danh sách sản phẩm</a>
+    </div>
+
+    <!-- Detail Content -->
+    <div id="product-detail-content" style="display:none">
+      <div class="product-detail-layout">
+        <!-- Image -->
+        <div class="product-gallery">
+          <img id="detail-image" src="" alt="Ảnh sản phẩm">
+        </div>
+
+        <!-- Info -->
+        <div class="product-info">
+          <div class="product-brand" id="detail-brand">BRAND</div>
+          <h1 class="product-title" id="detail-title">Tên sản phẩm</h1>
+          
+          <div class="flex items-center gap-3">
+            <span class="badge badge-success badge-no-dot" id="detail-status">Đang bán</span>
+            <span class="text-sm text-muted" id="detail-stock">Còn 0 sản phẩm</span>
+          </div>
+
+          <div class="product-price-box">
+            <div>
+              <div class="text-xs text-muted">Giá niêm yết</div>
+              <div class="product-price" id="detail-price">0 ₫</div>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <p class="text-sm text-secondary" id="detail-description" style="line-height:var(--line-height-relaxed)">
+            Mô tả sản phẩm...
+          </p>
+
+          <!-- Add to Cart Controls -->
+          <div class="flex items-center gap-4 mt-4">
+            <div class="qty-control">
+              <button class="qty-btn" id="qty-minus" disabled>−</button>
+              <span class="qty-value" id="qty-val">1</span>
+              <button class="qty-btn" id="qty-plus">+</button>
+            </div>
+            <button class="btn btn-primary btn-lg flex-1" id="btn-add-cart-detail">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              Thêm vào giỏ hàng
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Specifications Section -->
+      <div class="card mt-8">
+        <div class="card-header">
+          <h2 class="card-title">Thông số kỹ thuật chi tiết</h2>
+        </div>
+        <div class="card-body p-0">
+          <table class="specs-table" id="specs-table">
+            <tbody>
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Reviews Section -->
+      <div class="card mt-8">
+        <div class="card-header">
+          <h2 class="card-title">Đánh giá từ khách hàng</h2>
+        </div>
+        <div class="card-body">
+          <!-- Add Review Form (only if logged in) -->
+          <div id="add-review-box" class="surface-alt rounded-lg p-4 mb-6" style="display:none">
+            <h3 class="font-semibold text-sm mb-3">Viết đánh giá của bạn</h3>
+            <form id="review-form">
+              <div class="form-group mb-3">
+                <label class="form-label text-xs">Số sao đánh giá</label>
+                <select id="review-rating" class="select" style="max-width:160px" required>
+                  <option value="5">⭐⭐⭐⭐⭐ (5 sao)</option>
+                  <option value="4">⭐⭐⭐⭐ (4 sao)</option>
+                  <option value="3">⭐⭐⭐ (3 sao)</option>
+                  <option value="2">⭐⭐ (2 sao)</option>
+                  <option value="1">⭐ (1 sao)</option>
+                </select>
+              </div>
+              <div class="form-group mb-3">
+                <textarea id="review-comment" class="textarea" placeholder="Nhận xét của bạn về sản phẩm này..." rows="3" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm" id="btn-submit-review">Gửi đánh giá</button>
+            </form>
+          </div>
+          
+          <div id="login-to-review" class="alert alert-info mb-6" style="display:none">
+            <div class="alert-icon">ℹ</div>
+            <div class="alert-content">
+              Vui lòng <a href="/pages/login.html" class="text-link">đăng nhập</a> để gửi đánh giá cho sản phẩm này.
+            </div>
+          </div>
+
+          <!-- Review List -->
+          <div id="reviews-list">
+            <div class="spinner spinner-sm my-4"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="height:var(--space-16)"></div>
+
+  <script type="module" src="../js/pages/product-detail.js"></script>
+</body>
+</html>

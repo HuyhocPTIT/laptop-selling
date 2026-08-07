@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kết quả thanh toán — LaptopHub</title>
+  <link rel="stylesheet" href="../assets/css/design-system.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/layouts.css">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <a href="/index.html" class="navbar-brand">
+        <div class="navbar-brand-logo">L</div>
+        <span class="navbar-brand-name">Laptop<span>Hub</span></span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="container" style="max-width:560px;margin-top:var(--space-12)">
+    <div class="card p-6 text-center" id="payment-card">
+      <div class="spinner spinner-lg my-6" id="payment-spinner"></div>
+
+      <div id="result-success" style="display:none">
+        <div style="width:64px;height:64px;border-radius:50%;background:var(--color-success-light);color:var(--color-success);display:flex;align-items:center;justify-content:center;margin:0 auto var(--space-4);font-size:32px">
+          ✓
+        </div>
+        <h1 class="text-2xl font-bold text-success mb-2">Thanh toán thành công!</h1>
+        <p class="text-sm text-secondary mb-6" id="success-message">Giao dịch của bạn qua VNPay đã được xác nhận thành công.</p>
+        
+        <div class="surface-sunken p-4 rounded-lg text-left text-sm mb-6 flex flex-col gap-2">
+          <div class="flex justify-between">
+            <span class="text-muted">Mã đơn hàng:</span>
+            <span class="font-semibold" id="res-order-id">#—</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-muted">Số tiền thanh toán:</span>
+            <span class="font-semibold text-accent" id="res-amount">0 ₫</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-muted">Mã giao dịch VNPay:</span>
+            <span class="font-mono text-xs" id="res-vnpay-trans">—</span>
+          </div>
+        </div>
+
+        <div class="flex gap-3 justify-center">
+          <a href="/pages/my-orders.html" class="btn btn-primary">Xem đơn hàng của tôi</a>
+          <a href="/index.html" class="btn btn-ghost">Về trang chủ</a>
+        </div>
+      </div>
+
+      <div id="result-failed" style="display:none">
+        <div style="width:64px;height:64px;border-radius:50%;background:var(--color-error-light);color:var(--color-error);display:flex;align-items:center;justify-content:center;margin:0 auto var(--space-4);font-size:32px">
+          ✕
+        </div>
+        <h1 class="text-2xl font-bold text-error mb-2">Thanh toán thất bại</h1>
+        <p class="text-sm text-secondary mb-6" id="failed-message">Giao dịch không thành công hoặc đã bị hủy bởi người dùng.</p>
+
+        <div class="flex gap-3 justify-center">
+          <a href="/pages/my-orders.html" class="btn btn-primary">Quản lý đơn hàng</a>
+          <a href="/index.html" class="btn btn-ghost">Về trang chủ</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="../js/pages/payment-result.js"></script>
+</body>
+</html>
