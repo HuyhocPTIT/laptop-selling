@@ -40,19 +40,14 @@ export const orderApi = {
    * @param {string} status - PENDING | PAID | SHIPPED | COMPLETED | CANCELLED
    */
   updateStatus(id, status) {
-    return http.put(`/orders/${id}/status`, null, {
-      headers: {},
-    }).catch(() => {
-      // PUT với query param, không có body
-      return fetch(
-        `${(await import('../config/api.config.js')).default.BASE_URL}/orders/${id}/status?status=${status}`,
-        {
-          method: 'PUT',
-          headers: {
-            'Authorization': `Bearer ${(await import('../services/auth.service.js')).authService.getToken()}`,
-          },
-        }
-      ).then(r => r.json());
-    });
+    return http.put(`/orders/${id}/status?status=${encodeURIComponent(status)}`);
+  },
+
+  /**
+   * Lấy tất cả đơn hàng cho Admin
+   * @returns {Promise<OrderResponseDTO[]>}
+   */
+  getAllOrdersForAdmin() {
+    return http.get('/orders/admin/all');
   },
 };

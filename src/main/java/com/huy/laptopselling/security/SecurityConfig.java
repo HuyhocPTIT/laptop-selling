@@ -62,6 +62,10 @@ public class SecurityConfig {
                         .requestMatchers("/api/payment/vnpay-return").permitAll()
                         .requestMatchers("/api/payment/create-vnpay-url/**").hasAnyRole("CUSTOMER", "ADMIN")
 
+                        .requestMatchers("/api/orders/admin/all").hasRole("ADMIN")
+                        .requestMatchers("/api/users/me").hasAnyRole("CUSTOMER", "ADMIN")
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+
                         // Tất cả các request còn lại phải xác thực
                         .anyRequest().authenticated()
                 );

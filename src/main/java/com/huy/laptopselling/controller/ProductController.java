@@ -51,14 +51,17 @@ public class ProductController {
     @GetMapping
     public ResponseEntity<Page<ProductResponseDTO>> getAllProducts(
             @RequestParam(required = false) String name,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) Long brandId,
+            @RequestParam(required = false) Double minPrice,
+            @RequestParam(required = false) Double maxPrice,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "5") int size) {
+            @RequestParam(defaultValue = "10") int size) {
 
         Pageable pageable = PageRequest.of(page, size);
-
-        Page<ProductResponseDTO> dtoPage = productService.getProduct(name, pageable)
+        Page<ProductResponseDTO> dtoPage = productService
+                .filterProducts(name, categoryId, brandId, minPrice, maxPrice, pageable)
                 .map(productService::convertToResponseDTO);
-
         return ResponseEntity.ok(dtoPage);
     }
 }

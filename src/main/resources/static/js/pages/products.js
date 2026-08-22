@@ -279,7 +279,9 @@ function renderActiveFilters() {
   container.innerHTML = tags.map(t => `
     <div class="active-filter-tag">
       ${escHtml(t.label)}
-      <button onclick="removeFilter('${t.key}')" aria-label="Xóa bộ lọc">✕</button>
+      <button onclick="removeFilter('${t.key}')" aria-label="Xóa bộ lọc" style="display:inline-flex;align-items:center;padding:0;background:none;border:none;cursor:pointer;color:inherit">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
   `).join('');
 }

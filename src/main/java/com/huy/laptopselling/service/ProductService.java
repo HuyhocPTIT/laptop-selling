@@ -90,11 +90,8 @@ public class ProductService {
         return convertToResponseDTO(updatedProduct);
     }
 
-    public Page<Product> getProduct(String name, Pageable pageable){
-        if (name != null && !name.isEmpty()) {
-            return productRepository.findByNameContainingIgnoreCase(name, pageable);
-        }
-        return productRepository.findAll(pageable);
+    public Page<Product> filterProducts(String name, Long categoryId, Long brandId, Double minPrice, Double maxPrice, Pageable pageable) {
+        return productRepository.filterProducts(name, categoryId, brandId, minPrice, maxPrice, pageable);
     }
 
     public ProductResponseDTO convertToResponseDTO(Product product) {

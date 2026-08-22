@@ -14,16 +14,14 @@
   left: 0;
   right: 0;
   height: var(--navbar-height);
-  background-color: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background-color: var(--surface-base);
   border-bottom: 1px solid var(--border-color);
   z-index: var(--z-fixed);
   transition: background-color var(--transition-slow), border-color var(--transition-slow);
 }
 
 [data-theme="dark"] .navbar {
-  background-color: rgba(15, 23, 42, 0.92);
+  background-color: var(--surface-base);
 }
 
 .navbar-inner {
@@ -44,7 +42,7 @@
 .navbar-brand-logo {
   width: 36px;
   height: 36px;
-  background: linear-gradient(135deg, var(--color-primary) 0%, #7C3AED 100%);
+  background: var(--color-primary);
   border-radius: var(--border-radius-md);
   display: flex;
   align-items: center;
@@ -269,7 +267,7 @@
 .sidebar-logo {
   width: 32px;
   height: 32px;
-  background: linear-gradient(135deg, var(--color-primary) 0%, #7C3AED 100%);
+  background: var(--color-primary);
   border-radius: var(--border-radius-md);
   display: flex;
   align-items: center;
@@ -568,7 +566,7 @@
    HERO SECTION
 ────────────────────────────────────────── */
 .hero {
-  background: linear-gradient(135deg, var(--color-secondary) 0%, #1a1a4e 40%, #1e1b4b 100%);
+  background: var(--color-gray-900);
   color: white;
   padding: var(--space-20) 0;
   position: relative;
@@ -590,7 +588,7 @@
   right: -20%;
   width: 600px;
   height: 600px;
-  background: radial-gradient(circle, rgba(37, 99, 235, 0.2) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(34, 197, 94, 0.18) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -607,9 +605,9 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  background-color: rgba(37, 99, 235, 0.2);
-  border: 1px solid rgba(37, 99, 235, 0.4);
-  color: #93C5FD;
+  background-color: rgba(34, 197, 94, 0.2);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  color: #86EFAC;
   padding: 6px var(--space-3);
   border-radius: var(--border-radius-full);
   font-size: var(--font-size-xs);
@@ -627,7 +625,7 @@
   margin-bottom: var(--space-6);
 }
 
-.hero-title span { color: #60A5FA; }
+.hero-title span { color: #4ADE80; }
 
 .hero-description {
   font-size: var(--font-size-lg);

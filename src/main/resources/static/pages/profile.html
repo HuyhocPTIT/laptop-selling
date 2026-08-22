@@ -26,8 +26,8 @@
     </div>
   </nav>
 
-  <div class="container" style="max-width:600px;padding-top:var(--space-8);padding-bottom:var(--space-16)">
-    <div class="card">
+  <div class="container" style="max-width:640px;padding-top:var(--space-8);padding-bottom:var(--space-16)">
+    <div class="card mb-6">
       <div class="card-header">
         <h1 class="card-title text-xl">Hồ sơ tài khoản</h1>
       </div>
@@ -41,6 +41,34 @@
         </div>
 
         <div class="divider"></div>
+
+        <!-- User Profile Form -->
+        <form id="profile-form">
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div class="form-group">
+              <label class="form-label" for="profile-fullname">Họ và tên</label>
+              <input type="text" id="profile-fullname" class="input" placeholder="Họ và tên">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="profile-email">Email</label>
+              <input type="email" id="profile-email" class="input" placeholder="email@example.com">
+            </div>
+          </div>
+
+          <div class="form-group mb-4">
+            <label class="form-label" for="profile-phone">Số điện thoại</label>
+            <input type="tel" id="profile-phone" class="input" placeholder="0901234567">
+          </div>
+
+          <div class="form-group mb-6">
+            <label class="form-label" for="profile-address">Địa chỉ mặc định</label>
+            <input type="text" id="profile-address" class="input" placeholder="Địa chỉ nhận hàng">
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full mb-4" id="btn-save-profile">
+            Cập nhật thông tin
+          </button>
+        </form>
 
         <div class="flex flex-col gap-3">
           <a href="/pages/my-orders.html" class="btn btn-secondary btn-full justify-between">

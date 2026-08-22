@@ -36,11 +36,13 @@ function renderCheckoutSummary(cart) {
     <div class="flex items-center justify-between gap-3 text-sm">
       <div class="flex items-center gap-2" style="min-width:0">
         <div style="width:32px;height:32px;border-radius:var(--border-radius-sm);overflow:hidden;background:var(--surface-sunken);flex-shrink:0">
-          ${item.thumbnailUrl ? `<img src="${escHtml(item.thumbnailUrl)}" style="width:100%;height:100%;object-fit:cover">` : '📦'}
+          ${item.thumbnailUrl 
+            ? `<img src="${escHtml(item.thumbnailUrl)}" style="width:100%;height:100%;object-fit:cover" onerror="this.src='/assets/images/placeholder-laptop.svg'">` 
+            : `<img src="/assets/images/placeholder-laptop.svg" style="width:100%;height:100%;object-fit:cover">`}
         </div>
         <div class="truncate font-medium">${escHtml(item.name)} <span class="text-xs text-muted">x${item.quantity}</span></div>
       </div>
-      <div class="font-semibold flex-shrink-0">${formatCurrency(item.price * item.quantity)}</div>
+      <div class="font-semibold flex-shrink-0" style="color:var(--color-accent)">${formatCurrency(item.price * item.quantity)}</div>
     </div>
   `).join('');
 
@@ -126,7 +128,7 @@ function initCheckoutForm() {
 
 function showError(id, msg) {
   const el = document.getElementById(id);
-  if (el) { el.style.display = 'block'; el.textContent = `⚠ ${msg}`; }
+  if (el) { el.style.display = 'block'; el.textContent = msg; }
 }
 
 function hideError(id) {

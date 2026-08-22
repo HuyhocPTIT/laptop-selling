@@ -217,23 +217,25 @@
             <form id="review-form">
               <div class="form-group mb-3">
                 <label class="form-label text-xs">Số sao đánh giá</label>
-                <select id="review-rating" class="select" style="max-width:160px" required>
-                  <option value="5">⭐⭐⭐⭐⭐ (5 sao)</option>
-                  <option value="4">⭐⭐⭐⭐ (4 sao)</option>
-                  <option value="3">⭐⭐⭐ (3 sao)</option>
-                  <option value="2">⭐⭐ (2 sao)</option>
-                  <option value="1">⭐ (1 sao)</option>
+                <select id="review-rating" class="select" style="max-width:200px" required>
+                  <option value="5">5 sao — Tuyệt vời</option>
+                  <option value="4">4 sao — Rất tốt</option>
+                  <option value="3">3 sao — Bình thường</option>
+                  <option value="2">2 sao — Kém</option>
+                  <option value="1">1 sao — Rất tệ</option>
                 </select>
               </div>
               <div class="form-group mb-3">
-                <textarea id="review-comment" class="textarea" placeholder="Nhận xét của bạn về sản phẩm này..." rows="3" required></textarea>
+                <textarea id="review-comment" class="textarea" placeholder="Nhận xét chi tiết về hiệu năng, màn hình, pin của sản phẩm..." rows="3" required></textarea>
               </div>
               <button type="submit" class="btn btn-primary btn-sm" id="btn-submit-review">Gửi đánh giá</button>
             </form>
           </div>
           
           <div id="login-to-review" class="alert alert-info mb-6" style="display:none">
-            <div class="alert-icon">ℹ</div>
+            <div class="alert-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            </div>
             <div class="alert-content">
               Vui lòng <a href="/pages/login.html" class="text-link">đăng nhập</a> để gửi đánh giá cho sản phẩm này.
             </div>

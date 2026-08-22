@@ -245,6 +245,8 @@ export const http = {
  * @returns {string}
  */
 function buildUrl(endpoint, params = {}) {
+  if (!params || typeof params !== 'object') return endpoint;
+
   const cleanParams = Object.fromEntries(
     Object.entries(params).filter(([, v]) => v !== null && v !== undefined && v !== '')
   );

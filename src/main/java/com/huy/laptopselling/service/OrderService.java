@@ -126,4 +126,9 @@ public class OrderService {
         dto.setItems(itemDTOs);
         return dto;
     }
+
+    public List<OrderResponseDTO> getAllOrdersForAdmin(){
+        List<Order> orders = orderRepository.findAll();
+        return orders.stream().map(this::convertToResponseDTO).collect(Collectors.toList());
+    }
 }

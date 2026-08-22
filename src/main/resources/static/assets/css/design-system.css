@@ -16,10 +16,10 @@
 ────────────────────────────────────────── */
 :root {
   /* Brand Colors */
-  --color-primary:          #2563EB;
-  --color-primary-hover:    #1D4ED8;
-  --color-primary-light:    #EFF6FF;
-  --color-primary-muted:    #BFDBFE;
+  --color-primary:          #22C55E;
+  --color-primary-hover:    #16A34A;
+  --color-primary-light:    #F0FDF4;
+  --color-primary-muted:    #BBF7D0;
 
   /* Secondary / Accent */
   --color-secondary:        #1E293B;
@@ -66,17 +66,17 @@
   --text-muted:             #94A3B8;
   --text-disabled:          #CBD5E1;
   --text-inverse:           #FFFFFF;
-  --text-link:              #2563EB;
+  --text-link:              #16A34A;
 
   /* Border */
   --border-color:           #E2E8F0;
   --border-color-hover:     #CBD5E1;
-  --border-color-focus:     #2563EB;
+  --border-color-focus:     #22C55E;
   --border-radius-sm:       4px;
   --border-radius-md:       8px;
   --border-radius-lg:       12px;
-  --border-radius-xl:       16px;
-  --border-radius-2xl:      24px;
+  --border-radius-xl:       12px;
+  --border-radius-2xl:      12px;
   --border-radius-full:     9999px;
 
   /* Shadows */
@@ -156,13 +156,14 @@
    3. DESIGN TOKENS — DARK MODE
 ────────────────────────────────────────── */
 [data-theme="dark"] {
-  --color-primary:          #3B82F6;
-  --color-primary-hover:    #60A5FA;
-  --color-primary-light:    #1E3A5F;
-  --color-primary-muted:    #1D4ED8;
+  --color-primary:          #4ADE80;
+  --color-primary-hover:    #86EFAC;
+  --color-primary-light:    #14532D;
+  --color-primary-muted:    #16A34A;
 
   --color-accent:           #FB923C;
   --color-accent-hover:     #FDBA74;
+  --color-accent-light:     #7C2D12;
 
   --color-success:          #4ADE80;
   --color-success-light:    #14532D;
@@ -182,11 +183,11 @@
   --text-muted:             #64748B;
   --text-disabled:          #475569;
   --text-inverse:           #0F172A;
-  --text-link:              #60A5FA;
+  --text-link:              #4ADE80;
 
   --border-color:           #1E293B;
   --border-color-hover:     #334155;
-  --border-color-focus:     #3B82F6;
+  --border-color-focus:     #4ADE80;
 
   --shadow-xs:   0 1px 2px 0 rgba(0,0,0,0.3);
   --shadow-sm:   0 1px 3px 0 rgba(0,0,0,0.4), 0 1px 2px -1px rgba(0,0,0,0.4);

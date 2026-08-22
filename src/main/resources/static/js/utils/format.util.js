@@ -166,19 +166,21 @@ export function formatStorage(gb) {
 }
 
 /**
- * Tạo stars HTML từ rating
+ * Tạo stars HTML từ rating sử dụng SVG vector
  * @param {number} rating (0-5)
  * @returns {string} HTML
  */
 export function renderStars(rating) {
-  const fullStars = Math.floor(rating);
-  const halfStar = rating % 1 >= 0.5;
-  const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
-
-  let html = '<div class="stars">';
-  html += '★'.repeat(fullStars).split('').map(() => '<span class="star">★</span>').join('');
-  if (halfStar) html += '<span class="star">☆</span>';
-  html += '★'.repeat(emptyStars).split('').map(() => '<span class="star empty">★</span>').join('');
+  const rounded = Math.round(Number(rating) || 0);
+  let html = '<div class="stars" style="display:inline-flex;align-items:center;gap:2px" aria-label="' + rounded + ' trên 5 sao">';
+  for (let i = 1; i <= 5; i++) {
+    const isFilled = i <= rounded;
+    html += `
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="${isFilled ? '#FBBF24' : 'none'}" stroke="${isFilled ? '#FBBF24' : '#CBD5E1'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+      </svg>
+    `;
+  }
   html += '</div>';
   return html;
 }

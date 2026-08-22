@@ -186,7 +186,12 @@ function setLoading(loading) {
 
 function showErr(id, msg) {
   const el = document.getElementById(id);
-  if (el) { el.style.display = 'flex'; el.innerHTML = `⚠ ${msg}`; }
+  if (el) { 
+    el.style.display = 'inline-flex';
+    el.style.alignItems = 'center';
+    el.style.gap = '4px';
+    el.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> ${escHtml(msg)}`; 
+  }
 }
 
 function clearErrors() {

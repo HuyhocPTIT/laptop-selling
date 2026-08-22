@@ -1,11 +1,6 @@
 /**
  * ============================================================
  * LOGIN PAGE — JavaScript
- * - Form validation
- * - API login call
- * - Redirect sau login
- * - Show/hide password
- * - Unauthorized banner
  * ============================================================
  */
 
@@ -14,100 +9,92 @@ import { authService } from '../services/auth.service.js';
 import { toast }       from '../services/toast.service.js';
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Nếu đã đăng nhập thì redirect về trang trước đó
+  initTheme();
+
+  // Redirect if already logged in
   if (authService.isLoggedIn()) {
-    const redirect = getRedirectUrl();
-    window.location.href = redirect;
+    window.location.href = getRedirectUrl();
     return;
   }
 
-  // Hiện unauthorized banner nếu có
+  // Check URL params
   const params = new URLSearchParams(window.location.search);
   if (params.get('reason') === 'unauthorized') {
-    document.getElementById('unauthorized-banner').style.display = 'block';
+    showError('Phiên đăng nhập đã hết hạn hoặc bạn không có quyền truy cập. Vui lòng đăng nhập lại.');
   }
 
   initForm();
   initTogglePassword();
+  initDemoFill();
 });
 
-// ─── REDIRECT URL ─────────────────────────────
 function getRedirectUrl() {
   const params = new URLSearchParams(window.location.search);
   const redirect = params.get('redirect');
   if (redirect) {
     try {
-      // Chỉ redirect về cùng origin
       const url = new URL(decodeURIComponent(redirect));
       if (url.origin === window.location.origin) return url.href;
-    } catch {}
+    } catch {
+      if (redirect.startsWith('/')) return redirect;
+    }
   }
   return '/index.html';
 }
 
-// ─── FORM ─────────────────────────────────────
 function initForm() {
-  const form     = document.getElementById('login-form');
-  const loginBtn = document.getElementById('login-btn');
+  const form = document.getElementById('login-form');
+  const btn  = document.getElementById('btn-login');
 
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    clearErrors();
+    hideError();
 
-    const username = document.getElementById('username').value.trim();
-    const password = document.getElementById('password').value;
+    const username = document.getElementById('username')?.value.trim();
+    const password = document.getElementById('password')?.value;
 
-    // Validation
-    let valid = true;
     if (!username) {
-      showFieldError('username', 'Vui lòng nhập tên đăng nhập');
-      valid = false;
+      showError('Vui lòng nhập tên đăng nhập.');
+      document.getElementById('username')?.focus();
+      return;
     }
     if (!password) {
-      showFieldError('password', 'Vui lòng nhập mật khẩu');
-      valid = false;
+      showError('Vui lòng nhập mật khẩu.');
+      document.getElementById('password')?.focus();
+      return;
     }
-    if (!valid) return;
 
-    // Submit
-    setLoading(true);
+    btn.disabled = true;
+    btn.textContent = 'Đang đăng nhập...';
 
     try {
       await authApi.login({ username, password });
+      toast.success('Đăng nhập thành công!', `Xin chào, ${username}`);
 
-      // Success
-      toast.success('Đăng nhập thành công!', `Chào mừng ${username}`);
-
-      // Redirect
       setTimeout(() => {
-        const redirect = getRedirectUrl();
-        window.location.href = redirect;
-      }, 800);
+        window.location.href = getRedirectUrl();
+      }, 500);
 
     } catch (err) {
-      setLoading(false);
+      btn.disabled = false;
+      btn.textContent = 'Đăng nhập';
 
       const status = err?.status;
       if (status === 401 || status === 400) {
-        showBannerError('Tên đăng nhập hoặc mật khẩu không chính xác.');
+        showError('Tên đăng nhập hoặc mật khẩu không chính xác.');
       } else if (status === 0) {
-        showBannerError('Mất kết nối. Vui lòng kiểm tra mạng và thử lại.');
+        showError('Không thể kết nối đến máy chủ. Vui lòng kiểm tra mạng.');
       } else {
-        showBannerError(err?.message || 'Đã xảy ra lỗi. Vui lòng thử lại sau.');
+        showError(err?.message || 'Đã có lỗi xảy ra. Vui lòng thử lại sau.');
       }
     }
   });
 
-  // Clear error on input
   ['username', 'password'].forEach(id => {
-    document.getElementById(id)?.addEventListener('input', () => {
-      clearFieldError(id);
-      hideBannerError();
-    });
+    document.getElementById(id)?.addEventListener('input', hideError);
   });
 }
 
-// ─── PASSWORD TOGGLE ──────────────────────────
 function initTogglePassword() {
   const toggle = document.getElementById('toggle-password');
   const input  = document.getElementById('password');
@@ -116,60 +103,45 @@ function initTogglePassword() {
     const isPassword = input.type === 'password';
     input.type = isPassword ? 'text' : 'password';
     toggle.innerHTML = isPassword
-      ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
-          <line x1="1" y1="1" x2="23" y2="23"/>
-        </svg>`
-      : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
-        </svg>`;
+      ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`
+      : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
   });
 }
 
-// ─── HELPERS ──────────────────────────────────
-function setLoading(isLoading) {
-  const btn = document.getElementById('login-btn');
-  if (!btn) return;
-  btn.disabled = isLoading;
-  btn.textContent = isLoading ? 'Đang đăng nhập...' : 'Đăng nhập';
-  if (isLoading) btn.classList.add('loading');
-  else btn.classList.remove('loading');
+function initDemoFill() {
+  document.getElementById('fill-admin')?.addEventListener('click', () => {
+    document.getElementById('username').value = 'admin';
+    document.getElementById('password').value = 'admin123';
+    hideError();
+  });
+
+  document.getElementById('fill-customer')?.addEventListener('click', () => {
+    document.getElementById('username').value = 'customer';
+    document.getElementById('password').value = 'customer123';
+    hideError();
+  });
 }
 
-function showFieldError(fieldId, message) {
-  const input = document.getElementById(fieldId);
-  const error = document.getElementById(`${fieldId}-error`);
-  if (input) input.classList.add('error');
-  if (error) {
-    error.style.display = 'flex';
-    error.innerHTML = `⚠ ${message}`;
-  }
-}
-
-function clearFieldError(fieldId) {
-  const input = document.getElementById(fieldId);
-  const error = document.getElementById(`${fieldId}-error`);
-  if (input) input.classList.remove('error');
-  if (error) error.style.display = 'none';
-}
-
-function clearErrors() {
-  ['username', 'password'].forEach(id => clearFieldError(id));
-  hideBannerError();
-}
-
-function showBannerError(msg) {
-  const banner = document.getElementById('error-banner');
-  const text   = document.getElementById('error-text');
-  if (banner && text) {
+function showError(msg) {
+  const el = document.getElementById('login-error');
+  const text = document.getElementById('login-error-text');
+  if (el && text) {
     text.textContent = msg;
-    banner.style.display = 'flex';
+    el.style.display = 'flex';
   }
 }
 
-function hideBannerError() {
-  const banner = document.getElementById('error-banner');
-  if (banner) banner.style.display = 'none';
-  const unBanner = document.getElementById('unauthorized-banner');
-  if (unBanner) unBanner.style.display = 'none';
+function hideError() {
+  const el = document.getElementById('login-error');
+  if (el) el.style.display = 'none';
+}
+
+function initTheme() {
+  const saved = localStorage.getItem('ls_theme') || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    localStorage.setItem('ls_theme', t);
+  });
 }

@@ -53,8 +53,8 @@ function renderCart() {
     <div class="cart-item" data-id="${item.productId}">
       <div class="cart-item-image">
         ${item.thumbnailUrl
-          ? `<img src="${escHtml(item.thumbnailUrl)}" alt="${escHtml(item.name)}">`
-          : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--text-muted)">📦</div>`}
+          ? `<img src="${escHtml(item.thumbnailUrl)}" alt="${escHtml(item.name)}" onerror="this.src='/assets/images/placeholder-laptop.svg'">`
+          : `<img src="/assets/images/placeholder-laptop.svg" alt="${escHtml(item.name)}">`}
       </div>
       <div class="cart-item-info">
         <div class="cart-item-brand">${escHtml(item.brandName || '')}</div>

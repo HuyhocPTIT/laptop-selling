@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 async function loadOrders() {
   const tbody = document.getElementById('admin-orders-tbody');
   try {
-    const orders = await orderApi.getMyOrders();
+    const orders = await orderApi.getAllOrdersForAdmin();
     document.getElementById('order-count-desc').textContent = `Tổng cộng ${orders.length} đơn hàng`;
 
     if (!orders || orders.length === 0) {

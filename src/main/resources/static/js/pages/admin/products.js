@@ -78,8 +78,8 @@ function renderTable() {
         <td>
           <div style="width:48px;height:36px;border-radius:var(--border-radius-sm);overflow:hidden;background:var(--surface-sunken)">
             ${p.thumbnailUrl
-              ? `<img src="${e(p.thumbnailUrl)}" alt="${e(p.name)}" style="width:100%;height:100%;object-fit:cover">`
-              : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:18px">📦</div>'}
+              ? `<img src="${e(p.thumbnailUrl)}" alt="${e(p.name)}" style="width:100%;height:100%;object-fit:cover" onerror="this.src='/assets/images/placeholder-laptop.svg'">`
+              : '<img src="/assets/images/placeholder-laptop.svg" alt="Laptop" style="width:100%;height:100%;object-fit:cover">'}
           </div>
         </td>
         <td>

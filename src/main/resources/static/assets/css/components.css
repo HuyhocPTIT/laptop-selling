@@ -44,7 +44,7 @@
 .btn-primary:hover {
   background-color: var(--color-primary-hover);
   border-color: var(--color-primary-hover);
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.35);
   transform: translateY(-1px);
   text-decoration: none;
   color: var(--text-inverse);
@@ -87,8 +87,8 @@
   border-color: var(--color-error);
 }
 .btn-danger:hover {
-  background-color: #B91C1C;
-  border-color: #B91C1C;
+  background-color: var(--color-error-muted);
+  border-color: var(--color-error-muted);
   box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
   transform: translateY(-1px);
   text-decoration: none;
@@ -399,7 +399,7 @@
 .textarea:focus,
 .select:focus {
   border-color: var(--border-color-focus);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15);
 }
 
 .input.error,
@@ -540,8 +540,7 @@
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
+  background-color: rgba(15, 23, 42, 0.6);
   z-index: var(--z-modal-bg);
   display: flex;
   align-items: center;
@@ -828,25 +827,25 @@
 .alert-success {
   background-color: var(--color-success-light);
   border-color: var(--color-success-muted);
-  color: #166534;
+  color: var(--color-success);
 }
 
 .alert-warning {
   background-color: var(--color-warning-light);
   border-color: var(--color-warning-muted);
-  color: #92400E;
+  color: var(--color-warning);
 }
 
 .alert-error {
   background-color: var(--color-error-light);
   border-color: var(--color-error-muted);
-  color: #991B1B;
+  color: var(--color-error);
 }
 
 .alert-info {
   background-color: var(--color-info-light);
   border-color: var(--color-primary-muted);
-  color: #075985;
+  color: var(--color-info);
 }
 
 /* ──────────────────────────────────────────
