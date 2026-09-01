@@ -1,265 +1,387 @@
 /**
- * ============================================================
- * PRODUCT DETAIL PAGE — JavaScript
- * ============================================================
+ * LaptopPro - Product Detail Page Logic
  */
-
-import { productApi } from '../api/product.api.js';
-import { reviewApi }  from '../api/review.api.js';
-import { authService } from '../services/auth.service.js';
-import { cartService } from '../services/cart.service.js';
-import { toast }       from '../services/toast.service.js';
-import { formatCurrency, formatProductStatus, formatDateTime, renderStars } from '../utils/format.util.js';
 
 let currentProduct = null;
 let currentQuantity = 1;
+let selectedRating = 5;
 
-document.addEventListener('DOMContentLoaded', async () => {
-  initTheme();
-  updateCartBadge();
-  renderAuthArea();
+document.addEventListener('DOMContentLoaded', () => {
+  const params = FormatUtil.getQueryParams();
+  const productId = params.get('id');
 
-  const params = new URLSearchParams(window.location.search);
-  const productId = parseInt(params.get('id'));
-
-  if (!productId || isNaN(productId)) {
-    showError('Mã sản phẩm không hợp lệ.');
+  if (!productId) {
+    if (window.Toast) window.Toast.error('Không tìm thấy mã sản phẩm');
+    window.location.href = '/pages/products.html';
     return;
   }
 
-  await loadProductDetail(productId);
-  await loadReviews(productId);
-  initReviewForm(productId);
+  initTabs();
+  initQuantityControls();
+  initPurchaseActions();
+  initReviewRatingPicker();
+  initReviewForm();
+  
+  loadProductDetails(productId);
+  loadProductReviews(productId);
 });
 
-async function loadProductDetail(id) {
+/**
+ * Fetch and display product data
+ */
+async function loadProductDetails(id) {
   try {
-    const product = await productApi.getById(id);
-    currentProduct = product;
-    renderDetail(product);
-  } catch (err) {
-    showError(err.message || 'Không thể tải sản phẩm.');
+    const product = await ProductAPI.getProductById(id);
+    if (product) {
+      currentProduct = product;
+      renderProduct(product);
+      return;
+    }
+    throw new Error('Sản phẩm không tồn tại');
+  } catch (error) {
+    console.warn('Could not load product from API, using demo fallback:', error);
+    renderDemoDetail(id);
   }
 }
 
-function renderDetail(p) {
-  document.getElementById('product-loading').style.display = 'none';
-  document.getElementById('product-detail-content').style.display = 'block';
+function renderProduct(p) {
+  currentProduct = p;
+  const brand = p.brandName || (p.brand ? p.brand.name : 'LAPTOP PRO');
+  const price = Number(p.basePrice !== undefined && p.basePrice !== null ? p.basePrice : p.price) || 0;
+  const image = p.thumbnailUrl || p.imageUrl || CONFIG.DEFAULT_PLACEHOLDER_IMAGE;
 
-  document.title = `${p.name} — LaptopHub`;
-  document.getElementById('breadcrumb-title').textContent = p.name;
+  // Breadcrumbs & Title
+  document.title = `${p.name} - LaptopPro`;
+  const bcTitle = document.getElementById('breadcrumb-title');
+  if (bcTitle) bcTitle.textContent = p.name;
+  
+  const bcCat = document.getElementById('breadcrumb-category');
+  if (bcCat) bcCat.textContent = p.categoryName || brand;
 
-  document.getElementById('detail-title').textContent = p.name;
-  document.getElementById('detail-brand').textContent = p.brandName || 'LAPTOP';
-  document.getElementById('detail-price').textContent = formatCurrency(p.basePrice);
-  document.getElementById('detail-description').textContent = p.description || 'Chưa có mô tả chi tiết.';
+  // Header tags
+  const brandTag = document.getElementById('product-brand-tag');
+  if (brandTag) brandTag.textContent = brand;
 
-  const status = formatProductStatus(p.status);
-  const statusEl = document.getElementById('detail-status');
-  statusEl.textContent = status.label;
-  statusEl.className = `badge ${status.class} badge-no-dot`;
+  const skuEl = document.getElementById('product-sku');
+  if (skuEl) skuEl.textContent = `MÃ SP: LP-${p.id}`;
 
-  const stockEl = document.getElementById('detail-stock');
-  if (p.stockQuantity > 0) {
-    stockEl.textContent = `Còn ${p.stockQuantity} sản phẩm trong kho`;
-    stockEl.style.color = 'var(--color-success)';
-  } else {
-    stockEl.textContent = 'Hết hàng';
-    stockEl.style.color = 'var(--color-error)';
+  const nameEl = document.getElementById('product-name');
+  if (nameEl) nameEl.textContent = p.name;
+
+  const shortDesc = document.getElementById('product-short-desc');
+  if (shortDesc) shortDesc.textContent = p.description || 'Sản phẩm cao cấp hiệu năng đỉnh cao, thiết kế tối giản, tản nhiệt buồng hơi vượt trội và màn hình chuẩn màu chuyên nghiệp.';
+
+  // Image & Gallery
+  const mainImg = document.getElementById('main-product-image');
+  if (mainImg) {
+    mainImg.src = image;
+    mainImg.onerror = () => { mainImg.src = CONFIG.DEFAULT_PLACEHOLDER_IMAGE; };
   }
 
-  const imgEl = document.getElementById('detail-image');
-  if (p.thumbnailUrl) {
-    imgEl.src = p.thumbnailUrl;
-    imgEl.alt = p.name;
-  } else {
-    imgEl.src = '../assets/images/placeholder-laptop.svg';
+  const thumb1 = document.getElementById('thumb-1');
+  if (thumb1) thumb1.src = image;
+
+  // Price
+  const priceEl = document.getElementById('product-price');
+  if (priceEl) priceEl.textContent = FormatUtil.formatVND(price);
+
+  const origPriceEl = document.getElementById('product-original-price');
+  if (origPriceEl) origPriceEl.textContent = FormatUtil.formatVND(price * 1.1);
+
+  // Stock badge
+  const stockBadge = document.getElementById('stock-badge');
+  if (stockBadge) {
+    if (p.stockQuantity !== undefined && p.stockQuantity <= 0) {
+      stockBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-500/10 text-red-600 border border-red-500/20';
+      stockBadge.textContent = 'Hết hàng tạm thời';
+    } else {
+      stockBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20';
+      stockBadge.textContent = 'Còn hàng sẵn sàng giao';
+    }
   }
 
-  // Quantity control setup
-  const qtyVal = document.getElementById('qty-val');
-  const qtyMinus = document.getElementById('qty-minus');
-  const qtyPlus = document.getElementById('qty-plus');
-  const addBtn = document.getElementById('btn-add-cart-detail');
+  // Highlight Specs
+  const spec = p.productSpec || {};
+  setElText('spec-cpu', spec.cpu || 'Intel Core / AMD Ryzen thế hệ mới');
+  setElText('spec-gpu', spec.gpu || 'NVIDIA GeForce RTX 40 Series');
+  setElText('spec-ram', spec.ram ? `${spec.ram} GB High-Speed` : '16 GB DDR5');
+  setElText('spec-ssd', spec.ssd ? (spec.ssd >= 1000 ? `${spec.ssd/1000} TB PCIe 4.0` : `${spec.ssd} GB PCIe 4.0`) : '512 GB NVMe SSD');
+  setElText('spec-screen', spec.screenSize || '15.6" 2.5K 165Hz 100% DCI-P3 Anti-Glare');
 
-  if (p.stockQuantity <= 0) {
-    addBtn.disabled = true;
-    addBtn.textContent = 'Hết hàng';
-    qtyPlus.disabled = true;
-    qtyMinus.disabled = true;
-  } else {
-    qtyPlus.addEventListener('click', () => {
-      if (currentQuantity < p.stockQuantity) {
-        currentQuantity++;
-        qtyVal.textContent = currentQuantity;
-        qtyMinus.disabled = currentQuantity <= 1;
-      }
-    });
+  // Tab 1: Full Description
+  const fullDesc = document.getElementById('full-description-text');
+  if (fullDesc) {
+    fullDesc.innerHTML = `
+      <p class="text-base leading-relaxed text-on-surface">
+        ${FormatUtil.escapeHtml(p.description || 'Trải nghiệm đỉnh cao công nghệ cùng chiếc laptop chuẩn Pro.')}
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 p-6 rounded-2xl bg-surface-container-low border border-subtle">
+        <div class="flex items-start gap-3">
+          <span class="material-symbols-outlined text-electric-blue text-2xl">bolt</span>
+          <div>
+            <h4 class="font-bold text-sm text-on-surface mb-1">Hiệu năng siêu tốc</h4>
+            <p class="text-xs text-outline-variant">Tối ưu hoàn hảo cho cả tác vụ nặng, chơi game 4K và biên tập video đa luồng.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3">
+          <span class="material-symbols-outlined text-neon-purple text-2xl">display_settings</span>
+          <div>
+            <h4 class="font-bold text-sm text-on-surface mb-1">Màn hình chuẩn màu điện ảnh</h4>
+            <p class="text-xs text-outline-variant">Độ chuẩn màu xuất sắc, tần số quét cao mang đến trải nghiệm thị giác mượt mà.</p>
+          </div>
+        </div>
+      </div>
+    `;
+  }
 
-    qtyMinus.addEventListener('click', () => {
+  // Tab 2: Full Specs Table
+  const tableBody = document.getElementById('full-specs-table-body');
+  if (tableBody) {
+    tableBody.innerHTML = `
+      <tr class="bg-surface-container-low"><td class="p-3 font-semibold text-outline w-1/3">Thương hiệu</td><td class="p-3 font-bold">${FormatUtil.escapeHtml(brand)}</td></tr>
+      <tr><td class="p-3 font-semibold text-outline">Vi xử lý (CPU)</td><td class="p-3">${FormatUtil.escapeHtml(spec.cpu || 'Intel Core / AMD Ryzen')}</td></tr>
+      <tr class="bg-surface-container-low"><td class="p-3 font-semibold text-outline">Card đồ họa (GPU)</td><td class="p-3">${FormatUtil.escapeHtml(spec.gpu || 'NVIDIA RTX Series')}</td></tr>
+      <tr><td class="p-3 font-semibold text-outline">RAM</td><td class="p-3">${spec.ram ? spec.ram + ' GB DDR5' : '16 GB'}</td></tr>
+      <tr class="bg-surface-container-low"><td class="p-3 font-semibold text-outline">Ổ cứng SSD</td><td class="p-3">${spec.ssd ? (spec.ssd >= 1000 ? spec.ssd/1000 + ' TB' : spec.ssd + ' GB') : '512 GB'}</td></tr>
+      <tr><td class="p-3 font-semibold text-outline">Màn hình</td><td class="p-3">${FormatUtil.escapeHtml(spec.screenSize || '15.6 inch IPS 100% sRGB')}</td></tr>
+      <tr class="bg-surface-container-low"><td class="p-3 font-semibold text-outline">Dung lượng Pin</td><td class="p-3">${FormatUtil.escapeHtml(spec.battery || '4-Cell 80Whr')}</td></tr>
+      <tr><td class="p-3 font-semibold text-outline">Trọng lượng</td><td class="p-3">${spec.weight ? spec.weight + ' kg' : '1.8 kg'}</td></tr>
+      <tr class="bg-surface-container-low"><td class="p-3 font-semibold text-outline">Tình trạng máy</td><td class="p-3 text-emerald-600 font-bold">Mới 100% Nguyên Seal</td></tr>
+    `;
+  }
+}
+
+function setElText(id, text) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = text;
+}
+
+/**
+ * Quantity controls
+ */
+function initQuantityControls() {
+  const btnMinus = document.getElementById('btn-qty-minus');
+  const btnPlus = document.getElementById('btn-qty-plus');
+  const display = document.getElementById('qty-display');
+
+  if (btnMinus && btnPlus && display) {
+    btnMinus.addEventListener('click', () => {
       if (currentQuantity > 1) {
         currentQuantity--;
-        qtyVal.textContent = currentQuantity;
-        qtyMinus.disabled = currentQuantity <= 1;
+        display.textContent = currentQuantity;
       }
     });
 
-    addBtn.addEventListener('click', () => {
-      const result = cartService.addItem({
-        productId: p.id,
-        name: p.name,
-        price: p.basePrice,
-        thumbnailUrl: p.thumbnailUrl || '',
-        brandName: p.brandName || '',
-        stock: p.stockQuantity,
-        quantity: currentQuantity,
-      });
-
-      if (result.success) {
-        toast.success('Đã thêm vào giỏ hàng!', `${currentQuantity}x ${p.name}`);
-      } else {
-        toast.warning('Không thể thêm', result.message);
-      }
+    btnPlus.addEventListener('click', () => {
+      currentQuantity++;
+      display.textContent = currentQuantity;
     });
-  }
-
-  // Specs Table
-  const specs = p.productSpec || {};
-  const specRows = [
-    { label: 'Vi xử lý (CPU)', val: specs.cpu },
-    { label: 'Card đồ họa (GPU)', val: specs.gpu },
-    { label: 'Bộ nhớ RAM', val: specs.ram ? `${specs.ram} GB` : null },
-    { label: 'Ổ cứng SSD', val: specs.ssd ? `${specs.ssd} GB` : null },
-    { label: 'Kích thước màn hình', val: specs.screenSize ? `${specs.screenSize} inch` : null },
-    { label: 'Độ phân giải', val: specs.resolution },
-    { label: 'Dung lượng Pin', val: specs.battery ? `${specs.battery} Wh` : null },
-    { label: 'Trọng lượng', val: specs.weight ? `${specs.weight} kg` : null },
-    { label: 'Hệ điều hành', val: specs.operatingSystem },
-    { label: 'Thương hiệu', val: p.brandName },
-    { label: 'Danh mục', val: p.categoryName },
-  ].filter(item => item.val != null && item.val !== '');
-
-  const tbody = document.querySelector('#specs-table tbody');
-  if (specRows.length > 0) {
-    tbody.innerHTML = specRows.map(row => `
-      <tr>
-        <td>${escHtml(row.label)}</td>
-        <td>${escHtml(row.val)}</td>
-      </tr>
-    `).join('');
-  } else {
-    tbody.innerHTML = '<tr><td colspan="2" class="text-center text-muted">Chưa có thông số kỹ thuật</td></tr>';
   }
 }
 
-async function loadReviews(productId) {
-  const container = document.getElementById('reviews-list');
-  try {
-    const reviews = await reviewApi.getByProduct(productId);
-    if (!reviews || reviews.length === 0) {
-      container.innerHTML = '<p class="text-muted text-sm my-4">Chưa có đánh giá nào cho sản phẩm này.</p>';
+/**
+ * Add to cart and Buy now buttons
+ */
+function initPurchaseActions() {
+  const btnAdd = document.getElementById('btn-add-to-cart');
+  const btnBuy = document.getElementById('btn-buy-now');
+
+  if (btnAdd) {
+    btnAdd.addEventListener('click', () => {
+      if (!currentProduct) return;
+      CartService.addToCart(currentProduct, currentQuantity);
+    });
+  }
+
+  if (btnBuy) {
+    btnBuy.addEventListener('click', () => {
+      if (!currentProduct) return;
+      CartService.addToCart(currentProduct, currentQuantity);
+      window.location.href = '/pages/checkout.html';
+    });
+  }
+}
+
+/**
+ * Tab switching logic
+ */
+function initTabs() {
+  const tabs = [
+    { btn: 'tab-btn-desc', pane: 'tab-content-desc' },
+    { btn: 'tab-btn-specs', pane: 'tab-content-specs' },
+    { btn: 'tab-btn-reviews', pane: 'tab-content-reviews' }
+  ];
+
+  tabs.forEach(t => {
+    const btn = document.getElementById(t.btn);
+    if (!btn) return;
+
+    btn.addEventListener('click', () => {
+      tabs.forEach(item => {
+        const b = document.getElementById(item.btn);
+        const p = document.getElementById(item.pane);
+        if (b && p) {
+          b.className = 'tab-btn pb-3 border-b-2 border-transparent text-outline hover:text-on-surface font-bold text-base font-[\'Outfit\'] transition-all';
+          p.classList.add('hidden');
+        }
+      });
+
+      btn.className = 'tab-btn pb-3 border-b-2 border-electric-blue text-electric-blue font-bold text-base font-[\'Outfit\'] transition-all';
+      const activePane = document.getElementById(t.pane);
+      if (activePane) activePane.classList.remove('hidden');
+    });
+  });
+}
+
+/**
+ * Review Star Picker
+ */
+function initReviewRatingPicker() {
+  const starsContainer = document.getElementById('rating-stars-picker');
+  if (!starsContainer) return;
+
+  const stars = starsContainer.querySelectorAll('.star');
+  stars.forEach(star => {
+    star.addEventListener('click', () => {
+      selectedRating = Number(star.getAttribute('data-rating'));
+      updateStarDisplay(stars, selectedRating);
+    });
+  });
+}
+
+function updateStarDisplay(stars, rating) {
+  stars.forEach(s => {
+    const r = Number(s.getAttribute('data-rating'));
+    if (r <= rating) {
+      s.classList.add('fill', 'text-amber-400');
+      s.classList.remove('text-outline-variant');
+    } else {
+      s.classList.remove('fill', 'text-amber-400');
+      s.classList.add('text-outline-variant');
+    }
+  });
+}
+
+/**
+ * Review Form Submission
+ */
+function initReviewForm() {
+  const form = document.getElementById('form-submit-review');
+  if (!form) return;
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    if (!AuthService.isAuthenticated()) {
+      Toast.warning('Vui lòng đăng nhập để gửi đánh giá sản phẩm');
+      setTimeout(() => { window.location.href = '/pages/login.html'; }, 1500);
       return;
     }
 
-    container.innerHTML = reviews.map(r => `
-      <div class="review-item">
-        <div class="flex items-center justify-between mb-1">
-          <div class="font-semibold text-sm">${escHtml(r.username || 'Khách hàng')}</div>
-          <div class="text-xs text-muted">${formatDateTime(r.createdAt)}</div>
+    const comment = document.getElementById('review-comment').value.trim();
+    if (!comment) {
+      Toast.error('Vui lòng nhập nhận xét của bạn');
+      return;
+    }
+
+    try {
+      await ReviewAPI.createReview({
+        productId: currentProduct.id,
+        rating: selectedRating,
+        comment: comment
+      });
+
+      Toast.success('Cảm ơn bạn đã gửi đánh giá!');
+      document.getElementById('review-comment').value = '';
+      loadProductReviews(currentProduct.id);
+    } catch (err) {
+      Toast.error(err.message || 'Không thể gửi đánh giá');
+    }
+  });
+}
+
+/**
+ * Load Reviews from API
+ */
+async function loadProductReviews(productId) {
+  const container = document.getElementById('reviews-list-container');
+  const countBadge = document.getElementById('reviews-count-badge');
+  if (!container) return;
+
+  try {
+    const reviews = await ReviewAPI.getReviewsByProduct(productId);
+    const list = Array.isArray(reviews) ? reviews : [];
+
+    if (countBadge) countBadge.textContent = list.length;
+
+    if (list.length === 0) {
+      container.innerHTML = `
+        <div class="p-8 text-center bg-surface-container-low rounded-2xl border border-subtle">
+          <span class="material-symbols-outlined text-4xl text-outline mb-2">rate_review</span>
+          <p class="text-sm font-semibold">Chưa có đánh giá nào cho sản phẩm này.</p>
+          <p class="text-xs text-outline mt-1">Hãy là người đầu tiên trải nghiệm và chia sẻ nhận xét nhé!</p>
         </div>
-        <div class="mb-2">${renderStars(r.rating || 5)}</div>
-        <p class="text-sm text-secondary">${escHtml(r.comment)}</p>
+      `;
+      return;
+    }
+
+    container.innerHTML = list.map(r => `
+      <div class="p-4 rounded-xl bg-surface-container-lowest border border-subtle flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-electric-blue/20 text-electric-blue font-bold text-xs flex items-center justify-center">
+              ${FormatUtil.escapeHtml((r.username || 'U').charAt(0).toUpperCase())}
+            </div>
+            <div>
+              <p class="text-xs font-bold text-on-surface">${FormatUtil.escapeHtml(r.username || 'Khách hàng')}</p>
+              <p class="text-[10px] text-outline">${FormatUtil.formatDate(r.createdAt || new Date())}</p>
+            </div>
+          </div>
+          
+          <div class="flex items-center text-amber-400 text-xs">
+            ${Array.from({ length: 5 }, (_, i) => `
+              <span class="material-symbols-outlined text-sm ${i < (r.rating || 5) ? 'fill' : 'text-outline-variant'}">star</span>
+            `).join('')}
+          </div>
+        </div>
+
+        <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
+          ${FormatUtil.escapeHtml(r.comment)}
+        </p>
       </div>
     `).join('');
   } catch (err) {
-    container.innerHTML = '<p class="text-muted text-sm my-4">Không thể tải đánh giá.</p>';
-  }
-}
-
-function initReviewForm(productId) {
-  const addBox = document.getElementById('add-review-box');
-  const loginNotice = document.getElementById('login-to-review');
-  const form = document.getElementById('review-form');
-
-  if (authService.isLoggedIn()) {
-    addBox.style.display = 'block';
-    loginNotice.style.display = 'none';
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const rating = parseInt(document.getElementById('review-rating').value);
-      const comment = document.getElementById('review-comment').value.trim();
-
-      if (!comment) return;
-
-      const submitBtn = document.getElementById('btn-submit-review');
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Đang gửi...';
-
-      try {
-        await reviewApi.create({ productId, rating, comment });
-        toast.success('Đã gửi đánh giá!', 'Cảm ơn bạn đã nhận xét sản phẩm.');
-        document.getElementById('review-comment').value = '';
-        await loadReviews(productId);
-      } catch (err) {
-        toast.apiError(err);
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Gửi đánh giá';
-      }
-    });
-  } else {
-    addBox.style.display = 'none';
-    loginNotice.style.display = 'flex';
-  }
-}
-
-function showError(msg) {
-  document.getElementById('product-loading').style.display = 'none';
-  document.getElementById('product-error').style.display = 'flex';
-  document.getElementById('error-msg').textContent = msg;
-}
-
-function initTheme() {
-  const saved = localStorage.getItem('ls_theme') || 'light';
-  document.documentElement.setAttribute('data-theme', saved);
-  document.getElementById('theme-toggle')?.addEventListener('click', () => {
-    const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', t);
-    localStorage.setItem('ls_theme', t);
-  });
-}
-
-function updateCartBadge() {
-  const badge = document.getElementById('cart-count');
-  if (!badge) return;
-  const count = cartService.getTotalCount();
-  badge.textContent = count > 99 ? '99+' : count;
-  badge.style.display = count > 0 ? 'flex' : 'none';
-  window.addEventListener('cart:updated', () => {
-    const c = cartService.getTotalCount();
-    badge.textContent = c > 99 ? '99+' : c;
-    badge.style.display = c > 0 ? 'flex' : 'none';
-  });
-}
-
-function renderAuthArea() {
-  const area = document.getElementById('auth-area');
-  if (!area) return;
-  if (authService.isLoggedIn()) {
-    const name = authService.getUsername() || 'User';
-    area.innerHTML = `
-      <a href="/pages/my-orders.html" class="btn btn-ghost btn-sm">${escHtml(name)}</a>
-      <button onclick="import('../services/auth.service.js').then(m => { m.authService.logout(); location.reload(); })" class="btn btn-ghost btn-sm">Đăng xuất</button>
-    `;
-  } else {
-    area.innerHTML = `
-      <a href="/pages/login.html" class="btn btn-ghost btn-sm">Đăng nhập</a>
-      <a href="/pages/register.html" class="btn btn-primary btn-sm">Đăng ký</a>
+    container.innerHTML = `
+      <div class="p-4 text-center text-xs text-outline">
+        Chưa có đánh giá.
+      </div>
     `;
   }
 }
 
-function escHtml(str) {
-  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+/**
+ * Fallback demo product detail
+ */
+function renderDemoDetail(id) {
+  const demo = {
+    id: id,
+    name: 'ASUS ROG Zephyrus G14 OLED Gaming Laptop (2026)',
+    brandName: 'ASUS ROG',
+    categoryName: 'Laptop Gaming',
+    basePrice: 49990000,
+    stockQuantity: 10,
+    thumbnailUrl: 'https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&w=800&q=80',
+    description: 'Cỗ máy chơi game mỏng nhẹ và mạnh mẽ hàng đầu thế giới với màn hình ROG Nebula OLED 3K 120Hz, vi xử lý AMD Ryzen 9 8945HS và card đồ họa NVIDIA RTX 4070.',
+    productSpec: {
+      cpu: 'AMD Ryzen 9 8945HS (8 Cores, 16 Threads, up to 5.2GHz)',
+      gpu: 'NVIDIA GeForce RTX 4070 8GB GDDR6 (TGP 90W)',
+      ram: 32,
+      ssd: 1000,
+      screenSize: '14.0" 3K (2880 x 1800) OLED 120Hz 0.2ms 100% DCI-P3',
+      battery: '73WHrs, 4S1P, 4-cell Li-ion',
+      weight: 1.5
+    }
+  };
+
+  renderProduct(demo);
 }

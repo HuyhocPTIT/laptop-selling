@@ -1,217 +1,216 @@
 /**
- * ============================================================
- * ADMIN PRODUCTS — JavaScript
- * ============================================================
+ * LaptopPro - Admin Products List Logic
  */
 
-import { authService }  from '../../services/auth.service.js';
-import { productApi }   from '../../api/product.api.js';
-import { toast }        from '../../services/toast.service.js';
-import { formatCurrency, formatProductStatus } from '../../utils/format.util.js';
+let filterState = {
+  name: '',
+  categoryId: null,
+  brandId: null,
+  page: 0,
+  size: 10,
+  totalPages: 1
+};
 
-let allProducts = [];
-let filteredProducts = [];
-let currentPage = 0;
-const PAGE_SIZE = 15;
-let deleteTargetId = null;
-
-document.addEventListener('DOMContentLoaded', async () => {
-  if (!authService.requireAdmin()) return;
-
-  initAdminNav();
-  initTheme();
-
-  const username = authService.getUsername() || 'Admin';
-  const el = document.getElementById('sidebar-username');
-  if (el) el.textContent = username;
-  const av = document.getElementById('sidebar-avatar');
-  if (av) av.textContent = username.charAt(0).toUpperCase();
-
-  document.getElementById('sidebar-logout')?.addEventListener('click', () => {
-    authService.logout();
-    location.href = '/pages/login.html';
-  });
-
-  await loadProducts();
-  initSearch();
-  initDeleteModal();
-});
-
-async function loadProducts() {
-  showSkeleton(true);
-  try {
-    const data = await productApi.getAll({ page: 0, size: 200 });
-    allProducts = data?.content || [];
-    filteredProducts = [...allProducts];
-    renderTable();
-    document.getElementById('product-count-desc').textContent = `${allProducts.length} sản phẩm`;
-  } catch (err) {
-    showSkeleton(false);
-    toast.apiError(err);
-  }
-}
-
-function renderTable() {
-  showSkeleton(false);
-  const tbody  = document.getElementById('products-tbody');
-  const empty  = document.getElementById('table-empty');
-  const table  = document.getElementById('table-container');
-
-  if (filteredProducts.length === 0) {
-    table.style.display = 'none';
-    empty.style.display = 'flex';
+document.addEventListener('DOMContentLoaded', () => {
+  if (!AuthService.isAuthenticated()) {
+    window.location.href = '/pages/login.html?redirect=/admin/products.html';
     return;
   }
 
-  empty.style.display = 'none';
-  table.style.display = 'block';
+  loadFilters();
+  initFilterEvents();
+  loadProducts();
+});
 
-  const start = currentPage * PAGE_SIZE;
-  const paged = filteredProducts.slice(start, start + PAGE_SIZE);
-  const totalPages = Math.ceil(filteredProducts.length / PAGE_SIZE);
+async function loadFilters() {
+  try {
+    const [categories, brands] = await Promise.all([
+      CategoryAPI.getAllCategories().catch(() => []),
+      BrandAPI.getAllBrands().catch(() => [])
+    ]);
 
-  tbody.innerHTML = paged.map((p, i) => {
-    const status = formatProductStatus(p.status);
-    return `
-      <tr>
-        <td class="text-muted text-xs">${start + i + 1}</td>
-        <td>
-          <div style="width:48px;height:36px;border-radius:var(--border-radius-sm);overflow:hidden;background:var(--surface-sunken)">
-            ${p.thumbnailUrl
-              ? `<img src="${e(p.thumbnailUrl)}" alt="${e(p.name)}" style="width:100%;height:100%;object-fit:cover" onerror="this.src='/assets/images/placeholder-laptop.svg'">`
-              : '<img src="/assets/images/placeholder-laptop.svg" alt="Laptop" style="width:100%;height:100%;object-fit:cover">'}
-          </div>
-        </td>
-        <td>
-          <div class="font-medium text-sm">${e(p.name)}</div>
-          <div class="text-xs text-muted">${formatCurrency(p.basePrice)}</div>
-        </td>
-        <td class="text-sm">${e(p.brandName || '—')}</td>
-        <td class="text-sm">${e(p.categoryName || '—')}</td>
-        <td class="font-semibold text-sm" style="color:var(--color-accent)">${formatCurrency(p.basePrice)}</td>
-        <td class="text-sm ${p.stockQuantity === 0 ? 'text-error' : ''}">${p.stockQuantity}</td>
-        <td><span class="badge ${status.class} badge-no-dot">${status.label}</span></td>
-        <td>
-          <div class="table-actions">
-            <a href="/admin/product-form.html?id=${p.id}" class="btn btn-ghost btn-xs" title="Chỉnh sửa">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-            </a>
-            <button class="btn btn-ghost btn-xs btn-delete" data-id="${p.id}" data-name="${e(p.name)}" title="Xóa" style="color:var(--color-error)">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-            </button>
-          </div>
-        </td>
-      </tr>`;
-  }).join('');
+    const catSelect = document.getElementById('admin-category-filter');
+    if (catSelect && Array.isArray(categories)) {
+      categories.forEach(c => {
+        catSelect.innerHTML += `<option value="${c.id}">${FormatUtil.escapeHtml(c.name)}</option>`;
+      });
+    }
 
-  // Delete buttons
-  tbody.querySelectorAll('.btn-delete').forEach(btn => {
-    btn.addEventListener('click', () => {
-      deleteTargetId = parseInt(btn.dataset.id);
-      document.getElementById('delete-product-name').textContent = `"${btn.dataset.name}" sẽ bị xóa vĩnh viễn.`;
-      document.getElementById('delete-modal').classList.add('active');
-    });
-  });
-
-  // Pagination
-  renderPagination(totalPages);
+    const brandSelect = document.getElementById('admin-brand-filter');
+    if (brandSelect && Array.isArray(brands)) {
+      brands.forEach(b => {
+        brandSelect.innerHTML += `<option value="${b.id}">${FormatUtil.escapeHtml(b.name)}</option>`;
+      });
+    }
+  } catch (e) {
+    console.warn(e);
+  }
 }
 
-function renderPagination(totalPages) {
-  const container = document.getElementById('admin-pagination');
-  if (totalPages <= 1) { container.style.display = 'none'; return; }
-  container.style.display = 'flex';
-
-  let html = `<button class="pagination-btn" ${currentPage === 0 ? 'disabled' : ''} onclick="adminChangePage(${currentPage - 1})">‹</button>`;
-  for (let i = 0; i < totalPages; i++) {
-    if (i === 0 || i === totalPages - 1 || Math.abs(i - currentPage) <= 1) {
-      html += `<button class="pagination-btn ${i === currentPage ? 'active' : ''}" onclick="adminChangePage(${i})">${i + 1}</button>`;
-    } else if (Math.abs(i - currentPage) === 2) {
-      html += `<span class="pagination-dots">…</span>`;
-    }
+function initFilterEvents() {
+  const searchInput = document.getElementById('admin-product-search');
+  if (searchInput) {
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        filterState.name = searchInput.value.trim();
+        filterState.page = 0;
+        loadProducts();
+      }
+    });
   }
-  html += `<button class="pagination-btn" ${currentPage >= totalPages - 1 ? 'disabled' : ''} onclick="adminChangePage(${currentPage + 1})">›</button>`;
+
+  const catSelect = document.getElementById('admin-category-filter');
+  if (catSelect) {
+    catSelect.addEventListener('change', (e) => {
+      filterState.categoryId = e.target.value ? Number(e.target.value) : null;
+      filterState.page = 0;
+      loadProducts();
+    });
+  }
+
+  const brandSelect = document.getElementById('admin-brand-filter');
+  if (brandSelect) {
+    brandSelect.addEventListener('change', (e) => {
+      filterState.brandId = e.target.value ? Number(e.target.value) : null;
+      filterState.page = 0;
+      loadProducts();
+    });
+  }
+}
+
+async function loadProducts() {
+  const tbody = document.getElementById('admin-products-tbody');
+  if (!tbody) return;
+
+  try {
+    const response = await ProductAPI.getProducts({
+      name: filterState.name || undefined,
+      categoryId: filterState.categoryId || undefined,
+      brandId: filterState.brandId || undefined,
+      page: filterState.page,
+      size: filterState.size
+    });
+
+    const products = response && response.content ? response.content : (Array.isArray(response) ? response : []);
+    filterState.totalPages = response && response.totalPages ? response.totalPages : 1;
+
+    if (products.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="6" class="p-8 text-center text-xs text-outline">
+            Không tìm thấy sản phẩm nào phù hợp.
+          </td>
+        </tr>
+      `;
+      renderPagination();
+      return;
+    }
+
+    tbody.innerHTML = products.map(p => {
+      const price = Number(p.basePrice !== undefined && p.basePrice !== null ? p.basePrice : p.price) || 0;
+      const image = p.thumbnailUrl || p.imageUrl || CONFIG.DEFAULT_PLACEHOLDER_IMAGE;
+      const spec = p.productSpec || {};
+      const specsSummary = [
+        spec.cpu,
+        spec.gpu,
+        spec.ram ? `${spec.ram}GB RAM` : '',
+        spec.ssd ? `${spec.ssd >= 1000 ? (spec.ssd/1000) + 'TB' : spec.ssd + 'GB'}` : ''
+      ].filter(Boolean).join(' • ') || 'N/A';
+
+      const stock = p.stockQuantity !== undefined ? p.stockQuantity : 10;
+      const stockBadge = stock > 0 
+        ? `<span class="font-bold text-emerald-600">${stock} máy</span>` 
+        : `<span class="font-bold text-red-600">Hết hàng</span>`;
+
+      return `
+        <tr class="hover:bg-surface-container-low transition-colors">
+          <td class="p-4">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-xl bg-surface-light flex items-center justify-center p-1 flex-shrink-0 border border-subtle">
+                <img src="${FormatUtil.escapeHtml(image)}" alt="${FormatUtil.escapeHtml(p.name)}" class="w-full h-full object-contain mix-blend-multiply" onerror="this.src='${CONFIG.DEFAULT_PLACEHOLDER_IMAGE}'">
+              </div>
+              <div>
+                <a href="/pages/product-detail.html?id=${p.id}" class="font-bold text-on-surface hover:text-electric-blue transition-colors line-clamp-1">
+                  ${FormatUtil.escapeHtml(p.name)}
+                </a>
+                <span class="text-[11px] text-outline">ID: #${p.id}</span>
+              </div>
+            </div>
+          </td>
+          <td class="p-4">
+            <span class="font-bold text-xs block text-on-surface">${FormatUtil.escapeHtml(p.brandName || 'LAPTOP PRO')}</span>
+            <span class="text-xs text-outline">${FormatUtil.escapeHtml(p.categoryName || 'Mặc định')}</span>
+          </td>
+          <td class="p-4 text-xs text-on-surface-variant max-w-xs truncate">
+            ${FormatUtil.escapeHtml(specsSummary)}
+          </td>
+          <td class="p-4 font-bold text-electric-blue font-['Outfit']">
+            ${FormatUtil.formatVND(price)}
+          </td>
+          <td class="p-4 text-xs">
+            ${stockBadge}
+          </td>
+          <td class="p-4 text-right space-x-1">
+            <a href="/admin/product-form.html?id=${p.id}" class="p-2 text-electric-blue hover:bg-electric-blue/10 rounded-lg transition-colors inline-block" title="Sửa">
+              <span class="material-symbols-outlined text-base">edit</span>
+            </a>
+            <button onclick="handleDeleteProduct(${p.id}, '${FormatUtil.escapeHtml(p.name)}')" class="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors inline-block" title="Xóa">
+              <span class="material-symbols-outlined text-base">delete</span>
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    renderPagination();
+  } catch (err) {
+    console.error('Error loading admin products:', err);
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="6" class="p-6 text-center text-xs text-red-500">
+          Không thể tải dữ liệu sản phẩm (${err.message}).
+        </td>
+      </tr>
+    `;
+  }
+}
+
+function renderPagination() {
+  const container = document.getElementById('admin-products-pagination');
+  if (!container || filterState.totalPages <= 1) {
+    if (container) container.innerHTML = '';
+    return;
+  }
+
+  let html = `<div class="flex items-center gap-1">`;
+  for (let i = 0; i < filterState.totalPages; i++) {
+    const active = i === filterState.page;
+    html += `
+      <button 
+        onclick="changeAdminPage(${i})" 
+        class="w-8 h-8 rounded-lg text-xs font-bold transition-all ${active ? 'bg-electric-blue text-white shadow-sm' : 'text-on-surface hover:bg-surface-container border border-subtle'}"
+      >
+        ${i + 1}
+      </button>
+    `;
+  }
+  html += `</div>`;
   container.innerHTML = html;
 }
 
-window.adminChangePage = (page) => { currentPage = page; renderTable(); };
+window.changeAdminPage = function(page) {
+  filterState.page = page;
+  loadProducts();
+};
 
-function initSearch() {
-  let timer;
-  document.getElementById('product-search')?.addEventListener('input', e => {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      const q = e.target.value.trim().toLowerCase();
-      filteredProducts = q
-        ? allProducts.filter(p => p.name?.toLowerCase().includes(q) || p.brandName?.toLowerCase().includes(q))
-        : [...allProducts];
-      currentPage = 0;
-      renderTable();
-    }, 300);
-  });
-}
+window.handleDeleteProduct = async function(id, name) {
+  if (!confirm(`Bạn có chắc chắn muốn xóa sản phẩm "${name}" không?`)) return;
 
-function initDeleteModal() {
-  document.getElementById('cancel-delete')?.addEventListener('click', () => {
-    document.getElementById('delete-modal').classList.remove('active');
-    deleteTargetId = null;
-  });
-
-  document.getElementById('confirm-delete')?.addEventListener('click', async () => {
-    if (!deleteTargetId) return;
-    const btn = document.getElementById('confirm-delete');
-    btn.disabled = true;
-    btn.textContent = 'Đang xóa...';
-    try {
-      await productApi.delete(deleteTargetId);
-      document.getElementById('delete-modal').classList.remove('active');
-      toast.success('Đã xóa sản phẩm!');
-      await loadProducts();
-    } catch (err) {
-      toast.apiError(err);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'Xóa sản phẩm';
-      deleteTargetId = null;
-    }
-  });
-
-  // Close modal on overlay click
-  document.getElementById('delete-modal')?.addEventListener('click', e => {
-    if (e.target === e.currentTarget) {
-      e.currentTarget.classList.remove('active');
-    }
-  });
-}
-
-function showSkeleton(show) {
-  document.getElementById('table-skeleton').style.display  = show ? 'block' : 'none';
-  document.getElementById('table-container').style.display = show ? 'none' : (filteredProducts.length > 0 ? 'block' : 'none');
-  document.getElementById('table-empty').style.display     = show ? 'none' : 'none';
-}
-
-function initAdminNav() {
-  const sidebar = document.getElementById('admin-sidebar');
-  const toggle  = document.getElementById('sidebar-toggle');
-  const overlay = document.getElementById('sidebar-overlay');
-  toggle?.addEventListener('click', () => {
-    sidebar?.classList.toggle('open');
-    if (overlay) overlay.style.display = sidebar?.classList.contains('open') ? 'block' : 'none';
-  });
-  overlay?.addEventListener('click', () => {
-    sidebar?.classList.remove('open');
-    if (overlay) overlay.style.display = 'none';
-  });
-}
-
-function initTheme() {
-  const saved = localStorage.getItem('ls_theme') || 'light';
-  document.documentElement.setAttribute('data-theme', saved);
-  document.getElementById('theme-toggle')?.addEventListener('click', () => {
-    const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', t);
-    localStorage.setItem('ls_theme', t);
-  });
-}
-
-const e = (str) => String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  try {
+    await ProductAPI.deleteProduct(id);
+    Toast.success(`Đã xóa sản phẩm "${name}" thành công!`);
+    loadProducts();
+  } catch (err) {
+    Toast.error(err.message || 'Không thể xóa sản phẩm này');
+  }
+};

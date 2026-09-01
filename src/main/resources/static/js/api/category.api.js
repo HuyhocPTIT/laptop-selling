@@ -1,13 +1,14 @@
 /**
- * ============================================================
- * CATEGORY API
- * GET  /api/categories  (public)
- * POST /api/categories  (ADMIN)
- * ============================================================
+ * LaptopPro - Category API Module
  */
-import { http } from '../utils/fetch.util.js';
+const CategoryAPI = {
+  async getAllCategories() {
+    return await FetchUtil.get('/categories');
+  },
 
-export const categoryApi = {
-  getAll() { return http.get('/categories', {}, { auth: false }); },
-  create(data) { return http.post('/categories', data); },
+  async createCategory(categoryData) {
+    return await FetchUtil.post('/categories', categoryData);
+  }
 };
+
+window.CategoryAPI = CategoryAPI;

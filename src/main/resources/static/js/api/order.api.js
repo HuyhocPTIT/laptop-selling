@@ -1,53 +1,43 @@
 /**
- * ============================================================
- * ORDER API
- * POST /api/orders/checkout              (CUSTOMER/ADMIN)
- * GET  /api/orders/my-orders             (CUSTOMER/ADMIN)
- * GET  /api/orders/{id}                  (CUSTOMER/ADMIN)
- * PUT  /api/orders/{id}/status           (ADMIN)
- * ============================================================
+ * LaptopPro - Order API Module
  */
-import { http } from '../utils/fetch.util.js';
-
-export const orderApi = {
+const OrderAPI = {
   /**
-   * Đặt hàng
-   * @param {{ shippingAddress, phoneNumber, items: [{productId, quantity}] }} data
+   * Create an order (Checkout)
+   * @param {object} orderData - { shippingAddress, phoneNumber, items: [{ productId, quantity }] }
    */
-  checkout(data) {
-    return http.post('/orders/checkout', data);
+  async checkout(orderData) {
+    return await FetchUtil.post('/orders/checkout', orderData);
   },
 
   /**
-   * Lấy lịch sử đơn hàng của tôi
-   * @returns {Promise<OrderResponseDTO[]>}
+   * Get orders of the currently logged in customer
    */
-  getMyOrders() {
-    return http.get('/orders/my-orders');
+  async getMyOrders() {
+    return await FetchUtil.get('/orders/my-orders');
   },
 
   /**
-   * Lấy chi tiết đơn hàng
-   * @param {number} id
+   * Get order details by ID
+   * @param {number|string} id
    */
-  getById(id) {
-    return http.get(`/orders/${id}`);
+  async getOrderById(id) {
+    return await FetchUtil.get(`/orders/${id}`);
   },
 
   /**
-   * Cập nhật trạng thái đơn hàng (ADMIN)
-   * @param {number} id
-   * @param {string} status - PENDING | PAID | SHIPPED | COMPLETED | CANCELLED
+   * Update order status (Admin)
    */
-  updateStatus(id, status) {
-    return http.put(`/orders/${id}/status?status=${encodeURIComponent(status)}`);
+  async updateOrderStatus(id, status) {
+    return await FetchUtil.put(`/orders/${id}/status?status=${encodeURIComponent(status)}`);
   },
 
   /**
-   * Lấy tất cả đơn hàng cho Admin
-   * @returns {Promise<OrderResponseDTO[]>}
+   * Get all orders (Admin)
    */
-  getAllOrdersForAdmin() {
-    return http.get('/orders/admin/all');
-  },
+  async getAllOrders() {
+    return await FetchUtil.get('/orders/admin/all');
+  }
 };
+
+window.OrderAPI = OrderAPI;

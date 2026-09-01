@@ -1,13 +1,14 @@
 /**
- * ============================================================
- * BRAND API
- * GET  /api/brands  (public)
- * POST /api/brands  (ADMIN)
- * ============================================================
+ * LaptopPro - Brand API Module
  */
-import { http } from '../utils/fetch.util.js';
+const BrandAPI = {
+  async getAllBrands() {
+    return await FetchUtil.get('/brands');
+  },
 
-export const brandApi = {
-  getAll() { return http.get('/brands', {}, { auth: false }); },
-  create(data) { return http.post('/brands', data); },
+  async createBrand(brandData) {
+    return await FetchUtil.post('/brands', brandData);
+  }
 };
+
+window.BrandAPI = BrandAPI;

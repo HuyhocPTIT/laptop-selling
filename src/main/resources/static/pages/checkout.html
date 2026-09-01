@@ -1,154 +1,239 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="light">
+<html class="light" lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Thanh toán — LaptopHub</title>
-  <link rel="stylesheet" href="../assets/css/design-system.css">
-  <link rel="stylesheet" href="../assets/css/components.css">
-  <link rel="stylesheet" href="../assets/css/layouts.css">
-  <style>
-    .checkout-layout {
-      display: grid;
-      grid-template-columns: 1fr 380px;
-      gap: var(--space-8);
-      padding: var(--space-8) 0;
-      align-items: start;
-    }
-    .payment-option {
-      border: 1.5px solid var(--border-color);
-      border-radius: var(--border-radius-lg);
-      padding: var(--space-4);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-      transition: all var(--transition-fast);
-    }
-    .payment-option:hover {
-      border-color: var(--color-primary-muted);
-    }
-    .payment-option.active {
-      border-color: var(--color-primary);
-      background-color: var(--color-primary-light);
-    }
-    @media (max-width: 768px) {
-      .checkout-layout { grid-template-columns: 1fr; }
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Thanh toán Đơn hàng - LaptopPro</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  
+  <!-- Google Fonts & Material Symbols -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind Config & Design System CSS -->
+  <script src="/assets/css/tailwind.config.js"></script>
+  <link rel="stylesheet" href="/assets/css/design-system.css">
 </head>
-<body>
+<body class="font-body-md text-body-md antialiased pt-[80px] bg-surface text-on-surface flex flex-col min-h-screen">
 
-  <!-- NAVBAR -->
-  <nav class="navbar">
-    <div class="container navbar-inner">
-      <a href="/index.html" class="navbar-brand">
-        <div class="navbar-brand-logo">L</div>
-        <span class="navbar-brand-name">Laptop<span>Hub</span></span>
-      </a>
-      <div class="navbar-actions" style="margin-left:auto">
-        <button class="theme-toggle" id="theme-toggle">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg>
-        </button>
-        <div id="auth-area"></div>
+  <!-- ================= TOP NAVIGATION BAR ================= -->
+  <header class="fixed top-0 left-0 right-0 z-50 glass-header border-b border-subtle">
+    <div class="max-w-container-max mx-auto px-lg">
+      <div class="flex items-center justify-between h-20">
+        
+        <!-- Logo -->
+        <a href="/" class="flex items-center gap-2 text-headline-md font-bold tracking-tight text-on-surface group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-electric-blue to-neon-purple flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+            <span class="material-symbols-outlined text-2xl">laptop_mac</span>
+          </div>
+          <span>Laptop<span class="text-electric-blue">Pro</span></span>
+        </a>
+
+        <!-- Security Badge -->
+        <div class="flex items-center gap-2 text-xs font-semibold text-emerald-600 bg-emerald-500/10 px-3.5 py-1.5 rounded-full border border-emerald-500/20">
+          <span class="material-symbols-outlined text-base">lock</span>
+          <span>Thanh toán Bảo mật SSL 256-bit</span>
+        </div>
+
       </div>
     </div>
-  </nav>
+  </header>
 
-  <div class="container">
-    <nav class="breadcrumb" style="padding:var(--space-4) 0 0" aria-label="Breadcrumb">
-      <a href="/index.html">Trang chủ</a>
-      <span class="breadcrumb-separator">›</span>
-      <a href="/pages/cart.html">Giỏ hàng</a>
-      <span class="breadcrumb-separator">›</span>
-      <span class="breadcrumb-current">Thanh toán</span>
-    </nav>
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="flex-grow max-w-container-max mx-auto px-lg py-8 md:py-12 w-full">
+    
+    <div class="mb-8 text-center max-w-lg mx-auto">
+      <h1 class="font-headline-lg text-2xl sm:text-3xl font-extrabold text-on-surface mb-2">Xác nhận & Thanh toán</h1>
+      <p class="text-xs sm:text-sm text-outline">Vui lòng điền thông tin người nhận và lựa chọn phương thức thanh toán phù hợp.</p>
+    </div>
 
-    <div class="checkout-layout">
-      <!-- Form Input -->
-      <div>
-        <div class="card">
-          <div class="card-header">
-            <h1 class="card-title text-xl">Thông tin giao hàng & Thanh toán</h1>
+    <form id="checkout-form" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Left Column: Shipping & Payment (7 cols) -->
+      <div class="lg:col-span-7 flex flex-col gap-6">
+        
+        <!-- Shipping Info Box -->
+        <div class="p-6 rounded-3xl bg-surface-container-lowest border border-subtle ambient-shadow">
+          <h2 class="font-headline-md text-lg font-bold mb-4 pb-2 border-b border-subtle flex items-center gap-2">
+            <span class="material-symbols-outlined text-electric-blue">pin_drop</span>
+            <span>Thông tin giao hàng</span>
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1.5" for="customer-fullname">
+                Họ và tên người nhận <span class="text-red-500">*</span>
+              </label>
+              <input 
+                id="customer-fullname" 
+                type="text" 
+                required 
+                placeholder="VD: Nguyễn Văn A" 
+                class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue focus:ring-1 focus:ring-electric-blue outline-none"
+              >
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1.5" for="customer-phone">
+                Số điện thoại liên hệ <span class="text-red-500">*</span>
+              </label>
+              <input 
+                id="customer-phone" 
+                type="tel" 
+                required 
+                placeholder="VD: 0912345678" 
+                class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue focus:ring-1 focus:ring-electric-blue outline-none"
+              >
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1.5" for="customer-email">
+                Địa chỉ Email nhận hóa đơn
+              </label>
+              <input 
+                id="customer-email" 
+                type="email" 
+                placeholder="email@domain.com" 
+                class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue focus:ring-1 focus:ring-electric-blue outline-none"
+              >
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1.5" for="customer-address">
+                Địa chỉ nhận hàng chi tiết <span class="text-red-500">*</span>
+              </label>
+              <input 
+                id="customer-address" 
+                type="text" 
+                required 
+                placeholder="Số nhà, tên đường, Phường/Xã, Quận/Huyện, Tỉnh/Thành phố" 
+                class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue focus:ring-1 focus:ring-electric-blue outline-none"
+              >
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1.5" for="customer-notes">
+                Ghi chú đơn hàng (Tùy chọn)
+              </label>
+              <textarea 
+                id="customer-notes" 
+                rows="2" 
+                placeholder="Giao giờ hành chính, gọi trước khi giao..." 
+                class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue focus:ring-1 focus:ring-electric-blue outline-none"
+              ></textarea>
+            </div>
           </div>
-          <div class="card-body">
-            <form id="checkout-form">
-              <h2 class="text-base font-semibold mb-4">1. Địa chỉ nhận hàng</h2>
-              
-              <div class="form-group mb-4">
-                <label class="form-label required" for="shipping-address">Địa chỉ chi tiết</label>
-                <input type="text" id="shipping-address" class="input" placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố" required>
-                <div class="form-error-msg" id="address-error" style="display:none"></div>
+        </div>
+
+        <!-- Payment Method Box -->
+        <div class="p-6 rounded-3xl bg-surface-container-lowest border border-subtle ambient-shadow">
+          <h2 class="font-headline-md text-lg font-bold mb-4 pb-2 border-b border-subtle flex items-center gap-2">
+            <span class="material-symbols-outlined text-neon-purple">credit_card</span>
+            <span>Phương thức thanh toán</span>
+          </h2>
+
+          <div class="space-y-3">
+            <!-- VNPAY Option -->
+            <label class="flex items-center gap-4 p-4 rounded-2xl border-2 border-electric-blue bg-electric-blue/5 cursor-pointer transition-all payment-method-card" id="payment-card-vnpay">
+              <input type="radio" name="paymentMethod" value="VNPAY" checked class="w-4 h-4 text-electric-blue focus:ring-electric-blue">
+              <div class="flex-grow">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-xs sm:text-sm text-on-surface">Thanh toán Online qua Cổng VNPay</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-red-600 text-white">VNPAY-QR</span>
+                </div>
+                <p class="text-xs text-outline mt-0.5">Hỗ trợ quét mã VNPAY-QR, Thẻ ATM Nội địa & Thẻ Quốc tế (Visa, Mastercard, JCB).</p>
               </div>
+              <span class="material-symbols-outlined text-electric-blue text-2xl">account_balance</span>
+            </label>
 
-              <div class="form-group mb-6">
-                <label class="form-label required" for="phone-number">Số điện thoại nhận hàng</label>
-                <input type="tel" id="phone-number" class="input" placeholder="0901234567" required>
-                <div class="form-error-msg" id="phone-error" style="display:none"></div>
+            <!-- COD Option -->
+            <label class="flex items-center gap-4 p-4 rounded-2xl border border-subtle hover:border-outline cursor-pointer transition-all payment-method-card" id="payment-card-cod">
+              <input type="radio" name="paymentMethod" value="COD" class="w-4 h-4 text-electric-blue focus:ring-electric-blue">
+              <div class="flex-grow">
+                <span class="font-bold text-xs sm:text-sm text-on-surface">Thanh toán tiền mặt khi nhận hàng (COD)</span>
+                <p class="text-xs text-outline mt-0.5">Kiểm tra máy nguyên seal, đầy đủ phụ kiện trước khi thanh toán cho nhân viên giao hàng.</p>
               </div>
-
-              <h2 class="text-base font-semibold mb-4">2. Phương thức thanh toán</h2>
-
-              <div class="flex flex-col gap-3 mb-6">
-                <label class="payment-option active" id="pay-cod-label">
-                  <input type="radio" name="paymentMethod" value="COD" checked>
-                  <div>
-                    <div class="font-medium text-sm">Thanh toán khi nhận hàng (COD)</div>
-                    <div class="text-xs text-muted">Thanh toán bằng tiền mặt khi shiper giao hàng đến</div>
-                  </div>
-                </label>
-
-                <label class="payment-option" id="pay-vnpay-label">
-                  <input type="radio" name="paymentMethod" value="VNPAY">
-                  <div>
-                    <div class="font-medium text-sm text-primary flex items-center gap-2">
-                      <span>Thanh toán online qua VNPay Sandbox</span>
-                      <span class="badge badge-primary badge-no-dot">Tự động</span>
-                    </div>
-                    <div class="text-xs text-muted">Thẻ ATM nội địa, Thẻ quốc tế Visa/Master, VNPay QR</div>
-                  </div>
-                </label>
-              </div>
-
-              <button type="submit" class="btn btn-primary btn-full btn-lg" id="btn-place-order">
-                Xác nhận đặt hàng
-              </button>
-            </form>
+              <span class="material-symbols-outlined text-outline text-2xl">local_shipping</span>
+            </label>
           </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Order Summary & Confirm (5 cols) -->
+      <div class="lg:col-span-5">
+        <div class="p-6 rounded-3xl bg-surface-container-lowest border border-subtle ambient-shadow sticky top-28">
+          <h2 class="font-headline-md text-lg font-bold mb-4 pb-2 border-b border-subtle flex items-center justify-between">
+            <span>Đơn hàng của bạn</span>
+            <span id="checkout-cart-count" class="text-xs font-semibold text-outline">0 sản phẩm</span>
+          </h2>
+
+          <!-- Mini Cart List -->
+          <div class="max-h-60 overflow-y-auto pr-1 space-y-3 mb-6 divide-y divide-subtle" id="checkout-items-list">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Total Calculation -->
+          <div class="space-y-2.5 pt-4 border-t border-subtle text-xs sm:text-sm text-on-surface-variant mb-6">
+            <div class="flex justify-between">
+              <span>Tạm tính</span>
+              <span id="checkout-subtotal" class="font-bold text-on-surface">0 ₫</span>
+            </div>
+            <div class="flex justify-between">
+              <span>Phí vận chuyển</span>
+              <span class="text-emerald-600 font-bold">Miễn phí (Hỏa tốc)</span>
+            </div>
+            <div class="flex justify-between">
+              <span>Thuế VAT (10%)</span>
+              <span class="text-on-surface">Đã bao gồm</span>
+            </div>
+            <div class="pt-3 border-t border-subtle flex justify-between items-baseline">
+              <span class="font-bold text-sm sm:text-base text-on-surface">Tổng thanh toán:</span>
+              <span id="checkout-total" class="font-headline-xl text-xl sm:text-2xl font-extrabold text-electric-blue">
+                0 ₫
+              </span>
+            </div>
+          </div>
+
+          <button 
+            type="submit" 
+            id="btn-submit-order" 
+            class="btn-primary w-full py-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-xl"
+          >
+            <span id="btn-submit-text">ĐẶT HÀNG NGAY</span>
+            <span class="material-symbols-outlined text-lg">arrow_forward</span>
+          </button>
+
+          <p class="text-[11px] text-outline text-center mt-3 leading-relaxed">
+            Bằng việc nhấn Đặt hàng, bạn đồng ý với các Điều khoản mua hàng & Bảo hành của LaptopPro.
+          </p>
         </div>
       </div>
 
-      <!-- Order Summary -->
-      <div>
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">Đơn hàng của bạn</h2>
-          </div>
-          <div class="card-body">
-            <div id="checkout-items-list" class="flex flex-col gap-3 mb-4" style="max-height:300px;overflow-y:auto">
-              <!-- Rendered by JS -->
-            </div>
+    </form>
 
-            <div class="divider"></div>
+  </main>
 
-            <div class="summary-row">
-              <span class="text-secondary">Tạm tính</span>
-              <span id="checkout-subtotal">0 ₫</span>
-            </div>
-            <div class="summary-row">
-              <span class="text-secondary">Phí giao hàng</span>
-              <span class="text-success font-medium">Miễn phí</span>
-            </div>
-            <div class="summary-row total">
-              <span>Tổng thanh toán</span>
-              <span id="checkout-total" style="color:var(--color-accent)">0 ₫</span>
-            </div>
-          </div>
-        </div>
-      </div>
+  <!-- ================= FOOTER ================= -->
+  <footer class="w-full py-8 bg-surface-dark text-white border-t border-white/10 mt-auto">
+    <div class="max-w-container-max mx-auto px-lg text-center">
+      <p class="text-xs text-outline-variant">
+        © 2026 LaptopPro. Thanh toán an toàn và bảo mật cao cấp.
+      </p>
     </div>
-  </div>
+  </footer>
 
-  <script type="module" src="../js/pages/checkout.js"></script>
+  <!-- ================= SCRIPTS ================= -->
+  <script src="/js/config/api.config.js"></script>
+  <script src="/js/utils/format.util.js"></script>
+  <script src="/js/utils/fetch.util.js"></script>
+  <script src="/js/services/toast.service.js"></script>
+  <script src="/js/services/auth.service.js"></script>
+  <script src="/js/services/cart.service.js"></script>
+  <script src="/js/api/order.api.js"></script>
+  <script src="/js/api/payment.api.js"></script>
+  <script src="/js/pages/checkout.js"></script>
 </body>
 </html>

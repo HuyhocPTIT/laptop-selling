@@ -1,214 +1,291 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="light">
+<html class="light" lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Form sản phẩm — Admin LaptopHub</title>
-  <link rel="stylesheet" href="../assets/css/design-system.css">
-  <link rel="stylesheet" href="../assets/css/components.css">
-  <link rel="stylesheet" href="../assets/css/layouts.css">
-  <style>
-    body { background-color: var(--surface-alt); }
-    .product-form-grid {
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: var(--space-6);
-      align-items: start;
-    }
-    @media (max-width: 900px) {
-      .product-form-grid { grid-template-columns: 1fr; }
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Thông tin Sản phẩm - LaptopPro Admin</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  
+  <!-- Google Fonts & Material Symbols -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind Config & Design System CSS -->
+  <script src="/assets/css/tailwind.config.js"></script>
+  <link rel="stylesheet" href="/assets/css/design-system.css">
 </head>
-<body>
+<body class="bg-surface-light text-on-surface font-body-md min-h-screen flex">
 
-<div class="admin-layout">
-  <!-- Sidebar -->
-  <aside class="admin-sidebar" id="admin-sidebar">
-    <div class="sidebar-header">
-      <div class="sidebar-logo">L</div>
-      <div><div class="sidebar-brand-name">LaptopHub</div><div class="sidebar-brand-badge">Admin</div></div>
+  <!-- Admin Sidebar -->
+  <aside class="bg-surface-container h-screen w-64 fixed left-0 top-0 border-r border-subtle flex flex-col p-5 z-40">
+    <div class="flex items-center gap-3 mb-8">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-electric-blue to-neon-purple text-white flex items-center justify-center font-bold text-lg shadow-md">
+        <span class="material-symbols-outlined text-2xl">admin_panel_settings</span>
+      </div>
+      <div>
+        <h2 class="font-headline-md text-base font-bold text-on-surface">LaptopPro Admin</h2>
+        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-electric-blue/10 text-electric-blue">Hệ thống Quản trị</span>
+      </div>
     </div>
-    <nav class="sidebar-nav">
-      <div class="sidebar-section-label">Tổng quan</div>
-      <a href="/admin/index.html" class="sidebar-link"><span class="link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span>Dashboard</a>
-      <div class="sidebar-section-label">Quản lý</div>
-      <a href="/admin/products.html" class="sidebar-link active"><span class="link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span>Sản phẩm</a>
-      <a href="/admin/categories.html" class="sidebar-link"><span class="link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg></span>Danh mục</a>
-      <a href="/admin/brands.html" class="sidebar-link"><span class="link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span>Thương hiệu</a>
-      <a href="/admin/orders.html" class="sidebar-link"><span class="link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>Đơn hàng</a>
+
+    <nav class="flex-1 flex flex-col gap-1.5">
+      <a href="/admin/index.html" class="text-on-surface-variant hover:bg-surface-container-high hover:text-electric-blue rounded-xl flex items-center gap-3 px-4 py-3 transition-colors">
+        <span class="material-symbols-outlined text-xl">dashboard</span>
+        <span class="text-xs font-semibold">Tổng quan Dashboard</span>
+      </a>
+
+      <a href="/admin/products.html" class="bg-electric-blue text-white rounded-xl font-bold flex items-center gap-3 px-4 py-3 shadow-md transition-all">
+        <span class="material-symbols-outlined text-xl">laptop_mac</span>
+        <span class="text-xs">Quản lý Sản phẩm</span>
+      </a>
+
+      <a href="/admin/orders.html" class="text-on-surface-variant hover:bg-surface-container-high hover:text-electric-blue rounded-xl flex items-center gap-3 px-4 py-3 transition-colors">
+        <span class="material-symbols-outlined text-xl">shopping_bag</span>
+        <span class="text-xs font-semibold">Quản lý Đơn hàng</span>
+      </a>
+
+      <a href="/admin/categories.html" class="text-on-surface-variant hover:bg-surface-container-high hover:text-electric-blue rounded-xl flex items-center gap-3 px-4 py-3 transition-colors">
+        <span class="material-symbols-outlined text-xl">category</span>
+        <span class="text-xs font-semibold">Danh mục</span>
+      </a>
+
+      <a href="/admin/brands.html" class="text-on-surface-variant hover:bg-surface-container-high hover:text-electric-blue rounded-xl flex items-center gap-3 px-4 py-3 transition-colors">
+        <span class="material-symbols-outlined text-xl">branding_watermark</span>
+        <span class="text-xs font-semibold">Thương hiệu</span>
+      </a>
     </nav>
-    <div class="sidebar-footer">
-      <div class="sidebar-user"><div class="avatar" id="sidebar-avatar">A</div><div class="sidebar-user-info"><div class="sidebar-user-name" id="sidebar-username">Admin</div><div class="sidebar-user-role">Quản trị viên</div></div><button class="btn btn-ghost btn-icon-sm" id="sidebar-logout"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button></div>
+
+    <div class="pt-4 border-t border-subtle">
+      <a href="/admin/products.html" class="text-xs font-bold text-electric-blue flex items-center gap-2">
+        <span class="material-symbols-outlined text-base">arrow_back</span>
+        <span>Quay lại kho sản phẩm</span>
+      </a>
     </div>
   </aside>
-  <div class="admin-sidebar-overlay" id="sidebar-overlay"></div>
 
-  <main class="admin-main">
-    <header class="admin-topbar">
-      <button class="btn btn-ghost btn-icon" id="sidebar-toggle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
-      <span class="admin-topbar-title" id="form-title">Thêm sản phẩm</span>
-      <button class="theme-toggle" id="theme-toggle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/></svg></button>
-    </header>
-
-    <div class="admin-content">
-      <div class="page-header">
-        <div>
-          <nav class="breadcrumb" aria-label="Breadcrumb">
-            <a href="/admin/products.html">Sản phẩm</a>
-            <span class="breadcrumb-separator">›</span>
-            <span class="breadcrumb-current" id="breadcrumb-current">Thêm mới</span>
-          </nav>
-          <h1 class="page-title" id="page-title" style="margin-top:var(--space-2)">Thêm sản phẩm mới</h1>
-        </div>
-        <a href="/admin/products.html" class="btn btn-ghost" id="btn-cancel">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-          Hủy bỏ
-        </a>
+  <!-- Main Content Area -->
+  <main class="ml-64 flex-1 p-6 md:p-8 max-w-4xl w-full">
+    
+    <header class="flex justify-between items-center mb-8 pb-4 border-b border-subtle">
+      <div>
+        <h1 id="form-page-title" class="font-headline-lg text-2xl sm:text-3xl font-extrabold text-on-surface">Thêm Laptop Mới</h1>
+        <p class="text-xs sm:text-sm text-on-surface-variant mt-0.5">Điền các thông số kỹ thuật và thiết lập giá bán sản phẩm.</p>
       </div>
 
-      <!-- Loading (edit mode) -->
-      <div id="form-loading" class="page-loader" style="display:none"><div class="spinner"></div></div>
+      <a href="/admin/products.html" class="px-4 py-2 rounded-xl bg-surface-container hover:bg-surface-container-high text-xs font-bold transition-colors">
+        Hủy bỏ
+      </a>
+    </header>
 
-      <!-- Form -->
-      <form id="product-form" novalidate>
-        <div class="product-form-grid">
-          <!-- ═══ LEFT ═══ -->
-          <div style="display:flex;flex-direction:column;gap:var(--space-5)">
-            <!-- Basic Info -->
-            <div class="card">
-              <div class="card-header"><div class="card-title">Thông tin cơ bản</div></div>
-              <div class="card-body" style="display:flex;flex-direction:column;gap:var(--space-4)">
-                <div class="form-group">
-                  <label class="form-label required" for="product-name">Tên sản phẩm</label>
-                  <input type="text" id="product-name" class="input" placeholder="VD: Dell XPS 15 9530 i7-13700H" required>
-                  <div class="form-error-msg" id="name-error" style="display:none"></div>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="product-thumbnail">URL ảnh thumbnail</label>
-                  <input type="url" id="product-thumbnail" class="input" placeholder="https://...">
-                  <div class="form-hint">URL ảnh sản phẩm hiển thị trong danh sách</div>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="product-description">Mô tả sản phẩm</label>
-                  <textarea id="product-description" class="textarea" placeholder="Mô tả chi tiết sản phẩm..." rows="4"></textarea>
-                </div>
-              </div>
-            </div>
+    <!-- Product Form -->
+    <form id="product-crud-form" class="space-y-6">
+      
+      <!-- Section 1: General Info -->
+      <div class="p-6 rounded-3xl bg-surface-container-lowest border border-subtle ambient-shadow">
+        <h2 class="font-bold text-sm uppercase tracking-wider text-outline mb-4 pb-2 border-b border-subtle flex items-center gap-2">
+          <span class="material-symbols-outlined text-electric-blue">info</span>
+          <span>Thông tin chung</span>
+        </h2>
 
-            <!-- Specifications -->
-            <div class="card">
-              <div class="card-header"><div class="card-title">Thông số kỹ thuật</div></div>
-              <div class="card-body">
-                <div class="grid grid-cols-2 gap-4">
-                  <div class="form-group">
-                    <label class="form-label" for="spec-cpu">CPU</label>
-                    <input type="text" id="spec-cpu" class="input" placeholder="VD: Intel Core i7-13700H">
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="spec-gpu">GPU</label>
-                    <input type="text" id="spec-gpu" class="input" placeholder="VD: NVIDIA RTX 4060">
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="spec-ram">RAM (GB)</label>
-                    <input type="number" id="spec-ram" class="input" placeholder="16" min="1">
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="spec-ssd">SSD (GB)</label>
-                    <input type="number" id="spec-ssd" class="input" placeholder="512" min="1">
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="spec-screen">Kích thước màn hình (inch)</label>
-                    <input type="number" id="spec-screen" class="input" placeholder="15.6" step="0.1" min="10">
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="spec-resolution">Độ phân giải</label>
-                    <input type="text" id="spec-resolution" class="input" placeholder="1920x1080">
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="spec-battery">Pin (Wh)</label>
-                    <input type="number" id="spec-battery" class="input" placeholder="86" min="1">
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="spec-weight">Trọng lượng (kg)</label>
-                    <input type="number" id="spec-weight" class="input" placeholder="1.8" step="0.01" min="0.1">
-                  </div>
-                  <div class="form-group" style="grid-column:1/-1">
-                    <label class="form-label" for="spec-os">Hệ điều hành</label>
-                    <input type="text" id="spec-os" class="input" placeholder="Windows 11 Home">
-                  </div>
-                </div>
-              </div>
-            </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1.5" for="p-name">
+              Tên Laptop <span class="text-red-500">*</span>
+            </label>
+            <input 
+              id="p-name" 
+              type="text" 
+              required 
+              placeholder="VD: ASUS ROG Zephyrus G16 OLED 2026" 
+              class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue focus:ring-1 focus:ring-electric-blue outline-none"
+            >
           </div>
 
-          <!-- ═══ RIGHT ═══ -->
-          <div style="display:flex;flex-direction:column;gap:var(--space-5)">
-            <!-- Pricing & Stock -->
-            <div class="card">
-              <div class="card-header"><div class="card-title">Giá & Kho hàng</div></div>
-              <div class="card-body" style="display:flex;flex-direction:column;gap:var(--space-4)">
-                <div class="form-group">
-                  <label class="form-label required" for="product-price">Giá bán (VNĐ)</label>
-                  <input type="number" id="product-price" class="input" placeholder="35000000" min="0" required>
-                  <div class="form-error-msg" id="price-error" style="display:none"></div>
-                </div>
-                <div class="form-group">
-                  <label class="form-label required" for="product-stock">Số lượng tồn kho</label>
-                  <input type="number" id="product-stock" class="input" placeholder="50" min="0" required>
-                  <div class="form-error-msg" id="stock-error" style="display:none"></div>
-                </div>
-              </div>
-            </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1.5" for="p-brand">
+              Hãng sản xuất (Brand) <span class="text-red-500">*</span>
+            </label>
+            <select id="p-brand" required class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue outline-none cursor-pointer">
+              <option value="">Chọn hãng...</option>
+            </select>
+          </div>
 
-            <!-- Category & Brand -->
-            <div class="card">
-              <div class="card-header"><div class="card-title">Phân loại</div></div>
-              <div class="card-body" style="display:flex;flex-direction:column;gap:var(--space-4)">
-                <div class="form-group">
-                  <label class="form-label required" for="product-category">Danh mục</label>
-                  <select id="product-category" class="select" required>
-                    <option value="">-- Chọn danh mục --</option>
-                  </select>
-                  <div class="form-error-msg" id="category-error" style="display:none"></div>
-                </div>
-                <div class="form-group">
-                  <label class="form-label required" for="product-brand">Thương hiệu</label>
-                  <select id="product-brand" class="select" required>
-                    <option value="">-- Chọn thương hiệu --</option>
-                  </select>
-                  <div class="form-error-msg" id="brand-error" style="display:none"></div>
-                </div>
-              </div>
-            </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1.5" for="p-category">
+              Danh mục (Category) <span class="text-red-500">*</span>
+            </label>
+            <select id="p-category" required class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue outline-none cursor-pointer">
+              <option value="">Chọn danh mục...</option>
+            </select>
+          </div>
 
-            <!-- Status -->
-            <div class="card">
-              <div class="card-header"><div class="card-title">Trạng thái</div></div>
-              <div class="card-body">
-                <div class="form-group">
-                  <select id="product-status" class="select">
-                    <option value="ACTIVE">Đang bán</option>
-                    <option value="INACTIVE">Ngừng bán</option>
-                    <option value="OUT_OF_STOCK">Hết hàng</option>
-                    <option value="COMING_SOON">Sắp về</option>
-                  </select>
-                </div>
-              </div>
-            </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1.5" for="p-price">
+              Giá bán (VNĐ) <span class="text-red-500">*</span>
+            </label>
+            <input 
+              id="p-price" 
+              type="number" 
+              required 
+              placeholder="VD: 45990000" 
+              class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue focus:ring-1 focus:ring-electric-blue outline-none"
+            >
+          </div>
 
-            <!-- Submit -->
-            <button type="submit" class="btn btn-primary btn-full btn-lg" id="submit-btn">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-              Lưu sản phẩm
-            </button>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1.5" for="p-stock">
+              Số lượng trong kho <span class="text-red-500">*</span>
+            </label>
+            <input 
+              id="p-stock" 
+              type="number" 
+              required 
+              value="10" 
+              class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue focus:ring-1 focus:ring-electric-blue outline-none"
+            >
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1.5" for="p-thumbnail">
+              Đường dẫn hình ảnh (Image URL)
+            </label>
+            <input 
+              id="p-thumbnail" 
+              type="url" 
+              placeholder="https://..." 
+              class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue focus:ring-1 focus:ring-electric-blue outline-none"
+            >
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1.5" for="p-desc">
+              Mô tả sản phẩm
+            </label>
+            <textarea 
+              id="p-desc" 
+              rows="3" 
+              placeholder="Mô tả các điểm nhấn, công nghệ nổi bật của máy..." 
+              class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue focus:ring-1 focus:ring-electric-blue outline-none"
+            ></textarea>
           </div>
         </div>
-      </form>
-    </div>
-  </main>
-</div>
+      </div>
 
-<script type="module" src="../js/pages/admin/product-form.js"></script>
+      <!-- Section 2: Technical Specifications -->
+      <div class="p-6 rounded-3xl bg-surface-container-lowest border border-subtle ambient-shadow">
+        <h2 class="font-bold text-sm uppercase tracking-wider text-outline mb-4 pb-2 border-b border-subtle flex items-center gap-2">
+          <span class="material-symbols-outlined text-neon-purple">memory</span>
+          <span>Thông số phần cứng chi tiết</span>
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1.5" for="spec-cpu">
+              Vi xử lý (CPU) <span class="text-red-500">*</span>
+            </label>
+            <input 
+              id="spec-cpu" 
+              type="text" 
+              required 
+              placeholder="VD: Intel Core i9-14900HX" 
+              class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue focus:ring-1 focus:ring-electric-blue outline-none"
+            >
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1.5" for="spec-gpu">
+              Card đồ họa (GPU)
+            </label>
+            <input 
+              id="spec-gpu" 
+              type="text" 
+              placeholder="VD: NVIDIA GeForce RTX 4080 12GB" 
+              class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue focus:ring-1 focus:ring-electric-blue outline-none"
+            >
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1.5" for="spec-ram">
+              RAM (GB) <span class="text-red-500">*</span>
+            </label>
+            <input 
+              id="spec-ram" 
+              type="number" 
+              required 
+              placeholder="VD: 32" 
+              class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue focus:ring-1 focus:ring-electric-blue outline-none"
+            >
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1.5" for="spec-ssd">
+              SSD Dung lượng (GB) <span class="text-red-500">*</span>
+            </label>
+            <input 
+              id="spec-ssd" 
+              type="number" 
+              required 
+              placeholder="VD: 1000 (tức 1TB)" 
+              class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue focus:ring-1 focus:ring-electric-blue outline-none"
+            >
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1.5" for="spec-screen">
+              Màn hình
+            </label>
+            <input 
+              id="spec-screen" 
+              type="text" 
+              placeholder="VD: 16 inch OLED 240Hz 2.5K" 
+              class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue focus:ring-1 focus:ring-electric-blue outline-none"
+            >
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1.5" for="spec-battery">
+              Pin & Trọng lượng
+            </label>
+            <input 
+              id="spec-battery" 
+              type="text" 
+              placeholder="VD: 90Whr, 1.8 kg" 
+              class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue focus:ring-1 focus:ring-electric-blue outline-none"
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- Submit Actions -->
+      <div class="flex justify-end gap-3 pt-4">
+        <a href="/admin/products.html" class="px-6 py-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-xs font-bold transition-colors">
+          Hủy bỏ
+        </a>
+        <button 
+          type="submit" 
+          id="btn-save-product" 
+          class="btn-primary px-8 py-3 rounded-xl font-bold text-xs sm:text-sm shadow-xl flex items-center gap-2"
+        >
+          <span class="material-symbols-outlined text-lg">save</span>
+          <span id="btn-save-text">LƯU SẢN PHẨM</span>
+        </button>
+      </div>
+
+    </form>
+
+  </main>
+
+  <!-- Scripts -->
+  <script src="/js/config/api.config.js"></script>
+  <script src="/js/utils/format.util.js"></script>
+  <script src="/js/utils/fetch.util.js"></script>
+  <script src="/js/services/toast.service.js"></script>
+  <script src="/js/services/auth.service.js"></script>
+  <script src="/js/api/product.api.js"></script>
+  <script src="/js/api/category.api.js"></script>
+  <script src="/js/api/brand.api.js"></script>
+  <script src="/js/pages/admin/product-form.js"></script>
 </body>
 </html>

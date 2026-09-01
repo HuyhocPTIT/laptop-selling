@@ -1,18 +1,13 @@
 /**
- * ============================================================
- * ADMIN API
- * GET /api/admin/statistics
- * ============================================================
+ * LaptopPro - Admin API Module
  */
-
-import { http } from '../utils/fetch.util.js';
-
-export const adminApi = {
+const AdminAPI = {
   /**
-   * Lấy thống kê tổng quan hệ thống (Tổng đơn hàng, Doanh thu, User, Sản phẩm)
-   * @returns {Promise<{ totalOrders: number, totalRevenue: number, totalUsers: number, totalProducts: number }>}
+   * Get overall dashboard statistics (totalOrders, totalRevenue, totalUsers, totalProducts)
    */
-  getDashboardStats() {
-    return http.get('/admin/statistics', {}, { auth: true });
-  },
+  async getDashboardStats() {
+    return await FetchUtil.get('/admin/statistics');
+  }
 };
+
+window.AdminAPI = AdminAPI;

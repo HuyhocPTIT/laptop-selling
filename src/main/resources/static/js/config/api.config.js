@@ -1,15 +1,14 @@
 /**
- * ============================================================
- * API CONFIGURATION
- * Base URL, headers, timeout settings
- * ============================================================
+ * LaptopPro - API & App Configuration
  */
-
-const API_CONFIG = {
-  BASE_URL: 'http://localhost:8088/api',
-  TIMEOUT: 10000, // 10 seconds
-  RETRY_ATTEMPTS: 3,
-  RETRY_DELAY: 1000, // 1 second
+const CONFIG = {
+  API_BASE_URL: '/api',
+  STORAGE_KEYS: {
+    TOKEN: 'laptoppro_jwt_token',
+    USER: 'laptoppro_user_info',
+    CART: 'laptoppro_shopping_cart'
+  },
+  DEFAULT_PLACEHOLDER_IMAGE: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80'
 };
 
-export default API_CONFIG;
+window.CONFIG = CONFIG;

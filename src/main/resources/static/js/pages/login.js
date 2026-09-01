@@ -1,147 +1,185 @@
 /**
- * ============================================================
- * LOGIN PAGE — JavaScript
- * ============================================================
+ * LaptopPro - Login & Registration Page Logic
  */
 
-import { authApi }     from '../api/auth.api.js';
-import { authService } from '../services/auth.service.js';
-import { toast }       from '../services/toast.service.js';
-
 document.addEventListener('DOMContentLoaded', () => {
-  initTheme();
+  initTabs();
+  initPasswordToggles();
+  initLoginForm();
+  initRegisterForm();
 
-  // Redirect if already logged in
-  if (authService.isLoggedIn()) {
-    window.location.href = getRedirectUrl();
-    return;
+  // If already authenticated, redirect to home or redirect url
+  const redirectUrl = FormatUtil.getQueryParams().get('redirect') || '/';
+  if (AuthService.isAuthenticated()) {
+    window.location.href = redirectUrl;
   }
-
-  // Check URL params
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('reason') === 'unauthorized') {
-    showError('Phiên đăng nhập đã hết hạn hoặc bạn không có quyền truy cập. Vui lòng đăng nhập lại.');
-  }
-
-  initForm();
-  initTogglePassword();
-  initDemoFill();
 });
 
-function getRedirectUrl() {
-  const params = new URLSearchParams(window.location.search);
-  const redirect = params.get('redirect');
-  if (redirect) {
-    try {
-      const url = new URL(decodeURIComponent(redirect));
-      if (url.origin === window.location.origin) return url.href;
-    } catch {
-      if (redirect.startsWith('/')) return redirect;
-    }
+function initTabs() {
+  const btnLogin = document.getElementById('tab-btn-login');
+  const btnRegister = document.getElementById('tab-btn-register');
+  const formLogin = document.getElementById('form-login');
+  const formRegister = document.getElementById('form-register');
+  const errorAlert = document.getElementById('auth-error-alert');
+
+  const showLogin = () => {
+    btnLogin.className = "flex-1 pb-3 font-bold text-sm text-electric-blue border-b-2 border-electric-blue transition-colors font-['Outfit']";
+    btnRegister.className = "flex-1 pb-3 font-bold text-sm text-outline hover:text-electric-blue transition-colors font-['Outfit']";
+    formLogin.classList.remove('hidden');
+    formRegister.classList.add('hidden');
+    if (errorAlert) errorAlert.classList.add('hidden');
+  };
+
+  const showRegister = () => {
+    btnRegister.className = "flex-1 pb-3 font-bold text-sm text-electric-blue border-b-2 border-electric-blue transition-colors font-['Outfit']";
+    btnLogin.className = "flex-1 pb-3 font-bold text-sm text-outline hover:text-electric-blue transition-colors font-['Outfit']";
+    formRegister.classList.remove('hidden');
+    formLogin.classList.add('hidden');
+    if (errorAlert) errorAlert.classList.add('hidden');
+  };
+
+  if (btnLogin && btnRegister) {
+    btnLogin.addEventListener('click', showLogin);
+    btnRegister.addEventListener('click', showRegister);
   }
-  return '/index.html';
+
+  // Check URL parameter
+  const tab = FormatUtil.getQueryParams().get('tab');
+  if (tab === 'register') {
+    showRegister();
+  }
 }
 
-function initForm() {
-  const form = document.getElementById('login-form');
-  const btn  = document.getElementById('btn-login');
+function initPasswordToggles() {
+  document.querySelectorAll('.btn-toggle-pwd').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-target');
+      const input = document.getElementById(targetId);
+      if (!input) return;
 
-  form?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    hideError();
-
-    const username = document.getElementById('username')?.value.trim();
-    const password = document.getElementById('password')?.value;
-
-    if (!username) {
-      showError('Vui lòng nhập tên đăng nhập.');
-      document.getElementById('username')?.focus();
-      return;
-    }
-    if (!password) {
-      showError('Vui lòng nhập mật khẩu.');
-      document.getElementById('password')?.focus();
-      return;
-    }
-
-    btn.disabled = true;
-    btn.textContent = 'Đang đăng nhập...';
-
-    try {
-      await authApi.login({ username, password });
-      toast.success('Đăng nhập thành công!', `Xin chào, ${username}`);
-
-      setTimeout(() => {
-        window.location.href = getRedirectUrl();
-      }, 500);
-
-    } catch (err) {
-      btn.disabled = false;
-      btn.textContent = 'Đăng nhập';
-
-      const status = err?.status;
-      if (status === 401 || status === 400) {
-        showError('Tên đăng nhập hoặc mật khẩu không chính xác.');
-      } else if (status === 0) {
-        showError('Không thể kết nối đến máy chủ. Vui lòng kiểm tra mạng.');
+      const icon = btn.querySelector('.material-symbols-outlined');
+      if (input.type === 'password') {
+        input.type = 'text';
+        if (icon) icon.textContent = 'visibility_off';
       } else {
-        showError(err?.message || 'Đã có lỗi xảy ra. Vui lòng thử lại sau.');
+        input.type = 'password';
+        if (icon) icon.textContent = 'visibility';
       }
-    }
-  });
-
-  ['username', 'password'].forEach(id => {
-    document.getElementById(id)?.addEventListener('input', hideError);
-  });
-}
-
-function initTogglePassword() {
-  const toggle = document.getElementById('toggle-password');
-  const input  = document.getElementById('password');
-
-  toggle?.addEventListener('click', () => {
-    const isPassword = input.type === 'password';
-    input.type = isPassword ? 'text' : 'password';
-    toggle.innerHTML = isPassword
-      ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`
-      : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
-  });
-}
-
-function initDemoFill() {
-  document.getElementById('fill-admin')?.addEventListener('click', () => {
-    document.getElementById('username').value = 'admin';
-    document.getElementById('password').value = 'admin123';
-    hideError();
-  });
-
-  document.getElementById('fill-customer')?.addEventListener('click', () => {
-    document.getElementById('username').value = 'customer';
-    document.getElementById('password').value = 'customer123';
-    hideError();
+    });
   });
 }
 
 function showError(msg) {
-  const el = document.getElementById('login-error');
-  const text = document.getElementById('login-error-text');
-  if (el && text) {
+  const alert = document.getElementById('auth-error-alert');
+  const text = document.getElementById('auth-error-msg');
+  if (alert && text) {
     text.textContent = msg;
-    el.style.display = 'flex';
+    alert.classList.remove('hidden');
   }
 }
 
 function hideError() {
-  const el = document.getElementById('login-error');
-  if (el) el.style.display = 'none';
+  const alert = document.getElementById('auth-error-alert');
+  if (alert) alert.classList.add('hidden');
 }
 
-function initTheme() {
-  const saved = localStorage.getItem('ls_theme') || 'light';
-  document.documentElement.setAttribute('data-theme', saved);
-  document.getElementById('theme-toggle')?.addEventListener('click', () => {
-    const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', t);
-    localStorage.setItem('ls_theme', t);
+function initLoginForm() {
+  const form = document.getElementById('form-login');
+  if (!form) return;
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideError();
+
+    const username = document.getElementById('login-username').value.trim();
+    const password = document.getElementById('login-password').value;
+
+    if (!username || !password) {
+      showError('Vui lòng nhập tên đăng nhập và mật khẩu');
+      return;
+    }
+
+    const btn = document.getElementById('btn-login-submit');
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="material-symbols-outlined animate-spin">progress_activity</span> <span>ĐANG XÁC THỰC...</span>';
+    }
+
+    try {
+      await AuthService.login(username, password);
+      Toast.success('Đăng nhập thành công! Chào mừng bạn trở lại.');
+
+      const redirect = FormatUtil.getQueryParams().get('redirect') || '/';
+      setTimeout(() => {
+        window.location.href = redirect;
+      }, 600);
+    } catch (err) {
+      showError(err.message || 'Tài khoản hoặc mật khẩu không chính xác');
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<span>ĐĂNG NHẬP NGAY</span><span class="material-symbols-outlined text-lg">login</span>';
+      }
+    }
+  });
+}
+
+function initRegisterForm() {
+  const form = document.getElementById('form-register');
+  if (!form) return;
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideError();
+
+    const username = document.getElementById('reg-username').value.trim();
+    const fullName = document.getElementById('reg-fullname').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const phone = document.getElementById('reg-phone').value.trim();
+    const address = document.getElementById('reg-address').value.trim();
+    const password = document.getElementById('reg-password').value;
+    const confirmPassword = document.getElementById('reg-confirm-password').value;
+
+    if (password !== confirmPassword) {
+      showError('Mật khẩu xác nhận không trùng khớp');
+      return;
+    }
+
+    if (password.length < 6) {
+      showError('Mật khẩu phải có tối thiểu 6 ký tự');
+      return;
+    }
+
+    const btn = document.getElementById('btn-register-submit');
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="material-symbols-outlined animate-spin">progress_activity</span> <span>ĐANG TẠO TÀI KHOẢN...</span>';
+    }
+
+    try {
+      await AuthService.register({
+        username,
+        fullName,
+        email,
+        phone,
+        address,
+        password
+      });
+
+      Toast.success('Đăng ký tài khoản thành công! Tự động đăng nhập...');
+
+      // Auto login right away
+      await AuthService.login(username, password);
+      const redirect = FormatUtil.getQueryParams().get('redirect') || '/';
+      setTimeout(() => {
+        window.location.href = redirect;
+      }, 800);
+
+    } catch (err) {
+      showError(err.message || 'Đăng ký không thành công. Vui lòng kiểm tra lại thông tin.');
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<span>TẠO TÀI KHOẢN MỚI</span><span class="material-symbols-outlined text-lg">person_add</span>';
+      }
+    }
   });
 }

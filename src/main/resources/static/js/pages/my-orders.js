@@ -1,112 +1,140 @@
 /**
- * ============================================================
- * MY ORDERS PAGE — JavaScript
- * ============================================================
+ * LaptopPro - My Orders Page Logic
  */
 
-import { orderApi }     from '../api/order.api.js';
-import { paymentApi }   from '../api/payment.api.js';
-import { authService }  from '../services/auth.service.js';
-import { toast }        from '../services/toast.service.js';
-import { formatCurrency, formatDateTime, formatOrderStatus } from '../utils/format.util.js';
+let allOrders = [];
+let currentFilter = 'ALL';
 
-document.addEventListener('DOMContentLoaded', async () => {
-  // Guard
-  if (!authService.requireAuth()) return;
+document.addEventListener('DOMContentLoaded', () => {
+  if (!AuthService.isAuthenticated()) {
+    Toast.warning('Vui lòng đăng nhập để xem đơn hàng của bạn');
+    setTimeout(() => {
+      window.location.href = '/pages/login.html?redirect=/pages/my-orders.html';
+    }, 1000);
+    return;
+  }
 
-  initTheme();
-
-  document.getElementById('logout-btn')?.addEventListener('click', () => {
-    authService.logout();
-    window.location.href = '/pages/login.html';
-  });
-
-  await loadOrders();
-
-  document.getElementById('orders-retry')?.addEventListener('click', loadOrders);
+  initFilterButtons();
+  loadOrders();
 });
 
-async function loadOrders() {
-  showState('loading');
-  try {
-    const orders = await orderApi.getMyOrders();
-    if (!orders || orders.length === 0) {
-      showState('empty');
-      return;
-    }
-    renderOrders(orders);
-    showState('list');
-  } catch (err) {
-    showState('error');
-    document.getElementById('orders-error-msg').textContent = err.message;
-    toast.apiError(err);
-  }
-}
+function initFilterButtons() {
+  const buttons = document.querySelectorAll('.status-filter-btn');
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentFilter = btn.getAttribute('data-status');
 
-function renderOrders(orders) {
-  const tbody = document.getElementById('orders-tbody');
-  tbody.innerHTML = orders.map(order => {
-    const status   = formatOrderStatus(order.status);
-    const itemCount = order.orderDetails?.length || 0;
-    return `
-      <tr>
-        <td><span class="font-semibold text-sm">#${order.id}</span></td>
-        <td class="text-sm text-secondary">${formatDateTime(order.orderDate || order.createdAt)}</td>
-        <td class="text-sm">${itemCount} sản phẩm</td>
-        <td class="font-semibold" style="color:var(--color-accent)">${formatCurrency(order.totalAmount)}</td>
-        <td><span class="badge ${status.class}">${status.label}</span></td>
-        <td>
-          ${order.status === 'PENDING' ? `
-            <button class="btn btn-primary btn-xs btn-pay" data-order-id="${order.id}">
-              Thanh toán VNPay
-            </button>
-          ` : '<span class="text-muted text-xs">—</span>'}
-        </td>
-        <td>
-          <a href="/pages/order-detail.html?id=${order.id}" class="btn btn-ghost btn-xs">
-            Chi tiết
-          </a>
-        </td>
-      </tr>`;
-  }).join('');
+      buttons.forEach(b => {
+        b.className = 'status-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-surface-container-lowest text-on-surface border border-subtle hover:bg-surface-container transition-all';
+      });
 
-  // VNPay payment
-  tbody.querySelectorAll('.btn-pay').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const orderId = parseInt(btn.dataset.orderId);
-      btn.disabled = true;
-      btn.textContent = 'Đang xử lý...';
-      try {
-        const result = await paymentApi.createVnpayUrl(orderId);
-        if (result?.paymentUrl) {
-          window.location.href = result.paymentUrl;
-        } else {
-          toast.error('Không tạo được URL thanh toán', 'Vui lòng thử lại.');
-          btn.disabled = false;
-          btn.textContent = 'Thanh toán VNPay';
-        }
-      } catch (err) {
-        toast.apiError(err);
-        btn.disabled = false;
-        btn.textContent = 'Thanh toán VNPay';
-      }
+      btn.className = 'status-filter-btn px-4 py-1.5 rounded-full text-xs font-bold bg-electric-blue text-white shadow-sm transition-all';
+      filterAndRenderOrders();
     });
   });
 }
 
-function showState(state) {
-  document.getElementById('orders-loading').style.display  = state === 'loading' ? 'flex' : 'none';
-  document.getElementById('orders-error').style.display   = state === 'error'   ? 'flex' : 'none';
-  document.getElementById('orders-empty').style.display   = state === 'empty'   ? 'flex' : 'none';
-  document.getElementById('orders-container').style.display = state === 'list' ? 'block' : 'none';
+async function loadOrders() {
+  const container = document.getElementById('orders-list-container');
+  if (!container) return;
+
+  try {
+    const orders = await OrderAPI.getMyOrders();
+    allOrders = Array.isArray(orders) ? orders : [];
+    filterAndRenderOrders();
+  } catch (err) {
+    console.warn('Error fetching my orders, using demo if empty:', err);
+    container.innerHTML = `
+      <div class="py-16 text-center bg-surface-container-lowest rounded-3xl border border-subtle p-8">
+        <span class="material-symbols-outlined text-5xl text-outline mb-2">inventory_2</span>
+        <h3 class="text-lg font-bold font-['Outfit'] mb-1">Chưa có đơn hàng nào</h3>
+        <p class="text-xs text-outline mb-6">Bạn chưa có đơn đặt hàng nào trong tài khoản.</p>
+        <a href="/pages/products.html" class="btn-primary px-6 py-2.5 rounded-xl font-bold text-xs">
+          MUA SẮM NGAY
+        </a>
+      </div>
+    `;
+  }
 }
 
-function initTheme() {
-  const saved = localStorage.getItem('ls_theme') || 'light';
-  document.documentElement.setAttribute('data-theme', saved);
-  document.getElementById('theme-toggle')?.addEventListener('click', () => {
-    const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', t);
-    localStorage.setItem('ls_theme', t);
-  });
+function filterAndRenderOrders() {
+  const container = document.getElementById('orders-list-container');
+  if (!container) return;
+
+  let filtered = allOrders;
+  if (currentFilter !== 'ALL') {
+    filtered = allOrders.filter(o => (o.status || '').toUpperCase() === currentFilter);
+  }
+
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div class="py-16 text-center bg-surface-container-lowest rounded-3xl border border-subtle p-8">
+        <span class="material-symbols-outlined text-5xl text-outline mb-2">inbox</span>
+        <h3 class="text-lg font-bold font-['Outfit'] mb-1">Không tìm thấy đơn hàng</h3>
+        <p class="text-xs text-outline">Không có đơn hàng nào với trạng thái này.</p>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = filtered.map(order => {
+    const status = (order.status || 'PENDING').toUpperCase();
+    let statusBadge = '';
+
+    if (status === 'PAID') {
+      statusBadge = '<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">ĐÃ THANH TOÁN (PAID)</span>';
+    } else if (status === 'PENDING') {
+      statusBadge = '<span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-600 border border-amber-500/20">ĐANG XỬ LÝ (PENDING)</span>';
+    } else if (status === 'SHIPPED') {
+      statusBadge = '<span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-500/10 text-blue-600 border border-blue-500/20">ĐANG VẬN CHUYỂN</span>';
+    } else if (status === 'DELIVERED') {
+      statusBadge = '<span class="px-3 py-1 rounded-full text-xs font-bold bg-purple-500/10 text-purple-600 border border-purple-500/20">ĐÃ GIAO HÀNG</span>';
+    } else {
+      statusBadge = `<span class="px-3 py-1 rounded-full text-xs font-bold bg-red-500/10 text-red-600 border border-red-500/20">${status}</span>`;
+    }
+
+    const items = order.items || [];
+    const firstItem = items[0] || {};
+    const itemCount = items.reduce((sum, item) => sum + (item.quantity || 1), 0);
+
+    return `
+      <div class="glass-panel bg-surface-container-lowest rounded-2xl p-5 border border-subtle ambient-shadow card-hover transition-all">
+        
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-subtle pb-4 mb-4">
+          <div>
+            <div class="flex items-center gap-3">
+              <span class="font-extrabold text-sm sm:text-base text-on-surface font-['Outfit']">Đơn hàng #LP-${order.id}</span>
+              ${statusBadge}
+            </div>
+            <p class="text-xs text-outline mt-1">Đặt ngày: ${FormatUtil.formatDate(order.orderDate || new Date())}</p>
+          </div>
+
+          <div class="text-left sm:text-right">
+            <span class="text-xs text-outline block">Tổng giá trị:</span>
+            <span class="font-headline-xl text-lg sm:text-xl font-extrabold text-electric-blue">${FormatUtil.formatVND(order.totalAmount)}</span>
+          </div>
+        </div>
+
+        <!-- Body items preview -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-xl bg-surface-container-low flex items-center justify-center p-1.5 flex-shrink-0">
+              <span class="material-symbols-outlined text-2xl text-electric-blue">laptop_mac</span>
+            </div>
+            <div>
+              <p class="font-bold text-xs sm:text-sm text-on-surface">${FormatUtil.escapeHtml(firstItem.productName || 'Sản phẩm LaptopPro')} ${items.length > 1 ? `và +${items.length - 1} sản phẩm khác` : ''}</p>
+              <p class="text-xs text-outline">Số lượng: ${itemCount} thiết bị • Giao tới: ${FormatUtil.escapeHtml(order.shippingAddress || '')}</p>
+            </div>
+          </div>
+
+          <a href="/pages/order-detail.html?id=${order.id}" class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-electric-blue text-electric-blue hover:bg-electric-blue hover:text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5">
+            <span>Chi tiết đơn hàng</span>
+            <span class="material-symbols-outlined text-base">arrow_forward</span>
+          </a>
+        </div>
+
+      </div>
+    `;
+  }).join('');
 }

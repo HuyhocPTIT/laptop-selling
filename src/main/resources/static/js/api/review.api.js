@@ -1,28 +1,22 @@
 /**
- * ============================================================
- * REVIEW API
- * GET  /api/reviews/product/{productId}  (public)
- * POST /api/reviews                       (CUSTOMER/ADMIN)
- * ============================================================
+ * LaptopPro - Review API Module
  */
-import { http } from '../utils/fetch.util.js';
-
-export const reviewApi = {
+const ReviewAPI = {
   /**
-   * Lấy reviews theo sản phẩm
-   * @param {number} productId
-   * @returns {Promise<ReviewResponseDTO[]>}
+   * Get reviews for a specific product
+   * @param {number|string} productId
    */
-  getByProduct(productId) {
-    return http.get(`/reviews/product/${productId}`, {}, { auth: false });
+  async getReviewsByProduct(productId) {
+    return await FetchUtil.get(`/reviews/product/${productId}`);
   },
 
   /**
-   * Tạo review
-   * @param {{ productId, rating, comment }} data
-   * @returns {Promise<ReviewResponseDTO>}
+   * Create a new review (Authenticated)
+   * @param {object} reviewData - { productId, rating, comment }
    */
-  create(data) {
-    return http.post('/reviews', data);
-  },
+  async createReview(reviewData) {
+    return await FetchUtil.post('/reviews', reviewData);
+  }
 };
+
+window.ReviewAPI = ReviewAPI;

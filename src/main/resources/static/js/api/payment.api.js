@@ -1,19 +1,23 @@
 /**
- * ============================================================
- * PAYMENT API
- * GET /api/payment/create-vnpay-url/{orderId}  (CUSTOMER/ADMIN)
- * GET /api/payment/vnpay-return                (Public callback)
- * ============================================================
+ * LaptopPro - Payment API Module (VNPay Integration)
  */
-import { http } from '../utils/fetch.util.js';
-
-export const paymentApi = {
+const PaymentAPI = {
   /**
-   * Tạo URL thanh toán VNPay
-   * @param {number} orderId
-   * @returns {Promise<{ paymentUrl: string }>}
+   * Generate VNPay payment gateway redirect URL
+   * @param {number|string} orderId
    */
-  createVnpayUrl(orderId) {
-    return http.get(`/payment/create-vnpay-url/${orderId}`);
+  async createVnpayUrl(orderId) {
+    return await FetchUtil.get(`/payment/create-vnpay-url/${orderId}`);
   },
+
+  /**
+   * Verify VNPay return params
+   * @param {object} paramsMap - query params from VNPay callback
+   */
+  async verifyVnpayReturn(paramsMap) {
+    const query = new URLSearchParams(paramsMap).toString();
+    return await FetchUtil.get(`/payment/vnpay-return?${query}`);
+  }
 };
+
+window.PaymentAPI = PaymentAPI;

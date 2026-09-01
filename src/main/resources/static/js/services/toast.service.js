@@ -1,145 +1,94 @@
 /**
- * ============================================================
- * TOAST SERVICE
- * Hệ thống thông báo Toast toàn cục
- * Hỗ trợ: success, error, warning, info
- * ============================================================
+ * LaptopPro - High-Tech Glowing Toast Notification Service
  */
-
-const TOAST_DURATION = 4000; // ms
-
 class ToastService {
   constructor() {
-    this._container = null;
-    this._init();
+    this.container = null;
+    this.init();
   }
 
-  /**
-   * Khởi tạo container
-   */
-  _init() {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => this._createContainer());
-    } else {
-      this._createContainer();
-    }
+  init() {
+    if (document.getElementById('laptoppro-toast-container')) return;
+    this.container = document.createElement('div');
+    this.container.id = 'laptoppro-toast-container';
+    this.container.className = 'fixed top-24 right-5 z-[9999] flex flex-col gap-3 pointer-events-none max-w-sm w-full';
+    document.body.appendChild(this.container);
   }
 
-  _createContainer() {
-    if (this._container) return;
-    this._container = document.createElement('div');
-    this._container.className = 'toast-container';
-    this._container.setAttribute('aria-live', 'polite');
-    this._container.setAttribute('aria-atomic', 'false');
-    document.body.appendChild(this._container);
-  }
-
-  /**
-   * Hiển thị toast
-   * @param {Object} options
-   * @param {string} options.type - 'success' | 'error' | 'warning' | 'info'
-   * @param {string} options.title
-   * @param {string} [options.message]
-   * @param {number} [options.duration]
-   */
-  show({ type = 'info', title, message = '', duration = TOAST_DURATION }) {
-    if (!this._container) this._createContainer();
-
-    const icons = {
-      success: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`,
-      error:   `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`,
-      warning: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
-      info:    `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`,
-    };
+  show({ title, message, type = 'info', duration = 3500 }) {
+    if (!this.container) this.init();
 
     const toast = document.createElement('div');
-    toast.className = `toast toast-${type}`;
-    toast.style.setProperty('--toast-duration', `${duration}ms`);
-    toast.setAttribute('role', 'alert');
+    toast.className = `pointer-events-auto transform translate-x-full opacity-0 transition-all duration-300 ease-out flex items-start gap-3 p-4 rounded-xl shadow-xl border backdrop-blur-md ${this._getTypeStyles(type)}`;
+
+    const icon = this._getIcon(type);
 
     toast.innerHTML = `
-      <div class="toast-icon" aria-hidden="true">${icons[type] || icons.info}</div>
-      <div class="toast-content">
-        <div class="toast-title">${title}</div>
-        ${message ? `<div class="toast-message">${message}</div>` : ''}
+      <span class="material-symbols-outlined text-2xl flex-shrink-0">${icon}</span>
+      <div class="flex-grow">
+        ${title ? `<div class="font-bold text-sm font-['Outfit'] mb-0.5">${title}</div>` : ''}
+        <div class="text-sm font-['Inter'] opacity-90">${message}</div>
       </div>
-      <button class="toast-close" aria-label="Đóng thông báo">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      <button class="text-current opacity-60 hover:opacity-100 transition-opacity p-1" onclick="this.parentElement.remove()">
+        <span class="material-symbols-outlined text-base">close</span>
       </button>
     `;
 
-    // Close button handler
-    toast.querySelector('.toast-close').addEventListener('click', () => {
-      this._dismiss(toast);
+    this.container.appendChild(toast);
+
+    // Trigger animation in
+    requestAnimationFrame(() => {
+      toast.classList.remove('translate-x-full', 'opacity-0');
+      toast.classList.add('translate-x-0', 'opacity-100');
     });
 
-    this._container.appendChild(toast);
-
-    // Auto dismiss sau duration
-    const timer = setTimeout(() => this._dismiss(toast), duration);
-
-    // Pause on hover
-    toast.addEventListener('mouseenter', () => clearTimeout(timer));
-    toast.addEventListener('mouseleave', () => {
-      setTimeout(() => this._dismiss(toast), 1500);
-    });
-
-    return toast;
+    // Auto dismiss
+    setTimeout(() => {
+      toast.classList.remove('translate-x-0', 'opacity-100');
+      toast.classList.add('translate-x-full', 'opacity-0');
+      setTimeout(() => toast.remove(), 300);
+    }, duration);
   }
 
-  /**
-   * Ẩn toast với animation
-   */
-  _dismiss(toast) {
-    if (!toast || toast.classList.contains('hiding')) return;
-    toast.classList.add('hiding');
-    toast.addEventListener('animationend', () => {
-      toast.remove();
-    });
-  }
-
-  /**
-   * Shorthand methods
-   */
-  success(title, message = '') {
-    return this.show({ type: 'success', title, message });
-  }
-
-  error(title, message = '') {
-    return this.show({ type: 'error', title, message, duration: 6000 });
-  }
-
-  warning(title, message = '') {
-    return this.show({ type: 'warning', title, message, duration: 5000 });
-  }
-
-  info(title, message = '') {
-    return this.show({ type: 'info', title, message });
-  }
-
-  /**
-   * Hiển thị lỗi từ API Error
-   * @param {Error} error
-   */
-  apiError(error) {
-    const message = error?.message || 'Có lỗi không xác định xảy ra.';
-    if (error?.status === 0) {
-      return this.error('Mất kết nối', 'Vui lòng kiểm tra kết nối mạng của bạn.');
+  _getTypeStyles(type) {
+    switch (type) {
+      case 'success':
+        return 'bg-emerald-950/90 text-emerald-200 border-emerald-500/30 shadow-[0_0_20px_rgba(16,185,129,0.2)]';
+      case 'error':
+        return 'bg-red-950/90 text-red-200 border-red-500/30 shadow-[0_0_20px_rgba(239,68,68,0.2)]';
+      case 'warning':
+        return 'bg-amber-950/90 text-amber-200 border-amber-500/30 shadow-[0_0_20px_rgba(245,158,11,0.2)]';
+      case 'info':
+      default:
+        return 'bg-slate-900/90 text-cyan-200 border-cyan-500/30 shadow-[0_0_20px_rgba(6,182,212,0.2)]';
     }
-    if (error?.status >= 500) {
-      return this.error('Lỗi server', 'Hệ thống đang gặp sự cố. Vui lòng thử lại sau.');
-    }
-    return this.error('Có lỗi xảy ra', message);
   }
 
-  /**
-   * Xóa tất cả toast
-   */
-  clearAll() {
-    if (!this._container) return;
-    [...this._container.children].forEach(toast => this._dismiss(toast));
+  _getIcon(type) {
+    switch (type) {
+      case 'success': return 'check_circle';
+      case 'error': return 'error';
+      case 'warning': return 'warning';
+      case 'info':
+      default: return 'info';
+    }
+  }
+
+  success(message, title = 'Thành công') {
+    this.show({ title, message, type: 'success' });
+  }
+
+  error(message, title = 'Lỗi') {
+    this.show({ title, message, type: 'error' });
+  }
+
+  warning(message, title = 'Cảnh báo') {
+    this.show({ title, message, type: 'warning' });
+  }
+
+  info(message, title = 'Thông báo') {
+    this.show({ title, message, type: 'info' });
   }
 }
 
-// Singleton
-export const toast = new ToastService();
+window.Toast = new ToastService();

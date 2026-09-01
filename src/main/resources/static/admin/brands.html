@@ -1,108 +1,201 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="light">
+<html class="light" lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quản lý thương hiệu — Admin LaptopHub</title>
-  <link rel="stylesheet" href="../assets/css/design-system.css">
-  <link rel="stylesheet" href="../assets/css/components.css">
-  <link rel="stylesheet" href="../assets/css/layouts.css">
-  <style>body { background-color: var(--surface-alt); }</style>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Quản lý Thương hiệu - LaptopPro Admin</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  
+  <!-- Google Fonts & Material Symbols -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind Config & Design System CSS -->
+  <script src="/assets/css/tailwind.config.js"></script>
+  <link rel="stylesheet" href="/assets/css/design-system.css">
 </head>
-<body>
+<body class="bg-surface-light text-on-surface font-body-md min-h-screen flex">
 
-<div class="admin-layout">
-  <!-- Sidebar -->
-  <aside class="admin-sidebar" id="admin-sidebar">
-    <div class="sidebar-header">
-      <div class="sidebar-logo">L</div>
-      <div><div class="sidebar-brand-name">LaptopHub</div><div class="sidebar-brand-badge">Admin</div></div>
+  <!-- Admin Sidebar -->
+  <aside class="bg-surface-container h-screen w-64 fixed left-0 top-0 border-r border-subtle flex flex-col p-5 z-40">
+    <div class="flex items-center gap-3 mb-8">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-electric-blue to-neon-purple text-white flex items-center justify-center font-bold text-lg shadow-md">
+        <span class="material-symbols-outlined text-2xl">admin_panel_settings</span>
+      </div>
+      <div>
+        <h2 class="font-headline-md text-base font-bold text-on-surface">LaptopPro Admin</h2>
+        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-electric-blue/10 text-electric-blue">Hệ thống Quản trị</span>
+      </div>
     </div>
-    <nav class="sidebar-nav">
-      <div class="sidebar-section-label">Tổng quan</div>
-      <a href="/admin/index.html" class="sidebar-link"><span class="link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span>Dashboard</a>
-      <div class="sidebar-section-label">Quản lý</div>
-      <a href="/admin/products.html" class="sidebar-link"><span class="link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span>Sản phẩm</a>
-      <a href="/admin/categories.html" class="sidebar-link"><span class="link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg></span>Danh mục</a>
-      <a href="/admin/brands.html" class="sidebar-link active"><span class="link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span>Thương hiệu</a>
-      <a href="/admin/orders.html" class="sidebar-link"><span class="link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>Đơn hàng</a>
-      <div class="sidebar-section-label">Hệ thống</div>
-      <a href="/index.html" class="sidebar-link"><span class="link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>Trang khách hàng</a>
+
+    <nav class="flex-1 flex flex-col gap-1.5">
+      <a href="/admin/index.html" class="text-on-surface-variant hover:bg-surface-container-high hover:text-electric-blue rounded-xl flex items-center gap-3 px-4 py-3 transition-colors">
+        <span class="material-symbols-outlined text-xl">dashboard</span>
+        <span class="text-xs font-semibold">Tổng quan Dashboard</span>
+      </a>
+
+      <a href="/admin/products.html" class="text-on-surface-variant hover:bg-surface-container-high hover:text-electric-blue rounded-xl flex items-center gap-3 px-4 py-3 transition-colors">
+        <span class="material-symbols-outlined text-xl">laptop_mac</span>
+        <span class="text-xs font-semibold">Quản lý Sản phẩm</span>
+      </a>
+
+      <a href="/admin/orders.html" class="text-on-surface-variant hover:bg-surface-container-high hover:text-electric-blue rounded-xl flex items-center gap-3 px-4 py-3 transition-colors">
+        <span class="material-symbols-outlined text-xl">shopping_bag</span>
+        <span class="text-xs font-semibold">Quản lý Đơn hàng</span>
+      </a>
+
+      <a href="/admin/categories.html" class="text-on-surface-variant hover:bg-surface-container-high hover:text-electric-blue rounded-xl flex items-center gap-3 px-4 py-3 transition-colors">
+        <span class="material-symbols-outlined text-xl">category</span>
+        <span class="text-xs font-semibold">Danh mục</span>
+      </a>
+
+      <a href="/admin/brands.html" class="bg-electric-blue text-white rounded-xl font-bold flex items-center gap-3 px-4 py-3 shadow-md transition-all">
+        <span class="material-symbols-outlined text-xl">branding_watermark</span>
+        <span class="text-xs">Thương hiệu</span>
+      </a>
     </nav>
-    <div class="sidebar-footer">
-      <div class="sidebar-user"><div class="avatar" id="sidebar-avatar">A</div><div class="sidebar-user-info"><div class="sidebar-user-name" id="sidebar-username">Admin</div><div class="sidebar-user-role">Quản trị viên</div></div><button class="btn btn-ghost btn-icon-sm" id="sidebar-logout"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button></div>
+
+    <div class="pt-4 border-t border-subtle">
+      <a href="/" class="text-on-surface-variant hover:text-electric-blue flex items-center gap-2 text-xs font-semibold">
+        <span class="material-symbols-outlined text-lg">storefront</span>
+        <span>Về trang bán hàng</span>
+      </a>
     </div>
   </aside>
-  <div class="admin-sidebar-overlay" id="sidebar-overlay"></div>
 
-  <main class="admin-main">
-    <header class="admin-topbar">
-      <button class="btn btn-ghost btn-icon" id="sidebar-toggle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
-      <span class="admin-topbar-title">Quản lý thương hiệu</span>
-      <button class="theme-toggle" id="theme-toggle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/></svg></button>
-    </header>
-
-    <div class="admin-content">
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">Thương hiệu sản phẩm</h1>
-          <p class="page-description" id="brand-count-desc">Đang tải...</p>
-        </div>
-        <div class="page-header-actions">
-          <button class="btn btn-primary" id="btn-open-create-brand">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Thêm thương hiệu
-          </button>
-        </div>
+  <!-- Main Content -->
+  <main class="ml-64 flex-1 p-6 md:p-8 max-w-5xl w-full">
+    
+    <header class="flex justify-between items-center mb-8 pb-4 border-b border-subtle">
+      <div>
+        <h1 class="font-headline-lg text-2xl sm:text-3xl font-extrabold text-on-surface">Thương hiệu Hợp tác</h1>
+        <p class="text-xs sm:text-sm text-on-surface-variant mt-0.5">Quản lý các hãng đối tác phân phối chính hãng.</p>
       </div>
 
-      <!-- Brands Table -->
-      <div class="table-wrapper card">
-        <table class="table">
+      <button id="btn-open-brand-modal" class="btn-primary px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 shadow-lg">
+        <span class="material-symbols-outlined text-base">add</span>
+        <span>Thêm thương hiệu mới</span>
+      </button>
+    </header>
+
+    <!-- Brands Table -->
+    <div class="rounded-3xl border border-subtle bg-surface-container-lowest ambient-shadow overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm">
           <thead>
-            <tr>
-              <th style="width:60px">ID</th>
-              <th>Tên thương hiệu</th>
-              <th>Mô tả</th>
+            <tr class="bg-surface-container-low text-outline uppercase text-[10px] font-bold tracking-wider">
+              <th class="p-4">Mã Hãng</th>
+              <th class="p-4">Tên thương hiệu</th>
+              <th class="p-4">Mô tả</th>
             </tr>
           </thead>
-          <tbody id="brands-tbody">
-            <!-- Rendered by JS -->
+          <tbody id="admin-brands-tbody" class="divide-y divide-subtle">
+            <tr>
+              <td colspan="3" class="p-8 text-center text-xs text-outline">Đang tải danh sách thương hiệu...</td>
+            </tr>
           </tbody>
         </table>
       </div>
     </div>
-  </main>
-</div>
 
-<!-- Modal Create Brand -->
-<div class="modal-overlay" id="create-brand-modal">
-  <div class="modal modal-sm">
-    <div class="modal-header">
-      <h3 class="modal-title">Thêm thương hiệu mới</h3>
-      <button class="modal-close" id="close-brand-modal" aria-label="Đóng">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
+    <!-- Create Brand Modal -->
+    <div id="brand-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4">
+      <div class="max-w-md w-full bg-surface-container-lowest rounded-3xl p-6 border border-subtle shadow-2xl ambient-shadow">
+        <div class="flex justify-between items-center pb-3 border-b border-subtle mb-4">
+          <h3 class="font-bold text-base font-['Outfit']">Thêm thương hiệu mới</h3>
+          <button id="btn-close-brand-modal" class="text-outline hover:text-on-surface">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <form id="form-create-brand" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1" for="new-brand-name">
+              Tên thương hiệu <span class="text-red-500">*</span>
+            </label>
+            <input 
+              id="new-brand-name" 
+              type="text" 
+              required 
+              placeholder="VD: ASUS ROG, DELL, APPLE..." 
+              class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue outline-none"
+            >
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1" for="new-brand-desc">
+              Mô tả thương hiệu
+            </label>
+            <textarea 
+              id="new-brand-desc" 
+              rows="3" 
+              placeholder="Thông tin hãng..." 
+              class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue outline-none"
+            ></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary w-full py-3 rounded-xl font-bold text-xs sm:text-sm shadow-md">
+            LƯU THƯƠNG HIỆU
+          </button>
+        </form>
+      </div>
     </div>
-    <form id="create-brand-form">
-      <div class="modal-body flex flex-col gap-4">
-        <div class="form-group">
-          <label class="form-label required" for="brand-name">Tên thương hiệu</label>
-          <input type="text" id="brand-name" class="input" placeholder="VD: Apple, Dell, Asus" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="brand-description">Mô tả</label>
-          <textarea id="brand-description" class="textarea" placeholder="Mô tả thương hiệu..." rows="3"></textarea>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-ghost" id="cancel-brand-modal">Hủy</button>
-        <button type="submit" class="btn btn-primary" id="submit-brand-btn">Lưu thương hiệu</button>
-      </div>
-    </form>
-  </div>
-</div>
 
-<script type="module" src="../js/pages/admin/brands.js"></script>
+  </main>
+
+  <!-- Scripts -->
+  <script src="/js/config/api.config.js"></script>
+  <script src="/js/utils/format.util.js"></script>
+  <script src="/js/utils/fetch.util.js"></script>
+  <script src="/js/services/toast.service.js"></script>
+  <script src="/js/services/auth.service.js"></script>
+  <script src="/js/api/brand.api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      loadBrands();
+
+      const modal = document.getElementById('brand-modal');
+      document.getElementById('btn-open-brand-modal').addEventListener('click', () => modal.classList.remove('hidden', 'flex') || modal.classList.add('flex'));
+      document.getElementById('btn-close-brand-modal').addEventListener('click', () => modal.classList.add('hidden') || modal.classList.remove('flex'));
+
+      document.getElementById('form-create-brand').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('new-brand-name').value.trim();
+        const description = document.getElementById('new-brand-desc').value.trim();
+
+        try {
+          await BrandAPI.createBrand({ name, description });
+          Toast.success(`Đã thêm thương hiệu "${name}"!`);
+          modal.classList.add('hidden');
+          document.getElementById('form-create-brand').reset();
+          loadBrands();
+        } catch (err) {
+          Toast.error(err.message || 'Không thể tạo thương hiệu');
+        }
+      });
+    });
+
+    async function loadBrands() {
+      const tbody = document.getElementById('admin-brands-tbody');
+      try {
+        const list = await BrandAPI.getAllBrands();
+        if (!list || list.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="3" class="p-8 text-center text-xs text-outline">Chưa có thương hiệu nào.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = list.map(b => `
+          <tr class="hover:bg-surface-container-low transition-colors">
+            <td class="p-4 font-bold text-electric-blue font-['Outfit']">#BR-${b.id}</td>
+            <td class="p-4 font-bold text-on-surface">${FormatUtil.escapeHtml(b.name)}</td>
+            <td class="p-4 text-xs text-on-surface-variant">${FormatUtil.escapeHtml(b.description || 'N/A')}</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="3" class="p-6 text-center text-xs text-red-500">Lỗi tải thương hiệu</td></tr>`;
+      }
+    }
+  </script>
 </body>
 </html>

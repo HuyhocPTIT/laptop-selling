@@ -1,165 +1,108 @@
 /**
- * ============================================================
- * CART SERVICE
- * Quản lý giỏ hàng bằng localStorage
- * (Backend chưa có Cart API — MOCK)
- * ============================================================
+ * LaptopPro - Shopping Cart Service
  */
-
-const CART_KEY = 'ls_cart';
-
-/**
- * @typedef {Object} CartItem
- * @property {number} productId
- * @property {string} name
- * @property {number} price
- * @property {string} thumbnailUrl
- * @property {string} brandName
- * @property {number} quantity
- * @property {number} stock
- */
-
-export const cartService = {
-  /**
-   * Lấy toàn bộ giỏ hàng
-   * @returns {CartItem[]}
-   */
+const CartService = {
   getCart() {
+    const cartStr = localStorage.getItem(CONFIG.STORAGE_KEYS.CART);
+    if (!cartStr) return [];
     try {
-      const raw = localStorage.getItem(CART_KEY);
-      return raw ? JSON.parse(raw) : [];
+      return JSON.parse(cartStr);
     } catch {
       return [];
     }
   },
 
-  /**
-   * Lưu giỏ hàng
-   * @param {CartItem[]} items
-   */
-  saveCart(items) {
-    localStorage.setItem(CART_KEY, JSON.stringify(items));
-    // Dispatch custom event để các components lắng nghe
-    window.dispatchEvent(new CustomEvent('cart:updated', { detail: { items } }));
+  saveCart(cart) {
+    localStorage.setItem(CONFIG.STORAGE_KEYS.CART, JSON.stringify(cart));
+    this.updateCartBadge();
+    window.dispatchEvent(new CustomEvent('cart:updated', { detail: { cart } }));
   },
 
   /**
-   * Thêm sản phẩm vào giỏ
-   * @param {CartItem} item
-   * @returns {{success: boolean, message: string}}
+   * Add a product to cart
+   * @param {object} product - { id, name, price, imageUrl, brand, stock }
+   * @param {number} quantity - defaults to 1
    */
-  addItem(item) {
-    const cart = this.getCart();
-    const existingIndex = cart.findIndex(i => i.productId === item.productId);
-
-    if (existingIndex >= 0) {
-      const newQty = cart[existingIndex].quantity + item.quantity;
-      if (newQty > item.stock) {
-        return {
-          success: false,
-          message: `Sản phẩm "${item.name}" chỉ còn ${item.stock} trong kho.`,
-        };
-      }
-      cart[existingIndex].quantity = newQty;
-    } else {
-      if (item.quantity > item.stock) {
-        return {
-          success: false,
-          message: `Sản phẩm "${item.name}" chỉ còn ${item.stock} trong kho.`,
-        };
-      }
-      cart.push({ ...item });
-    }
-
-    this.saveCart(cart);
-    return { success: true, message: 'Đã thêm vào giỏ hàng!' };
-  },
-
-  /**
-   * Cập nhật số lượng sản phẩm
-   * @param {number} productId
-   * @param {number} quantity
-   */
-  updateQuantity(productId, quantity) {
-    const cart = this.getCart();
-    const index = cart.findIndex(i => i.productId === productId);
-
-    if (index < 0) return;
-
-    if (quantity <= 0) {
-      this.removeItem(productId);
+  addToCart(product, quantity = 1) {
+    if (!product || !product.id) {
+      if (window.Toast) window.Toast.error('Thông tin sản phẩm không hợp lệ');
       return;
     }
 
-    cart[index].quantity = Math.min(quantity, cart[index].stock);
+    const cart = this.getCart();
+    const existingIndex = cart.findIndex(item => item.id === product.id);
+
+    if (existingIndex > -1) {
+      cart[existingIndex].quantity += quantity;
+    } else {
+      cart.push({
+        id: product.id,
+        name: product.name,
+        price: Number(product.price !== undefined && product.price !== null ? product.price : product.basePrice) || 0,
+        imageUrl: product.imageUrl || product.thumbnailUrl || CONFIG.DEFAULT_PLACEHOLDER_IMAGE,
+        brandName: product.brandName || (product.brand ? product.brand.name : ''),
+        categoryName: product.categoryName || (product.category ? product.category.name : ''),
+        quantity: quantity
+      });
+    }
+
+    this.saveCart(cart);
+
+    if (window.Toast) {
+      window.Toast.success(`Đã thêm "${product.name}" vào giỏ hàng!`);
+    }
+  },
+
+  updateQuantity(productId, quantity) {
+    let cart = this.getCart();
+    if (quantity <= 0) {
+      cart = cart.filter(item => item.id !== productId);
+    } else {
+      const item = cart.find(item => item.id === productId);
+      if (item) {
+        item.quantity = quantity;
+      }
+    }
     this.saveCart(cart);
   },
 
-  /**
-   * Xóa sản phẩm khỏi giỏ
-   * @param {number} productId
-   */
-  removeItem(productId) {
-    const cart = this.getCart().filter(i => i.productId !== productId);
+  removeFromCart(productId) {
+    const cart = this.getCart().filter(item => item.id !== productId);
     this.saveCart(cart);
+    if (window.Toast) {
+      window.Toast.info('Đã xóa sản phẩm khỏi giỏ hàng');
+    }
   },
 
-  /**
-   * Xóa toàn bộ giỏ hàng
-   */
   clearCart() {
     this.saveCart([]);
   },
 
-  /**
-   * Đếm tổng số lượng sản phẩm trong giỏ
-   * @returns {number}
-   */
-  getTotalCount() {
-    return this.getCart().reduce((sum, item) => sum + item.quantity, 0);
-  },
-
-  /**
-   * Tính tổng tiền giỏ hàng
-   * @returns {number}
-   */
-  getTotalAmount() {
-    return this.getCart().reduce((sum, item) => sum + item.price * item.quantity, 0);
-  },
-
-  /**
-   * Kiểm tra giỏ có trống không
-   * @returns {boolean}
-   */
-  isEmpty() {
-    return this.getCart().length === 0;
-  },
-
-  /**
-   * Lấy số lượng item trong giỏ theo productId
-   * @param {number} productId
-   * @returns {number}
-   */
-  getItemQuantity(productId) {
-    const item = this.getCart().find(i => i.productId === productId);
-    return item?.quantity || 0;
-  },
-
-  /**
-   * Convert giỏ hàng sang OrderRequestDTO format cho API
-   * @param {string} shippingAddress
-   * @param {string} phoneNumber
-   * @returns {Object}
-   */
-  toOrderRequest(shippingAddress, phoneNumber) {
+  getCartCount() {
     const cart = this.getCart();
-    return {
-      shippingAddress,
-      phoneNumber,
-      items: cart.map(item => ({
-        productId: item.productId,
-        quantity: item.quantity,
-      })),
-    };
+    return cart.reduce((total, item) => total + (item.quantity || 0), 0);
   },
+
+  getCartTotal() {
+    const cart = this.getCart();
+    return cart.reduce((total, item) => total + ((item.price || 0) * (item.quantity || 0)), 0);
+  },
+
+  updateCartBadge() {
+    const badges = document.querySelectorAll('.cart-badge');
+    const count = this.getCartCount();
+    badges.forEach(badge => {
+      badge.textContent = count;
+      if (count > 0) {
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    });
+  }
 };
+
+window.CartService = CartService;
+document.addEventListener('DOMContentLoaded', () => {
+  CartService.updateCartBadge();
+});

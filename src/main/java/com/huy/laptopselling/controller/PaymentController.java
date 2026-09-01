@@ -12,6 +12,11 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.Map;
 
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+
 @RestController
 @RequestMapping("/api/payment")
 public class PaymentController {
@@ -35,23 +40,19 @@ public class PaymentController {
     }
 
     @GetMapping("/vnpay-return")
-    public ResponseEntity<Map<String, String>> vnpayReturn(@RequestParam Map<String, String> allParams) {
-
-        Map<String, String> result = new HashMap<>();
+    public void vnpayReturn(@RequestParam Map<String, String> allParams, HttpServletResponse response) throws IOException {
         String responseCode = allParams.get("vnp_ResponseCode");
         String txnRef = allParams.get("vnp_TxnRef");
 
         if (txnRef == null || responseCode == null) {
-            result.put("status", "FAILED");
-            result.put("message", "Thieu thong tin giao dich tu VNPay.");
-            return ResponseEntity.badRequest().body(result);
+            response.sendRedirect("/pages/payment-result.html?status=FAILED&message=" + URLEncoder.encode("Thiếu thông tin giao dịch từ VNPay.", StandardCharsets.UTF_8));
+            return;
         }
 
         boolean isValidChecksum = vnpayService.verifyCallback(allParams);
         if (!isValidChecksum) {
-            result.put("status", "FAILED");
-            result.put("message", "Chu ky VNPay khong hop le (Invalid Checksum). Giao dich co the bi gia mao!");
-            return ResponseEntity.badRequest().body(result);
+            response.sendRedirect("/pages/payment-result.html?status=FAILED&message=" + URLEncoder.encode("Chữ ký VNPay không hợp lệ (Invalid Checksum).", StandardCharsets.UTF_8));
+            return;
         }
 
         Long orderId = Long.parseLong(txnRef);
@@ -62,15 +63,12 @@ public class PaymentController {
             order.setStatus("PAID");
             orderRepository.save(order);
 
-            result.put("status", "SUCCESS");
-            result.put("message", "Thanh toan don hang #" + orderId + " thanh cong!");
+            response.sendRedirect("/pages/payment-result.html?status=SUCCESS&orderId=" + orderId + "&vnp_ResponseCode=00&vnp_TxnRef=" + txnRef);
         } else {
             order.setStatus("FAILED");
             orderRepository.save(order);
 
-            result.put("status", "FAILED");
-            result.put("message", "Thanh toan that bai hoac nguoi dung huy giao dich.");
+            response.sendRedirect("/pages/payment-result.html?status=FAILED&orderId=" + orderId + "&vnp_ResponseCode=" + responseCode + "&vnp_TxnRef=" + txnRef);
         }
-        return ResponseEntity.ok(result);
     }
 }

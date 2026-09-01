@@ -1,102 +1,214 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="light">
+<html class="light" lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hồ sơ cá nhân — LaptopHub</title>
-  <link rel="stylesheet" href="../assets/css/design-system.css">
-  <link rel="stylesheet" href="../assets/css/components.css">
-  <link rel="stylesheet" href="../assets/css/layouts.css">
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Thông tin Tài khoản - LaptopPro</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  
+  <!-- Google Fonts & Material Symbols -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind Config & Design System CSS -->
+  <script src="/assets/css/tailwind.config.js"></script>
+  <link rel="stylesheet" href="/assets/css/design-system.css">
 </head>
-<body>
+<body class="font-body-md text-body-md antialiased pt-[80px] bg-surface text-on-surface flex flex-col min-h-screen">
 
-  <!-- NAVBAR -->
-  <nav class="navbar">
-    <div class="container navbar-inner">
-      <a href="/index.html" class="navbar-brand">
-        <div class="navbar-brand-logo">L</div>
-        <span class="navbar-brand-name">Laptop<span>Hub</span></span>
+  <!-- Header -->
+  <nav class="fixed top-0 left-0 right-0 z-50 glass-header border-b border-subtle">
+    <div class="max-w-container-max mx-auto px-lg flex items-center justify-between h-20">
+      <a href="/" class="flex items-center gap-2 text-headline-md font-bold tracking-tight text-on-surface">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-electric-blue to-neon-purple flex items-center justify-center text-white shadow-md">
+          <span class="material-symbols-outlined text-2xl">laptop_mac</span>
+        </div>
+        <span>Laptop<span class="text-electric-blue">Pro</span></span>
       </a>
-      <div class="navbar-actions" style="margin-left:auto">
-        <button class="theme-toggle" id="theme-toggle">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg>
+
+      <div class="flex items-center gap-4">
+        <a href="/pages/my-orders.html" class="text-xs font-semibold text-on-surface-variant hover:text-electric-blue flex items-center gap-1">
+          <span class="material-symbols-outlined text-base">inventory_2</span>
+          <span>Đơn hàng của tôi</span>
+        </a>
+        <button onclick="AuthService.logout()" class="text-xs font-bold text-error hover:underline flex items-center gap-1">
+          <span class="material-symbols-outlined text-base">logout</span>
+          <span>Đăng xuất</span>
         </button>
-        <a href="/index.html" class="btn btn-ghost btn-sm">Trang chủ</a>
       </div>
     </div>
   </nav>
 
-  <div class="container" style="max-width:640px;padding-top:var(--space-8);padding-bottom:var(--space-16)">
-    <div class="card mb-6">
-      <div class="card-header">
-        <h1 class="card-title text-xl">Hồ sơ tài khoản</h1>
+  <!-- Main Content -->
+  <main class="flex-1 max-w-3xl mx-auto px-lg py-8 md:py-12 w-full">
+    
+    <div class="mb-8">
+      <h1 class="font-headline-lg text-2xl sm:text-3xl font-extrabold text-on-surface">Hồ sơ cá nhân</h1>
+      <p class="text-xs sm:text-sm text-on-surface-variant mt-1">Quản lý thông tin tài khoản và địa chỉ giao nhận của bạn.</p>
+    </div>
+
+    <!-- User Header Card -->
+    <div class="p-6 rounded-3xl bg-surface-container-lowest border border-subtle ambient-shadow mb-8 flex items-center gap-5">
+      <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-electric-blue to-neon-purple text-white flex items-center justify-center font-bold text-2xl shadow-lg">
+        <span id="profile-avatar-char">U</span>
       </div>
-      <div class="card-body">
-        <div class="flex items-center gap-4 mb-6">
-          <div class="avatar avatar-xl" id="profile-avatar">U</div>
-          <div>
-            <h2 class="text-xl font-bold" id="profile-username">User</h2>
-            <span class="badge badge-primary badge-no-dot" id="profile-role">CUSTOMER</span>
-          </div>
-        </div>
-
-        <div class="divider"></div>
-
-        <!-- User Profile Form -->
-        <form id="profile-form">
-          <div class="grid grid-cols-2 gap-4 mb-4">
-            <div class="form-group">
-              <label class="form-label" for="profile-fullname">Họ và tên</label>
-              <input type="text" id="profile-fullname" class="input" placeholder="Họ và tên">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="profile-email">Email</label>
-              <input type="email" id="profile-email" class="input" placeholder="email@example.com">
-            </div>
-          </div>
-
-          <div class="form-group mb-4">
-            <label class="form-label" for="profile-phone">Số điện thoại</label>
-            <input type="tel" id="profile-phone" class="input" placeholder="0901234567">
-          </div>
-
-          <div class="form-group mb-6">
-            <label class="form-label" for="profile-address">Địa chỉ mặc định</label>
-            <input type="text" id="profile-address" class="input" placeholder="Địa chỉ nhận hàng">
-          </div>
-
-          <button type="submit" class="btn btn-primary btn-full mb-4" id="btn-save-profile">
-            Cập nhật thông tin
-          </button>
-        </form>
-
-        <div class="flex flex-col gap-3">
-          <a href="/pages/my-orders.html" class="btn btn-secondary btn-full justify-between">
-            <span class="flex items-center gap-2">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-              Quản lý đơn hàng của tôi
-            </span>
-            <span>›</span>
-          </a>
-
-          <div id="admin-panel-link" style="display:none">
-            <a href="/admin/index.html" class="btn btn-primary btn-full justify-between">
-              <span class="flex items-center gap-2">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                Trang Quản trị Admin Panel
-              </span>
-              <span>›</span>
-            </a>
-          </div>
-
-          <button class="btn btn-danger btn-full mt-4" id="btn-profile-logout">
-            Đăng xuất tài khoản
-          </button>
+      <div>
+        <h2 id="profile-display-name" class="font-bold text-lg font-['Outfit']">Khách hàng</h2>
+        <div class="flex items-center gap-2 mt-1">
+          <span id="profile-role-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-electric-blue/10 text-electric-blue uppercase">
+            CUSTOMER
+          </span>
+          <span id="profile-email-badge" class="text-xs text-outline">user@email.com</span>
         </div>
       </div>
     </div>
-  </div>
 
-  <script type="module" src="../js/pages/profile.js"></script>
+    <!-- Profile Edit Form -->
+    <div class="p-6 sm:p-8 rounded-3xl bg-surface-container-lowest border border-subtle ambient-shadow">
+      <h3 class="font-bold text-base mb-6 pb-3 border-b border-subtle flex items-center gap-2">
+        <span class="material-symbols-outlined text-electric-blue">edit_note</span>
+        <span>Cập nhật thông tin</span>
+      </h3>
+
+      <form id="form-profile" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1.5" for="profile-username">
+            Tên đăng nhập (Cố định)
+          </label>
+          <input 
+            id="profile-username" 
+            type="text" 
+            disabled 
+            class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle opacity-70 cursor-not-allowed outline-none"
+          >
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1.5" for="profile-fullname">
+            Họ và tên
+          </label>
+          <input 
+            id="profile-fullname" 
+            type="text" 
+            required 
+            placeholder="Họ và tên của bạn" 
+            class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue focus:ring-1 focus:ring-electric-blue outline-none"
+          >
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1.5" for="profile-email">
+              Địa chỉ Email
+            </label>
+            <input 
+              id="profile-email" 
+              type="email" 
+              required 
+              placeholder="email@domain.com" 
+              class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue focus:ring-1 focus:ring-electric-blue outline-none"
+            >
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1.5" for="profile-phone">
+              Số điện thoại
+            </label>
+            <input 
+              id="profile-phone" 
+              type="tel" 
+              required 
+              placeholder="0912345678" 
+              class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue focus:ring-1 focus:ring-electric-blue outline-none"
+            >
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1.5" for="profile-address">
+            Địa chỉ giao hàng mặc định
+          </label>
+          <input 
+            id="profile-address" 
+            type="text" 
+            placeholder="Số nhà, tên đường, Phường/Xã, Quận/Huyện..." 
+            class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue focus:ring-1 focus:ring-electric-blue outline-none"
+          >
+        </div>
+
+        <div class="pt-4 flex justify-end">
+          <button type="submit" class="btn-primary px-8 py-3 rounded-xl font-bold text-xs sm:text-sm shadow-lg flex items-center gap-2">
+            <span class="material-symbols-outlined text-lg">save</span>
+            <span>LƯU THAY ĐỔI</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full py-8 bg-surface-dark text-white border-t border-white/10 mt-auto text-center">
+    <p class="text-xs text-outline-variant">© 2026 LaptopPro. Bảo vệ thông tin tài khoản an toàn.</p>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="/js/config/api.config.js"></script>
+  <script src="/js/utils/format.util.js"></script>
+  <script src="/js/utils/fetch.util.js"></script>
+  <script src="/js/services/toast.service.js"></script>
+  <script src="/js/services/auth.service.js"></script>
+  <script src="/js/api/auth.api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!AuthService.isAuthenticated()) {
+        window.location.href = '/pages/login.html';
+        return;
+      }
+
+      try {
+        const user = await AuthService.fetchCurrentUser();
+        if (user) {
+          document.getElementById('profile-username').value = user.username || '';
+          document.getElementById('profile-fullname').value = user.fullName || '';
+          document.getElementById('profile-email').value = user.email || '';
+          document.getElementById('profile-phone').value = user.phone || '';
+          document.getElementById('profile-address').value = user.address || '';
+
+          document.getElementById('profile-display-name').textContent = user.fullName || user.username;
+          document.getElementById('profile-email-badge').textContent = user.email || '';
+          document.getElementById('profile-avatar-char').textContent = (user.fullName || user.username || 'U').charAt(0).toUpperCase();
+
+          const roleBadge = document.getElementById('profile-role-badge');
+          if (roleBadge) roleBadge.textContent = user.roleName || user.role || 'CUSTOMER';
+        }
+      } catch (e) {
+        console.error(e);
+      }
+
+      // Handle profile update
+      const form = document.getElementById('form-profile');
+      if (form) {
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          try {
+            const updated = await AuthAPI.updateProfile({
+              fullName: document.getElementById('profile-fullname').value.trim(),
+              email: document.getElementById('profile-email').value.trim(),
+              phone: document.getElementById('profile-phone').value.trim(),
+              address: document.getElementById('profile-address').value.trim()
+            });
+
+            AuthService.setUser(updated);
+            Toast.success('Cập nhật hồ sơ thành công!');
+          } catch (err) {
+            Toast.error(err.message || 'Cập nhật không thành công');
+          }
+        });
+      }
+    });
+  </script>
 </body>
 </html>

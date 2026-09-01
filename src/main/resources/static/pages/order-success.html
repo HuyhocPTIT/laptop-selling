@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html class="light" lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Đặt hàng thành công - LaptopPro</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  
+  <!-- Google Fonts & Material Symbols -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind Config & Design System CSS -->
+  <script src="/assets/css/tailwind.config.js"></script>
+  <link rel="stylesheet" href="/assets/css/design-system.css">
+</head>
+<body class="font-body-md text-body-md antialiased pt-[80px] bg-surface text-on-surface flex flex-col min-h-screen">
+
+  <!-- Top Header -->
+  <header class="fixed top-0 left-0 right-0 z-50 glass-header border-b border-subtle">
+    <div class="max-w-container-max mx-auto px-lg flex items-center justify-between h-20">
+      <a href="/" class="flex items-center gap-2 text-headline-md font-bold tracking-tight text-on-surface">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-electric-blue to-neon-purple flex items-center justify-center text-white shadow-md">
+          <span class="material-symbols-outlined text-2xl">laptop_mac</span>
+        </div>
+        <span>Laptop<span class="text-electric-blue">Pro</span></span>
+      </a>
+      <a href="/pages/products.html" class="text-xs font-bold text-electric-blue hover:text-neon-purple flex items-center gap-1">
+        <span>Tiếp tục mua hàng</span>
+        <span class="material-symbols-outlined text-base">arrow_forward</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-grow flex items-center justify-center py-12 px-lg">
+    <div class="max-w-[620px] w-full bg-surface-container-lowest rounded-3xl shadow-xl border border-subtle p-8 sm:p-12 text-center backdrop-blur-md relative overflow-hidden ambient-shadow">
+      
+      <!-- Ambient Glow Background -->
+      <div class="absolute inset-0 bg-gradient-to-br from-electric-blue/5 to-neon-purple/5 opacity-60 pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col items-center gap-6">
+        
+        <!-- Success Icon -->
+        <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full flex items-center justify-center relative">
+          <div class="absolute inset-0 bg-gradient-to-tr from-electric-blue to-neon-purple rounded-full blur-xl opacity-30"></div>
+          <img alt="Success Checkmark" class="w-full h-full object-contain relative z-10" src="/assets/images/order-success.png">
+        </div>
+
+        <!-- Title & Subtitle -->
+        <div>
+          <h1 class="font-headline-xl text-2xl sm:text-4xl font-extrabold text-on-surface mb-2">
+            Đặt hàng thành công!
+          </h1>
+          <p class="text-xs sm:text-sm text-on-surface-variant max-w-md mx-auto leading-relaxed">
+            Cảm ơn bạn đã tin tưởng và lựa chọn <strong class="text-on-surface">LaptopPro</strong>. Đơn hàng đã được tiếp nhận và nhân viên hỗ trợ sẽ liên hệ với bạn trong thời gian sớm nhất.
+          </p>
+        </div>
+
+        <!-- Order Summary Box -->
+        <div class="w-full bg-surface-container-low rounded-2xl p-5 border border-subtle flex flex-col gap-3 text-left text-xs sm:text-sm">
+          <div class="flex justify-between items-center pb-2 border-b border-subtle">
+            <span class="text-outline">Mã đơn hàng:</span>
+            <span id="order-id-display" class="font-extrabold text-electric-blue font-['Outfit'] text-base">#---</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-outline">Thời gian đặt:</span>
+            <span id="order-date-display" class="font-semibold text-on-surface">Hôm nay</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-outline">Trạng thái thanh toán:</span>
+            <span id="order-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-600 border border-amber-500/20">
+              ĐANG XỬ LÝ
+            </span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-outline">Địa chỉ nhận hàng:</span>
+            <span id="order-address-display" class="font-semibold text-on-surface truncate max-w-[220px]">Đang tải...</span>
+          </div>
+          <div class="flex justify-between items-center pt-2 border-t border-subtle">
+            <span class="font-bold text-on-surface">Tổng thanh toán:</span>
+            <span id="order-total-display" class="font-extrabold text-electric-blue text-base sm:text-lg font-['Outfit']">
+              0 ₫
+            </span>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-col sm:flex-row gap-3 w-full pt-2">
+          <a href="/pages/my-orders.html" class="flex-1 py-3.5 rounded-xl btn-primary font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg">
+            <span class="material-symbols-outlined text-lg">inventory_2</span>
+            <span>XEM ĐƠN HÀNG CỦA TÔI</span>
+          </a>
+          <a href="/pages/products.html" class="flex-1 py-3.5 rounded-xl bg-surface-container hover:bg-surface-container-high font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors border border-subtle">
+            <span class="material-symbols-outlined text-lg">storefront</span>
+            <span>TIẾP TỤC MUA SẮM</span>
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full py-6 bg-surface-dark text-white border-t border-white/10 mt-auto text-center">
+    <p class="text-xs text-outline-variant">© 2026 LaptopPro. Chúc bạn có trải nghiệm tuyệt vời cùng siêu phẩm mới!</p>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="/js/config/api.config.js"></script>
+  <script src="/js/utils/format.util.js"></script>
+  <script src="/js/utils/fetch.util.js"></script>
+  <script src="/js/services/auth.service.js"></script>
+  <script src="/js/api/order.api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const params = FormatUtil.getQueryParams();
+      const orderId = params.get('orderId');
+
+      if (orderId) {
+        document.getElementById('order-id-display').textContent = `#${orderId}`;
+        try {
+          const order = await OrderAPI.getOrderById(orderId);
+          if (order) {
+            if (order.shippingAddress) {
+              document.getElementById('order-address-display').textContent = order.shippingAddress;
+            }
+            if (order.totalAmount) {
+              document.getElementById('order-total-display').textContent = FormatUtil.formatVND(order.totalAmount);
+            }
+            if (order.orderDate) {
+              document.getElementById('order-date-display').textContent = FormatUtil.formatDate(order.orderDate);
+            }
+            if (order.status) {
+              const badge = document.getElementById('order-status-badge');
+              if (order.status === 'PAID') {
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20';
+                badge.textContent = 'ĐÃ THANH TOÁN (VNPAY)';
+              } else {
+                badge.textContent = order.status;
+              }
+            }
+          }
+        } catch (e) {
+          console.warn('Could not load order details:', e);
+        }
+      }
+    });
+  </script>
+</body>
+</html>

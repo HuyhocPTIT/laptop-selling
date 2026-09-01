@@ -1,74 +1,157 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="light">
+<html class="light" lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kết quả thanh toán — LaptopHub</title>
-  <link rel="stylesheet" href="../assets/css/design-system.css">
-  <link rel="stylesheet" href="../assets/css/components.css">
-  <link rel="stylesheet" href="../assets/css/layouts.css">
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Kết quả Thanh toán - LaptopPro</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  
+  <!-- Google Fonts & Material Symbols -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind Config & Design System CSS -->
+  <script src="/assets/css/tailwind.config.js"></script>
+  <link rel="stylesheet" href="/assets/css/design-system.css">
 </head>
-<body>
+<body class="font-body-md text-body-md antialiased pt-[80px] bg-surface text-on-surface flex flex-col min-h-screen">
 
-  <!-- NAVBAR -->
-  <nav class="navbar">
-    <div class="container navbar-inner">
-      <a href="/index.html" class="navbar-brand">
-        <div class="navbar-brand-logo">L</div>
-        <span class="navbar-brand-name">Laptop<span>Hub</span></span>
+  <!-- Header -->
+  <header class="fixed top-0 left-0 right-0 z-50 glass-header border-b border-subtle">
+    <div class="max-w-container-max mx-auto px-lg flex items-center justify-between h-20">
+      <a href="/" class="flex items-center gap-2 text-headline-md font-bold tracking-tight text-on-surface">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-electric-blue to-neon-purple flex items-center justify-center text-white shadow-md">
+          <span class="material-symbols-outlined text-2xl">laptop_mac</span>
+        </div>
+        <span>Laptop<span class="text-electric-blue">Pro</span></span>
       </a>
     </div>
-  </nav>
+  </header>
 
-  <div class="container" style="max-width:560px;margin-top:var(--space-12);padding-bottom:var(--space-16)">
-    <div class="card p-6 text-center" id="payment-card">
-      <div class="spinner spinner-lg my-6" id="payment-spinner"></div>
+  <!-- Main Content -->
+  <main class="flex-grow flex items-center justify-center py-12 px-lg">
+    <div class="max-w-[600px] w-full bg-surface-container-lowest rounded-3xl shadow-xl border border-subtle p-8 sm:p-12 text-center backdrop-blur-md relative overflow-hidden ambient-shadow">
+      
+      <div id="payment-loading" class="flex flex-col items-center gap-4 py-8">
+        <div class="w-12 h-12 border-4 border-electric-blue border-t-transparent rounded-full animate-spin"></div>
+        <p class="font-bold text-sm text-on-surface">Đang xác thực giao dịch từ VNPay...</p>
+      </div>
 
-      <!-- SUCCESS -->
-      <div id="result-success" style="display:none">
-        <div style="width:64px;height:64px;border-radius:50%;background:var(--color-success-light);color:var(--color-success);display:flex;align-items:center;justify-content:center;margin:0 auto var(--space-4)">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-        </div>
-        <h1 class="text-2xl font-bold text-success mb-2">Thanh toán thành công!</h1>
-        <p class="text-sm text-secondary mb-6" id="success-message">Giao dịch của bạn qua VNPay đã được xác nhận thành công.</p>
-        
-        <div class="surface-sunken p-4 rounded-lg text-left text-sm mb-6 flex flex-col gap-2" style="border:1px solid var(--border-color)">
-          <div class="flex justify-between">
-            <span class="text-muted">Mã đơn hàng:</span>
-            <span class="font-semibold" id="res-order-id">#—</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-muted">Số tiền thanh toán:</span>
-            <span class="font-semibold" style="color:var(--color-accent)" id="res-amount">0 ₫</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-muted">Mã giao dịch VNPay:</span>
-            <span class="font-mono text-xs" id="res-vnpay-trans">—</span>
-          </div>
+      <!-- Success State -->
+      <div id="payment-success-card" class="hidden flex-col items-center gap-6">
+        <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full flex items-center justify-center relative">
+          <div class="absolute inset-0 bg-gradient-to-tr from-electric-blue to-neon-purple rounded-full blur-xl opacity-30"></div>
+          <img alt="Success Checkmark" class="w-full h-full object-contain relative z-10" src="/assets/images/order-success.png">
         </div>
 
-        <div class="flex gap-3 justify-center">
-          <a href="/pages/my-orders.html" class="btn btn-primary">Xem đơn hàng của tôi</a>
-          <a href="/index.html" class="btn btn-ghost">Về trang chủ</a>
+        <div>
+          <h1 class="font-headline-xl text-2xl sm:text-3xl font-extrabold text-on-surface mb-2">
+            Thanh toán thành công!
+          </h1>
+          <p id="success-msg" class="text-xs sm:text-sm text-on-surface-variant max-w-md mx-auto leading-relaxed">
+            Giao dịch qua cổng VNPay đã được xử lý thành công. Đơn hàng của bạn đã sẵn sàng được đóng gói và vận chuyển.
+          </p>
+        </div>
+
+        <div class="w-full bg-surface-container-low rounded-2xl p-5 border border-subtle flex flex-col gap-2.5 text-left text-xs sm:text-sm">
+          <div class="flex justify-between">
+            <span class="text-outline">Mã giao dịch:</span>
+            <span id="res-order-id" class="font-bold text-electric-blue font-['Outfit']">#---</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-outline">Cổng thanh toán:</span>
+            <span class="font-bold text-on-surface">VNPay Gateway</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-outline">Trạng thái:</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">PAID - HOÀN TẤT</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 w-full pt-2">
+          <a href="/pages/my-orders.html" class="flex-1 py-3.5 rounded-xl btn-primary font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg">
+            <span>XEM ĐƠN HÀNG CỦA TÔI</span>
+          </a>
+          <a href="/" class="flex-1 py-3.5 rounded-xl bg-surface-container hover:bg-surface-container-high font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors border border-subtle">
+            <span>VỀ TRANG CHỦ</span>
+          </a>
         </div>
       </div>
 
-      <!-- FAILED -->
-      <div id="result-failed" style="display:none">
-        <div style="width:64px;height:64px;border-radius:50%;background:var(--color-error-light);color:var(--color-error);display:flex;align-items:center;justify-content:center;margin:0 auto var(--space-4)">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      <!-- Failed State -->
+      <div id="payment-failed-card" class="hidden flex-col items-center gap-6">
+        <div class="w-20 h-20 rounded-full bg-red-500/10 text-red-500 flex items-center justify-center border border-red-500/20 shadow-lg">
+          <span class="material-symbols-outlined text-5xl">cancel</span>
         </div>
-        <h1 class="text-2xl font-bold text-error mb-2">Thanh toán thất bại</h1>
-        <p class="text-sm text-secondary mb-6" id="failed-message">Giao dịch không thành công hoặc đã bị hủy bởi người dùng.</p>
 
-        <div class="flex gap-3 justify-center">
-          <a href="/pages/my-orders.html" class="btn btn-primary">Quản lý đơn hàng</a>
-          <a href="/index.html" class="btn btn-ghost">Về trang chủ</a>
+        <div>
+          <h1 class="font-headline-xl text-2xl sm:text-3xl font-extrabold text-on-surface mb-2">
+            Thanh toán không thành công
+          </h1>
+          <p id="failed-msg" class="text-xs sm:text-sm text-outline max-w-md mx-auto leading-relaxed">
+            Giao dịch đã bị hủy hoặc có lỗi xảy ra trong quá trình thanh toán qua VNPay.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 w-full pt-2">
+          <a href="/pages/cart.html" class="flex-1 py-3.5 rounded-xl btn-primary font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg">
+            <span>QUAY LẠI GIỎ HÀNG</span>
+          </a>
+          <a href="/" class="flex-1 py-3.5 rounded-xl bg-surface-container hover:bg-surface-container-high font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors border border-subtle">
+            <span>VỀ TRANG CHỦ</span>
+          </a>
         </div>
       </div>
+
     </div>
-  </div>
+  </main>
 
-  <script type="module" src="../js/pages/payment-result.js"></script>
+  <!-- Footer -->
+  <footer class="w-full py-6 bg-surface-dark text-white border-t border-white/10 mt-auto text-center">
+    <p class="text-xs text-outline-variant">© 2026 LaptopPro. Hệ thống thanh toán trực tuyến an toàn.</p>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="/js/config/api.config.js"></script>
+  <script src="/js/utils/format.util.js"></script>
+  <script src="/js/utils/fetch.util.js"></script>
+  <script src="/js/services/auth.service.js"></script>
+  <script src="/js/services/cart.service.js"></script>
+  <script src="/js/api/payment.api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const status = urlParams.get('status');
+      const orderId = urlParams.get('orderId') || urlParams.get('vnp_TxnRef');
+      const responseCode = urlParams.get('vnp_ResponseCode');
+      const msg = urlParams.get('message');
+
+      const loading = document.getElementById('payment-loading');
+      const successCard = document.getElementById('payment-success-card');
+      const failedCard = document.getElementById('payment-failed-card');
+
+      loading.classList.add('hidden');
+
+      if (status === 'SUCCESS' || responseCode === '00') {
+        CartService.clearCart();
+        successCard.classList.remove('hidden');
+        successCard.classList.add('flex');
+        if (orderId) {
+          document.getElementById('res-order-id').textContent = `#LP-${orderId}`;
+        }
+        if (msg) {
+          document.getElementById('success-msg').textContent = decodeURIComponent(msg);
+        }
+      } else {
+        failedCard.classList.remove('hidden');
+        failedCard.classList.add('flex');
+        if (msg) {
+          document.getElementById('failed-msg').textContent = decodeURIComponent(msg);
+        }
+      }
+    });
+  </script>
 </body>
 </html>

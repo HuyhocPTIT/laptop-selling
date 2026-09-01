@@ -1,64 +1,54 @@
 /**
- * ============================================================
- * PRODUCT API
- * GET    /api/products            (public, paginated, search)
- * GET    /api/products/{id}       (public)
- * POST   /api/products            (ADMIN)
- * PUT    /api/products/{id}       (ADMIN)
- * DELETE /api/products/{id}       (ADMIN)
- * ============================================================
+ * LaptopPro - Product API Module
  */
-
-import { http } from '../utils/fetch.util.js';
-
-export const productApi = {
+const ProductAPI = {
   /**
-   * Lấy danh sách sản phẩm (có phân trang, tìm kiếm)
-   * @param {Object} params - { name, page, size }
-   * @returns {Promise<Page<ProductResponseDTO>>}
+   * Filter and paginate products
+   * @param {object} params - { name, categoryId, brandId, minPrice, maxPrice, page, size }
    */
-  getAll(params = {}) {
-    return http.get('/products', {
-      page: params.page ?? 0,
-      size: params.size ?? 12,
-      name: params.name || undefined,
-    }, { auth: false });
+  async getProducts(params = {}) {
+    const query = new URLSearchParams();
+    if (params.name) query.append('name', params.name);
+    if (params.categoryId) query.append('categoryId', params.categoryId);
+    if (params.brandId) query.append('brandId', params.brandId);
+    if (params.minPrice !== undefined && params.minPrice !== null && params.minPrice !== '') query.append('minPrice', params.minPrice);
+    if (params.maxPrice !== undefined && params.maxPrice !== null && params.maxPrice !== '') query.append('maxPrice', params.maxPrice);
+    if (params.page !== undefined) query.append('page', params.page);
+    if (params.size !== undefined) query.append('size', params.size);
+
+    const queryString = query.toString();
+    const endpoint = `/products${queryString ? '?' + queryString : ''}`;
+    return await FetchUtil.get(endpoint);
   },
 
   /**
-   * Lấy chi tiết sản phẩm
-   * @param {number} id
-   * @returns {Promise<ProductResponseDTO>}
+   * Get product details by ID
+   * @param {number|string} id
    */
-  getById(id) {
-    return http.get(`/products/${id}`, {}, { auth: false });
+  async getProductById(id) {
+    return await FetchUtil.get(`/products/${id}`);
   },
 
   /**
-   * Tạo sản phẩm mới (ADMIN)
-   * @param {Object} data - ProductRequestDTO
-   * @returns {Promise<ProductResponseDTO>}
+   * Create new product (Admin)
    */
-  create(data) {
-    return http.post('/products', data);
+  async createProduct(productData) {
+    return await FetchUtil.post('/products', productData);
   },
 
   /**
-   * Cập nhật sản phẩm (ADMIN)
-   * @param {number} id
-   * @param {Object} data - ProductRequestDTO
-   * @returns {Promise<ProductResponseDTO>}
+   * Update existing product (Admin)
    */
-  update(id, data) {
-    return http.put(`/products/${id}`, data);
+  async updateProduct(id, productData) {
+    return await FetchUtil.put(`/products/${id}`, productData);
   },
 
   /**
-   * Xóa sản phẩm (ADMIN)
-   * @param {number} id
-   * @returns {Promise<null>}
+   * Delete product (Admin)
    */
-  delete(id) {
-    return http.delete(`/products/${id}`);
-  },
+  async deleteProduct(id) {
+    return await FetchUtil.delete(`/products/${id}`);
+  }
 };
+
+window.ProductAPI = ProductAPI;

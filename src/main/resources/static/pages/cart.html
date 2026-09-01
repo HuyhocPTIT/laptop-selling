@@ -1,228 +1,175 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="light">
+<html class="light" lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Giỏ hàng — LaptopHub</title>
-  <link rel="stylesheet" href="../assets/css/design-system.css">
-  <link rel="stylesheet" href="../assets/css/components.css">
-  <link rel="stylesheet" href="../assets/css/layouts.css">
-  <style>
-    .cart-layout {
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: var(--space-8);
-      padding: var(--space-8) 0;
-      align-items: start;
-    }
-
-    .cart-item {
-      display: flex;
-      align-items: center;
-      gap: var(--space-4);
-      padding: var(--space-4);
-      border-bottom: 1px solid var(--border-color);
-      transition: background-color var(--transition-fast);
-    }
-
-    .cart-item:last-child { border-bottom: none; }
-    .cart-item:hover { background-color: var(--surface-alt); }
-
-    .cart-item-image {
-      width: 80px;
-      height: 60px;
-      border-radius: var(--border-radius-md);
-      overflow: hidden;
-      background-color: var(--surface-sunken);
-      flex-shrink: 0;
-    }
-
-    .cart-item-image img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .cart-item-info { flex: 1; min-width: 0; }
-    .cart-item-brand { font-size: var(--font-size-xs); color: var(--color-primary); font-weight: var(--font-weight-semibold); text-transform: uppercase; }
-    .cart-item-name { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--text-primary); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .cart-item-price { font-size: var(--font-size-base); font-weight: var(--font-weight-bold); color: var(--color-accent); margin-top: var(--space-2); }
-
-    .qty-control {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-      flex-shrink: 0;
-    }
-
-    .qty-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: var(--border-radius-md);
-      border: 1.5px solid var(--border-color);
-      background: var(--surface-base);
-      color: var(--text-primary);
-      cursor: pointer;
-      font-size: var(--font-size-base);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all var(--transition-fast);
-    }
-
-    .qty-btn:hover:not(:disabled) {
-      border-color: var(--color-primary);
-      color: var(--color-primary);
-    }
-
-    .qty-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .qty-value { min-width: 30px; text-align: center; font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); }
-
-    .cart-item-subtotal {
-      font-size: var(--font-size-sm);
-      font-weight: var(--font-weight-bold);
-      color: var(--text-primary);
-      min-width: 100px;
-      text-align: right;
-      flex-shrink: 0;
-    }
-
-    /* Order Summary */
-    .order-summary {
-      position: sticky;
-      top: calc(var(--navbar-height) + var(--space-6));
-    }
-
-    .summary-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: var(--font-size-sm);
-      padding: var(--space-2) 0;
-    }
-
-    .summary-row.total {
-      font-size: var(--font-size-lg);
-      font-weight: var(--font-weight-bold);
-      color: var(--text-primary);
-      border-top: 1px solid var(--border-color);
-      padding-top: var(--space-4);
-      margin-top: var(--space-2);
-    }
-
-    @media (max-width: 768px) {
-      .cart-layout {
-        grid-template-columns: 1fr;
-      }
-      .order-summary {
-        position: static;
-      }
-      .cart-item-subtotal { display: none; }
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Giỏ hàng - LaptopPro</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  
+  <!-- Google Fonts & Material Symbols -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind Config & Design System CSS -->
+  <script src="/assets/css/tailwind.config.js"></script>
+  <link rel="stylesheet" href="/assets/css/design-system.css">
 </head>
-<body>
+<body class="font-body-md text-body-md antialiased pt-[80px] bg-surface text-on-surface flex flex-col min-h-screen">
 
-  <!-- NAVBAR -->
-  <nav class="navbar">
-    <div class="container navbar-inner">
-      <a href="/index.html" class="navbar-brand">
-        <div class="navbar-brand-logo">L</div>
-        <span class="navbar-brand-name">Laptop<span>Hub</span></span>
-      </a>
-      <div class="navbar-actions" style="margin-left:auto">
-        <button class="theme-toggle" id="theme-toggle">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
-        </button>
-        <div id="auth-area"></div>
+  <!-- ================= TOP NAVIGATION BAR ================= -->
+  <nav class="fixed top-0 left-0 right-0 z-50 glass-header border-b border-subtle">
+    <div class="max-w-container-max mx-auto px-lg">
+      <div class="flex items-center justify-between h-20">
+        
+        <!-- Logo -->
+        <a href="/" class="flex items-center gap-2 text-headline-md font-bold tracking-tight text-on-surface group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-electric-blue to-neon-purple flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+            <span class="material-symbols-outlined text-2xl">laptop_mac</span>
+          </div>
+          <span>Laptop<span class="text-electric-blue">Pro</span></span>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <div class="hidden md:flex items-center gap-8" id="nav-categories-list">
+          <a class="font-semibold text-sm text-on-surface-variant hover:text-electric-blue transition-colors" href="/pages/products.html">Tất cả sản phẩm</a>
+          <a class="font-semibold text-sm text-on-surface-variant hover:text-electric-blue transition-colors" href="/pages/products.html?category=gaming">Gaming</a>
+          <a class="font-semibold text-sm text-on-surface-variant hover:text-electric-blue transition-colors" href="/pages/products.html?category=office">Văn phòng</a>
+          <a class="font-semibold text-sm text-on-surface-variant hover:text-electric-blue transition-colors" href="/pages/products.html?category=macbook">MacBook</a>
+          <a class="font-semibold text-sm text-on-surface-variant hover:text-electric-blue transition-colors" href="/pages/products.html?category=creator">Đồ họa & AI</a>
+        </div>
+
+        <!-- Search & Actions -->
+        <div class="flex items-center gap-4">
+          <div class="relative hidden sm:block">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-lg">search</span>
+            <input 
+              id="header-search-input"
+              class="pl-10 pr-4 py-2 rounded-full bg-surface-container-low border border-subtle focus:border-electric-blue focus:outline-none focus:ring-2 focus:ring-electric-blue/20 font-body-md text-sm w-48 focus:w-64 transition-all" 
+              placeholder="Tìm kiếm laptop..." 
+              type="text"
+            >
+          </div>
+
+          <a href="/pages/cart.html" class="relative p-2.5 text-electric-blue bg-surface-container-low rounded-full transition-all border border-subtle" title="Giỏ hàng">
+            <span class="material-symbols-outlined text-2xl">shopping_cart</span>
+            <span class="cart-badge hidden absolute top-0.5 right-0.5 min-w-[20px] h-5 px-1 bg-gradient-to-r from-electric-blue to-neon-purple text-white text-[11px] font-bold rounded-full flex items-center justify-center shadow-md">0</span>
+          </a>
+
+          <div id="navbar-user-actions">
+            <a href="/pages/login.html" class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-low hover:bg-electric-blue hover:text-white text-xs font-bold transition-all border border-subtle">
+              <span class="material-symbols-outlined text-lg">login</span>
+              <span>Đăng nhập</span>
+            </a>
+          </div>
+        </div>
+
       </div>
     </div>
   </nav>
 
-  <div class="container">
-    <nav class="breadcrumb" style="padding:var(--space-4) 0 0" aria-label="Breadcrumb">
-      <a href="/index.html">Trang chủ</a>
-      <span class="breadcrumb-separator">›</span>
-      <span class="breadcrumb-current">Giỏ hàng</span>
-    </nav>
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="flex-grow max-w-container-max mx-auto px-lg py-8 md:py-12 w-full">
+    
+    <div class="mb-8">
+      <h1 class="font-headline-lg text-2xl sm:text-4xl font-extrabold text-on-surface mb-1">Giỏ hàng của bạn</h1>
+      <p class="text-xs sm:text-sm text-on-surface-variant">Kiểm tra các siêu phẩm đã chọn và tiến hành đặt hàng.</p>
+    </div>
 
-    <div class="cart-layout">
-      <!-- ═══ CART ITEMS ═══ -->
-      <div>
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">Giỏ hàng của bạn</div>
-              <div class="card-subtitle" id="cart-item-count">0 sản phẩm</div>
+    <!-- Empty Cart State -->
+    <div id="empty-cart-state" class="hidden flex-col items-center justify-center text-center py-16 px-6 bg-surface-container-lowest rounded-3xl border border-subtle ambient-shadow">
+      <img src="/assets/images/empty-cart.png" alt="Empty Cart" class="w-48 sm:w-64 h-auto mb-6 object-contain opacity-90">
+      <h3 class="font-headline-md text-xl sm:text-2xl font-bold mb-2">Giỏ hàng của bạn đang trống</h3>
+      <p class="text-xs sm:text-sm text-outline max-w-md mb-8 leading-relaxed">
+        Chưa có thiết bị công nghệ nào được chọn. Hãy khám phá ngay hàng loạt dòng laptop cao cấp với ưu đãi độc quyền hôm nay!
+      </p>
+      <a href="/pages/products.html" class="btn-primary px-8 py-3.5 rounded-xl font-bold text-sm inline-flex items-center gap-2 shadow-lg">
+        <span class="material-symbols-outlined text-lg">explore</span>
+        <span>KHÁM PHÁ SẢN PHẨM</span>
+      </a>
+    </div>
+
+    <!-- Filled Cart Layout (Grid: Items + Summary) -->
+    <div id="cart-content-layout" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Left Column: Cart Items (8 cols) -->
+      <div class="lg:col-span-8 flex flex-col gap-4" id="cart-items-container">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Right Column: Summary Box (4 cols) -->
+      <div class="lg:col-span-4">
+        <div class="p-6 rounded-3xl bg-surface-container-lowest border border-subtle ambient-shadow sticky top-28">
+          <h2 class="font-headline-md text-xl font-bold mb-5 pb-3 border-b border-subtle flex items-center justify-between">
+            <span>Tóm tắt đơn hàng</span>
+            <span class="material-symbols-outlined text-electric-blue text-xl">receipt_long</span>
+          </h2>
+
+          <div class="space-y-3 mb-6 text-xs sm:text-sm text-on-surface-variant">
+            <div class="flex justify-between">
+              <span id="cart-summary-item-count">Tạm tính (0 sản phẩm)</span>
+              <span id="cart-summary-subtotal" class="font-bold text-on-surface">0 ₫</span>
             </div>
-            <button class="btn btn-ghost btn-sm" id="clear-cart-btn" style="color:var(--color-error)">
-              Xóa tất cả
-            </button>
+            <div class="flex justify-between">
+              <span>Phí vận chuyển</span>
+              <span class="text-emerald-600 font-bold">Miễn phí toàn quốc</span>
+            </div>
+            <div class="flex justify-between">
+              <span>Bảo hiểm vận chuyển & VAT</span>
+              <span class="text-on-surface">Đã bao gồm (10%)</span>
+            </div>
           </div>
 
-          <!-- Cart Items (rendered by JS) -->
-          <div id="cart-items-container">
-            <!-- Empty State -->
-            <div class="empty-state" style="padding:var(--space-16) var(--space-8)">
-              <svg class="empty-state__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
-              </svg>
-              <h3 class="empty-state__title">Giỏ hàng trống</h3>
-              <p class="empty-state__description">Bạn chưa có sản phẩm nào trong giỏ hàng</p>
-              <a href="/pages/products.html" class="btn btn-primary">Tiếp tục mua sắm</a>
+          <div class="border-t border-subtle pt-4 mb-6">
+            <div class="flex justify-between items-baseline">
+              <span class="font-bold text-sm sm:text-base text-on-surface">Tổng thanh toán</span>
+              <span id="cart-summary-total" class="font-headline-xl text-xl sm:text-2xl font-extrabold text-electric-blue">
+                0 ₫
+              </span>
             </div>
           </div>
+
+          <button 
+            id="btn-go-to-checkout"
+            class="btn-primary w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-lg mb-4"
+          >
+            <span>TIẾN HÀNH THANH TOÁN</span>
+            <span class="material-symbols-outlined text-lg">arrow_forward</span>
+          </button>
+
+          <a href="/pages/products.html" class="block text-center text-xs font-semibold text-outline hover:text-electric-blue transition-colors">
+            ← Tiếp tục mua sắm
+          </a>
         </div>
       </div>
 
-      <!-- ═══ ORDER SUMMARY ═══ -->
-      <div class="order-summary" id="order-summary" style="display:none">
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">Tóm tắt đơn hàng</div>
-          </div>
-          <div class="card-body">
-            <div class="summary-row">
-              <span class="text-secondary">Tạm tính (<span id="summary-count">0</span> sản phẩm)</span>
-              <span id="summary-subtotal">0 ₫</span>
-            </div>
-            <div class="summary-row">
-              <span class="text-secondary">Phí vận chuyển</span>
-              <span style="color:var(--color-success);font-weight:var(--font-weight-medium)">Miễn phí</span>
-            </div>
-            <div class="summary-row total">
-              <span>Tổng cộng</span>
-              <span id="summary-total" style="color:var(--color-accent)">0 ₫</span>
-            </div>
+    </div>
 
-            <div style="margin-top:var(--space-6);display:flex;flex-direction:column;gap:var(--space-3)">
-              <a href="/pages/checkout.html" class="btn btn-primary btn-full btn-lg" id="checkout-btn">
-                Tiến hành thanh toán
-              </a>
-              <a href="/pages/products.html" class="btn btn-ghost btn-full">
-                Tiếp tục mua sắm
-              </a>
-            </div>
+  </main>
 
-            <!-- Notice: cần đăng nhập -->
-            <div class="alert alert-info" style="margin-top:var(--space-4);display:none" id="login-notice">
-              <div class="alert-icon">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-              </div>
-              <div class="alert-content">
-                <div style="font-size:var(--font-size-xs)">
-                  <a href="/pages/login.html" class="text-link">Đăng nhập</a> để đặt hàng và theo dõi đơn hàng của bạn.
-                </div>
-              </div>
-            </div>
-          </div>
+  <!-- ================= FOOTER ================= -->
+  <footer class="w-full py-12 bg-surface-dark text-white border-t border-white/10 mt-auto">
+    <div class="max-w-container-max mx-auto px-lg">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2 text-xl font-bold">
+          <span class="material-symbols-outlined text-electric-blue">laptop_mac</span>
+          <span>Laptop<span class="text-electric-blue">Pro</span></span>
         </div>
+        <p class="text-xs text-outline-variant">
+          © 2026 LaptopPro. Giải pháp Công nghệ Cao Cấp.
+        </p>
       </div>
     </div>
-  </div>
+  </footer>
 
-  <div style="height:var(--space-16)"></div>
-
-  <script type="module" src="../js/pages/cart.js"></script>
+  <!-- ================= SCRIPTS ================= -->
+  <script src="/js/config/api.config.js"></script>
+  <script src="/js/utils/format.util.js"></script>
+  <script src="/js/utils/fetch.util.js"></script>
+  <script src="/js/services/toast.service.js"></script>
+  <script src="/js/services/auth.service.js"></script>
+  <script src="/js/services/cart.service.js"></script>
+  <script src="/js/pages/cart.js"></script>
 </body>
 </html>

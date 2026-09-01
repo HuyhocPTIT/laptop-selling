@@ -1,365 +1,214 @@
 /**
- * ============================================================
- * HOME PAGE — JavaScript
- * - Load products từ API
- * - Brand filter
- * - Auth area rendering
- * - Theme toggle
- * - Cart badge
- * - Navbar search
- * ============================================================
+ * LaptopPro - Home Page Logic
  */
-
-import { productApi } from '../api/product.api.js';
-import { brandApi }   from '../api/brand.api.js';
-import { authService }  from '../services/auth.service.js';
-import { cartService }  from '../services/cart.service.js';
-import { toast }        from '../services/toast.service.js';
-import { formatCurrency, formatProductStatus } from '../utils/format.util.js';
-
-// ─── STATE ────────────────────────────────────
-let currentBrandName = '';
-let currentPage = 0;
-const PAGE_SIZE = 8;
-
-// ─── INIT ─────────────────────────────────────
-document.addEventListener('DOMContentLoaded', async () => {
-  initTheme();
-  initNavbar();
-  updateCartBadge();
-  renderAuthArea();
-
-  await Promise.all([
-    loadBrands(),
-    loadProducts(),
-  ]);
+document.addEventListener('DOMContentLoaded', () => {
+  initSearchHandler();
+  loadTrendingProducts();
+  loadNavCategories();
 });
 
-// ─── THEME ────────────────────────────────────
-function initTheme() {
-  const saved = localStorage.getItem('ls_theme') || 'light';
-  document.documentElement.setAttribute('data-theme', saved);
-  updateThemeIcon(saved);
+/**
+ * Handle search bar in header
+ */
+function initSearchHandler() {
+  const searchInput = document.getElementById('header-search-input');
+  if (!searchInput) return;
 
-  document.getElementById('theme-toggle')?.addEventListener('click', () => {
-    const current = document.documentElement.getAttribute('data-theme');
-    const next = current === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('ls_theme', next);
-    updateThemeIcon(next);
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const keyword = searchInput.value.trim();
+      if (keyword) {
+        window.location.href = `/pages/products.html?name=${encodeURIComponent(keyword)}`;
+      }
+    }
   });
 }
 
-function updateThemeIcon(theme) {
-  const light = document.getElementById('theme-icon-light');
-  const dark  = document.getElementById('theme-icon-dark');
-  if (!light || !dark) return;
-  if (theme === 'dark') {
-    light.style.display = 'none';
-    dark.style.display = 'block';
-  } else {
-    light.style.display = 'block';
-    dark.style.display = 'none';
+/**
+ * Fetch and render trending products
+ */
+async function loadTrendingProducts() {
+  const container = document.getElementById('trending-products-grid');
+  if (!container) return;
+
+  try {
+    const response = await ProductAPI.getProducts({ page: 0, size: 8 });
+    const products = (response && response.content) ? response.content : (Array.isArray(response) ? response : []);
+
+    if (products.length > 0) {
+      renderProducts(products, container);
+    } else {
+      // Use premium demo products if database has no products yet
+      renderDemoProducts(container);
+    }
+  } catch (error) {
+    console.warn('Could not load products from API, rendering fallback demo products:', error);
+    renderDemoProducts(container);
   }
 }
 
-// ─── NAVBAR ───────────────────────────────────
-function initNavbar() {
-  // Mobile menu
-  const mobileBtn  = document.getElementById('mobile-menu-btn');
-  const mobileMenu = document.getElementById('mobile-menu');
+/**
+ * Render product list into container
+ */
+function renderProducts(products, container) {
+  container.innerHTML = products.map((product, idx) => {
+    const isHot = idx % 2 === 0;
+    const badgeText = isHot ? 'BÁN CHẠY' : 'MỚI';
+    const badgeColor = isHot 
+      ? 'bg-electric-blue/10 text-electric-blue border-electric-blue/20' 
+      : 'bg-neon-purple/10 text-neon-purple border-neon-purple/20';
 
-  mobileBtn?.addEventListener('click', () => {
-    mobileMenu?.classList.toggle('open');
-  });
+    const brandName = product.brandName || (product.brand ? product.brand.name : 'LAPTOP PRO');
+    const imageSrc = product.thumbnailUrl || product.imageUrl || CONFIG.DEFAULT_PLACEHOLDER_IMAGE;
+    const price = Number(product.basePrice !== undefined && product.basePrice !== null ? product.basePrice : product.price) || 0;
+    const priceFormatted = FormatUtil.formatVND(price);
+    const oldPriceFormatted = FormatUtil.formatVND(price > 0 ? price * 1.08 : 0);
 
-  // Close mobile menu on outside click
-  document.addEventListener('click', (e) => {
-    if (!mobileMenu?.contains(e.target) && !mobileBtn?.contains(e.target)) {
-      mobileMenu?.classList.remove('open');
-    }
-  });
+    return `
+      <div class="bg-surface rounded-2xl p-4 sm:p-5 border border-subtle ambient-shadow group relative flex flex-col h-full card-hover">
+        
+        <!-- Top Badge -->
+        <div class="absolute top-4 left-4 z-10">
+          <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-extrabold uppercase border tracking-wider backdrop-blur-sm ${badgeColor}">
+            ${badgeText}
+          </span>
+        </div>
 
-  // Navbar search
-  const searchInput = document.getElementById('navbar-search-input');
-  let searchTimer;
-  searchInput?.addEventListener('input', (e) => {
-    clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => {
-      const q = e.target.value.trim();
-      if (q) {
-        window.location.href = `/pages/products.html?name=${encodeURIComponent(q)}`;
-      }
-    }, 600);
-  });
-
-  searchInput?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      const q = e.target.value.trim();
-      window.location.href = `/pages/products.html?name=${encodeURIComponent(q)}`;
-    }
-  });
-}
-
-// ─── AUTH AREA ────────────────────────────────
-function renderAuthArea() {
-  const area = document.getElementById('auth-area');
-  if (!area) return;
-
-  if (authService.isLoggedIn()) {
-    const username = authService.getUsername() || 'User';
-    const isAdmin  = authService.isAdmin();
-
-    area.innerHTML = `
-      <div class="dropdown">
-        <button class="btn btn-ghost btn-sm" id="user-menu-btn" aria-expanded="false">
-          <div class="avatar avatar-sm">${username.charAt(0).toUpperCase()}</div>
-          <span class="truncate" style="max-width:100px">${username}</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
-        <div class="dropdown-menu" id="user-dropdown">
-          ${isAdmin ? `
-            <a href="/admin/index.html" class="dropdown-item">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-              Admin Panel
-            </a>
-            <div class="dropdown-divider"></div>
-          ` : ''}
-          <a href="/pages/my-orders.html" class="dropdown-item">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            Đơn hàng của tôi
-          </a>
-          <a href="/pages/profile.html" class="dropdown-item">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            Hồ sơ
-          </a>
-          <div class="dropdown-divider"></div>
-          <button class="dropdown-item danger" id="logout-btn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-            Đăng xuất
+        <!-- Product Image -->
+        <div class="w-full aspect-[4/3] bg-surface-light rounded-xl mb-4 flex items-center justify-center overflow-hidden relative cursor-pointer" onclick="window.location.href='/pages/product-detail.html?id=${product.id}'">
+          <img 
+            src="${FormatUtil.escapeHtml(imageSrc)}" 
+            alt="${FormatUtil.escapeHtml(product.name)}" 
+            class="object-contain w-full h-full p-4 transition-transform duration-500 group-hover:scale-110"
+            onerror="this.src='${CONFIG.DEFAULT_PLACEHOLDER_IMAGE}'"
+          >
+          
+          <!-- Quick Add to Cart FAB -->
+          <button 
+            type="button"
+            title="Thêm vào giỏ hàng"
+            onclick="event.stopPropagation(); CartService.addToCart(${JSON.stringify(product).replace(/"/g, '&quot;')}, 1);"
+            class="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-white dark:bg-surface-dark shadow-lg flex items-center justify-center text-on-surface opacity-0 group-hover:opacity-100 transform translate-y-3 group-hover:translate-y-0 transition-all duration-300 hover:bg-electric-blue hover:text-white border border-subtle"
+          >
+            <span class="material-symbols-outlined text-xl">add_shopping_cart</span>
           </button>
         </div>
-      </div>
-    `;
 
-    // Dropdown toggle
-    document.getElementById('user-menu-btn')?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const dropdown = document.getElementById('user-dropdown');
-      dropdown?.classList.toggle('open');
-    });
-
-    document.addEventListener('click', () => {
-      document.getElementById('user-dropdown')?.classList.remove('open');
-    });
-
-    // Logout
-    document.getElementById('logout-btn')?.addEventListener('click', () => {
-      authService.logout();
-      cartService.clearCart();
-      toast.success('Đã đăng xuất', 'Hẹn gặp lại bạn!');
-      setTimeout(() => window.location.reload(), 1000);
-    });
-
-  } else {
-    area.innerHTML = `
-      <a href="/pages/login.html" class="btn btn-ghost btn-sm" id="btn-login">Đăng nhập</a>
-      <a href="/pages/register.html" class="btn btn-primary btn-sm" id="btn-register">Đăng ký</a>
-    `;
-  }
-}
-
-// ─── CART BADGE ───────────────────────────────
-function updateCartBadge() {
-  const badge = document.getElementById('cart-count');
-  if (!badge) return;
-
-  const count = cartService.getTotalCount();
-  if (count > 0) {
-    badge.textContent = count > 99 ? '99+' : count;
-    badge.style.display = 'flex';
-  } else {
-    badge.style.display = 'none';
-  }
-
-  // Listen for cart updates
-  window.addEventListener('cart:updated', () => {
-    const newCount = cartService.getTotalCount();
-    badge.textContent = newCount > 99 ? '99+' : newCount;
-    badge.style.display = newCount > 0 ? 'flex' : 'none';
-    if (newCount > 0) badge.classList.add('bump');
-    setTimeout(() => badge.classList.remove('bump'), 400);
-  });
-}
-
-// ─── BRANDS ───────────────────────────────────
-async function loadBrands() {
-  const bar    = document.getElementById('brand-filter-bar');
-  const loader = document.getElementById('brand-loader');
-
-  try {
-    const brands = await brandApi.getAll();
-    loader?.remove();
-
-    brands.forEach(brand => {
-      const chip = document.createElement('button');
-      chip.className = 'filter-chip';
-      chip.dataset.brand = brand.name;
-      chip.textContent = brand.name;
-      chip.addEventListener('click', () => onBrandFilter(brand.name, chip));
-      bar.appendChild(chip);
-    });
-  } catch (err) {
-    loader?.remove();
-    console.warn('[Home] Could not load brands:', err.message);
-  }
-}
-
-function onBrandFilter(brandName, clickedChip) {
-  document.querySelectorAll('#brand-filter-bar .filter-chip').forEach(c => c.classList.remove('active'));
-  clickedChip.classList.add('active');
-  currentBrandName = brandName;
-  currentPage = 0;
-  loadProducts();
-}
-
-// ─── PRODUCTS ─────────────────────────────────
-async function loadProducts() {
-  const skeleton = document.getElementById('product-grid-skeleton');
-  const grid     = document.getElementById('product-grid');
-  const empty    = document.getElementById('product-empty');
-  const errorEl  = document.getElementById('product-error');
-
-  // Show skeleton, hide others
-  skeleton.style.display = 'grid';
-  grid.style.display     = 'none';
-  empty.style.display    = 'none';
-  errorEl.style.display  = 'none';
-
-  try {
-    const params = {
-      page: currentPage,
-      size: PAGE_SIZE,
-    };
-
-    // NOTE: Backend chưa hỗ trợ filter theo brand từ API
-    // Hiện filter brand client-side sau khi lấy về
-    const data = await productApi.getAll(params);
-    const products = data?.content || [];
-
-    // Filter theo brand nếu có
-    const filtered = currentBrandName
-      ? products.filter(p => p.brandName?.toLowerCase() === currentBrandName.toLowerCase())
-      : products;
-
-    skeleton.style.display = 'none';
-
-    if (filtered.length === 0) {
-      empty.style.display = 'flex';
-      return;
-    }
-
-    grid.style.display = 'grid';
-    grid.innerHTML = filtered.map(renderProductCard).join('');
-
-    // Add to cart handlers
-    grid.querySelectorAll('.btn-add-cart').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const productId   = parseInt(btn.dataset.id);
-        const name        = btn.dataset.name;
-        const price       = parseFloat(btn.dataset.price);
-        const thumbnail   = btn.dataset.thumbnail;
-        const brand       = btn.dataset.brand;
-        const stock       = parseInt(btn.dataset.stock);
-
-        const result = cartService.addItem({
-          productId, name, price, thumbnailUrl: thumbnail, brandName: brand, stock, quantity: 1,
-        });
-
-        if (result.success) {
-          toast.success('Đã thêm vào giỏ!', name);
-        } else {
-          toast.warning('Không thể thêm', result.message);
-        }
-      });
-    });
-
-  } catch (err) {
-    skeleton.style.display  = 'none';
-    errorEl.style.display   = 'flex';
-    document.getElementById('product-error-msg').textContent = err.message;
-
-    document.getElementById('product-retry-btn')?.addEventListener('click', loadProducts, { once: true });
-    toast.apiError(err);
-  }
-}
-
-// ─── PRODUCT CARD RENDER ──────────────────────
-function renderProductCard(product) {
-  const price      = formatCurrency(product.basePrice);
-  const status     = formatProductStatus(product.status);
-  const spec       = product.productSpec;
-  const isOutStock = product.stockQuantity === 0;
-
-  const specTags = spec ? [
-    spec.cpu      ? `CPU: ${spec.cpu}` : null,
-    spec.ram      ? `RAM ${spec.ram}GB` : null,
-    spec.ssd      ? `SSD ${spec.ssd}GB` : null,
-    spec.screenSize ? `${spec.screenSize}"` : null,
-  ].filter(Boolean) : [];
-
-  const hasValidImage = product.thumbnailUrl && (product.thumbnailUrl.startsWith('http://') || product.thumbnailUrl.startsWith('https://') || product.thumbnailUrl.startsWith('/'));
-
-  const thumbnailHtml = hasValidImage
-    ? `<img src="${escHtml(product.thumbnailUrl)}" alt="${escHtml(product.name)}" loading="lazy" onerror="this.src='/assets/images/placeholder-laptop.svg'">`
-    : `<img src="/assets/images/placeholder-laptop.svg" alt="${escHtml(product.name)}" loading="lazy">`;
-
-  return `
-    <article class="product-card card-clickable" onclick="window.location='/pages/product-detail.html?id=${product.id}'" role="button" tabindex="0" aria-label="${escHtml(product.name)}">
-      <div class="product-card__image">
-        ${thumbnailHtml}
-        <div class="product-card__badge">
-          <span class="badge ${status.class} badge-no-dot">${status.label}</span>
-        </div>
-      </div>
-      <div class="product-card__body">
-        <div class="product-card__brand">${escHtml(product.brandName || 'Unknown')}</div>
-        <h3 class="product-card__name">${escHtml(product.name)}</h3>
-        ${specTags.length ? `
-          <div class="product-card__spec">
-            ${specTags.map(t => `<span class="product-card__spec-tag">${escHtml(t)}</span>`).join('')}
+        <!-- Product Info -->
+        <div class="flex flex-col flex-grow">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[11px] font-bold text-outline uppercase tracking-wider">${FormatUtil.escapeHtml(brandName)}</span>
+            <div class="flex items-center text-amber-400 text-xs">
+              <span class="material-symbols-outlined text-sm fill">star</span>
+              <span class="font-bold text-on-surface ml-0.5 text-xs">4.9</span>
+            </div>
           </div>
-        ` : ''}
-        <div class="product-card__price">${price}</div>
-        <div style="font-size:var(--font-size-xs);color:${product.stockQuantity > 0 ? 'var(--color-success)' : 'var(--color-error)'}">
-          ${product.stockQuantity > 0 ? `Còn ${product.stockQuantity} sản phẩm` : 'Hết hàng'}
+
+          <a href="/pages/product-detail.html?id=${product.id}" class="font-bold text-sm sm:text-base text-on-surface hover:text-electric-blue transition-colors line-clamp-2 mb-3">
+            ${FormatUtil.escapeHtml(product.name)}
+          </a>
+
+          <!-- Price & Action -->
+          <div class="mt-auto pt-3 border-t border-subtle flex items-center justify-between">
+            <div>
+              ${price > 0 ? `<p class="text-xs text-outline line-through">${oldPriceFormatted}</p>` : ''}
+              <p class="text-base sm:text-lg font-extrabold text-electric-blue font-['Outfit']">${priceFormatted}</p>
+            </div>
+            
+            <a href="/pages/product-detail.html?id=${product.id}" class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-electric-blue hover:text-white text-xs font-semibold transition-all">
+              Chi tiết
+            </a>
+          </div>
         </div>
+
       </div>
-      <div class="product-card__footer">
-        <button class="btn btn-primary btn-sm flex-1 btn-add-cart"
-          data-id="${product.id}"
-          data-name="${escHtml(product.name)}"
-          data-price="${product.basePrice}"
-          data-thumbnail="${escHtml(product.thumbnailUrl || '')}"
-          data-brand="${escHtml(product.brandName || '')}"
-          data-stock="${product.stockQuantity}"
-          ${isOutStock ? 'disabled' : ''}
-          onclick="event.stopPropagation()">
-          ${isOutStock ? 'Hết hàng' : 'Thêm vào giỏ'}
-        </button>
-      </div>
-    </article>
-  `;
+    `;
+  }).join('');
 }
 
-// ─── UTILS ────────────────────────────────────
-function escHtml(str) {
-  if (!str) return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+/**
+ * Fallback demo products when database is empty
+ */
+function renderDemoProducts(container) {
+  const demoProducts = [
+    {
+      id: 1,
+      name: 'ASUS ROG Zephyrus G14 OLED RTX 4070',
+      brandName: 'ASUS ROG',
+      price: 49990000,
+      imageUrl: 'https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&w=600&q=80'
+    },
+    {
+      id: 2,
+      name: 'Dell XPS 15 9530 Creator Edition i9 32GB',
+      brandName: 'DELL',
+      price: 54990000,
+      imageUrl: 'https://images.unsplash.com/photo-1593642702821-c8da6771f0c6?auto=format&fit=crop&w=600&q=80'
+    },
+    {
+      id: 3,
+      name: 'Lenovo Legion Pro 7i Gen 9 RTX 4080',
+      brandName: 'LENOVO',
+      price: 64990000,
+      imageUrl: 'https://images.unsplash.com/photo-1603302576837-37561b2e2302?auto=format&fit=crop&w=600&q=80'
+    },
+    {
+      id: 4,
+      name: 'Apple MacBook Pro 14 M3 Max 36GB / 1TB',
+      brandName: 'APPLE',
+      price: 79990000,
+      imageUrl: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=600&q=80'
+    },
+    {
+      id: 5,
+      name: 'Razer Blade 16 Dual Mini-LED RTX 4090',
+      brandName: 'RAZER',
+      price: 99990000,
+      imageUrl: 'https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?auto=format&fit=crop&w=600&q=80'
+    },
+    {
+      id: 6,
+      name: 'HP Omen Transcend 14 OLED Ultra 7',
+      brandName: 'HP',
+      price: 39990000,
+      imageUrl: 'https://images.unsplash.com/photo-1544731612-de292439cc67?auto=format&fit=crop&w=600&q=80'
+    },
+    {
+      id: 7,
+      name: 'MSI Stealth 16 AI Studio OLED RTX 4070',
+      brandName: 'MSI',
+      price: 52990000,
+      imageUrl: 'https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?auto=format&fit=crop&w=600&q=80'
+    },
+    {
+      id: 8,
+      name: 'Acer Predator Helios 16 Neo RTX 4060',
+      brandName: 'ACER',
+      price: 34990000,
+      imageUrl: 'https://images.unsplash.com/photo-1587614382346-4ec70e388b28?auto=format&fit=crop&w=600&q=80'
+    }
+  ];
+
+  renderProducts(demoProducts, container);
+}
+
+/**
+ * Load categories into navbar dynamically if categories API has custom records
+ */
+async function loadNavCategories() {
+  try {
+    const categories = await CategoryAPI.getAllCategories();
+    if (categories && categories.length > 0) {
+      const navContainer = document.getElementById('nav-categories-list');
+      if (!navContainer) return;
+      
+      let html = `<a class="font-semibold text-sm text-on-surface-variant hover:text-electric-blue transition-colors" href="/pages/products.html">Tất cả sản phẩm</a>`;
+      categories.slice(0, 5).forEach(cat => {
+        html += `<a class="font-semibold text-sm text-on-surface-variant hover:text-electric-blue transition-colors" href="/pages/products.html?categoryId=${cat.id}">${FormatUtil.escapeHtml(cat.name)}</a>`;
+      });
+      navContainer.innerHTML = html;
+    }
+  } catch (err) {
+    // Keep default categories in HTML
+  }
 }
