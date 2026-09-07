@@ -38,7 +38,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable()) // Tắt CSRF do dùng Stateless REST API
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/index.html", "/assets/**", "/pages/**", "/admin/**", "/css/**", "/js/**", "/favicon.ico", "/*.html", "/**/*.html", "/**/*.css", "/**/*.js").permitAll()
+                        .requestMatchers("/", "/index.html", "/assets/**", "/pages/**", "/admin/**", "/css/**", "/js/**", "/uploads/**", "/upload/**", "/favicon.ico", "/*.html", "/**/*.html", "/**/*.css", "/**/*.js").permitAll()
                         // 1. Cho phép truy cập tự do tới các API Đăng ký / Đăng nhập
                         .requestMatchers("/api/auth/**").permitAll()
 
@@ -51,7 +51,10 @@ public class SecurityConfig {
                         .requestMatchers("/api/orders/checkout", "/api/orders/my-orders", "/api/orders/{id}").hasAnyRole("CUSTOMER", "ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/orders/*/status").hasRole("ADMIN")
 
-                        // 4. Các thao tác thêm, sửa, xóa Sản phẩm/Danh mục/Hãng chỉ dành cho ADMIN
+                        // 4. API Upload ảnh
+                        .requestMatchers(HttpMethod.POST, "/api/files/**").hasAnyRole("CUSTOMER", "ADMIN")
+
+                        // 5. Các thao tác thêm, sửa, xóa Sản phẩm/Danh mục/Hãng chỉ dành cho ADMIN
                         .requestMatchers(HttpMethod.POST, "/api/products/**", "/api/categories/**", "/api/brands/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/products/**", "/api/categories/**", "/api/brands/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/products/**", "/api/categories/**", "/api/brands/**").hasRole("ADMIN")

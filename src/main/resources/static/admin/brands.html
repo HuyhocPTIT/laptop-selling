@@ -71,7 +71,7 @@
     <header class="flex justify-between items-center mb-8 pb-4 border-b border-subtle">
       <div>
         <h1 class="font-headline-lg text-2xl sm:text-3xl font-extrabold text-on-surface">Thương hiệu Hợp tác</h1>
-        <p class="text-xs sm:text-sm text-on-surface-variant mt-0.5">Quản lý các hãng đối tác phân phối chính hãng.</p>
+        <p class="text-xs sm:text-sm text-on-surface-variant mt-0.5">Quản lý các hãng đối tác và số lượng sản phẩm laptop đang lưu hành.</p>
       </div>
 
       <button id="btn-open-brand-modal" class="btn-primary px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 shadow-lg">
@@ -89,28 +89,31 @@
               <th class="p-4">Mã Hãng</th>
               <th class="p-4">Tên thương hiệu</th>
               <th class="p-4">Mô tả</th>
+              <th class="p-4 text-center">Số lượng Laptop</th>
+              <th class="p-4 text-right">Thao tác</th>
             </tr>
           </thead>
           <tbody id="admin-brands-tbody" class="divide-y divide-subtle">
             <tr>
-              <td colspan="3" class="p-8 text-center text-xs text-outline">Đang tải danh sách thương hiệu...</td>
+              <td colspan="5" class="p-8 text-center text-xs text-outline">Đang tải danh sách thương hiệu...</td>
             </tr>
           </tbody>
         </table>
       </div>
     </div>
 
-    <!-- Create Brand Modal -->
+    <!-- Brand Modal (Create & Edit) -->
     <div id="brand-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4">
       <div class="max-w-md w-full bg-surface-container-lowest rounded-3xl p-6 border border-subtle shadow-2xl ambient-shadow">
         <div class="flex justify-between items-center pb-3 border-b border-subtle mb-4">
-          <h3 class="font-bold text-base font-['Outfit']">Thêm thương hiệu mới</h3>
+          <h3 id="modal-brand-title" class="font-bold text-base font-['Outfit']">Thêm thương hiệu mới</h3>
           <button id="btn-close-brand-modal" class="text-outline hover:text-on-surface">
             <span class="material-symbols-outlined">close</span>
           </button>
         </div>
 
-        <form id="form-create-brand" class="space-y-4">
+        <form id="form-brand" class="space-y-4">
+          <input type="hidden" id="brand-id" value="">
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1" for="new-brand-name">
               Tên thương hiệu <span class="text-red-500">*</span>
@@ -119,7 +122,7 @@
               id="new-brand-name" 
               type="text" 
               required 
-              placeholder="VD: ASUS ROG, DELL, APPLE..." 
+              placeholder="VD: ASUS ROG, DELL, APPLE, LENOVO..." 
               class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue outline-none"
             >
           </div>
@@ -131,14 +134,19 @@
             <textarea 
               id="new-brand-desc" 
               rows="3" 
-              placeholder="Thông tin hãng..." 
+              placeholder="Thông tin hãng, nguồn gốc xuất xứ..." 
               class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue outline-none"
             ></textarea>
           </div>
 
-          <button type="submit" class="btn-primary w-full py-3 rounded-xl font-bold text-xs sm:text-sm shadow-md">
-            LƯU THƯƠNG HIỆU
-          </button>
+          <div class="flex gap-2">
+            <button type="button" id="btn-cancel-brand" class="w-1/3 py-2.5 rounded-xl font-bold text-xs sm:text-sm border border-subtle hover:bg-surface-container-low transition-colors">
+              HỦY BỎ
+            </button>
+            <button type="submit" id="btn-submit-brand" class="btn-primary flex-1 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow-md">
+              LƯU THƯƠNG HIỆU
+            </button>
+          </div>
         </form>
       </div>
     </div>
@@ -153,47 +161,148 @@
   <script src="/js/services/auth.service.js"></script>
   <script src="/js/api/brand.api.js"></script>
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
+    let brandList = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!AuthService.isAuthenticated()) {
+        window.location.href = '/pages/login.html?redirect=' + encodeURIComponent(window.location.pathname);
+        return;
+      }
+
+      if (!AuthService.getUser()) {
+        await AuthService.fetchCurrentUser();
+      }
+
+      if (!AuthService.isAdmin()) {
+        Toast.error('Bạn cần quyền Quản trị viên để truy cập trang này!');
+        setTimeout(() => window.location.href = '/', 1500);
+        return;
+      }
+
       loadBrands();
 
       const modal = document.getElementById('brand-modal');
-      document.getElementById('btn-open-brand-modal').addEventListener('click', () => modal.classList.remove('hidden', 'flex') || modal.classList.add('flex'));
-      document.getElementById('btn-close-brand-modal').addEventListener('click', () => modal.classList.add('hidden') || modal.classList.remove('flex'));
+      const openModalBtn = document.getElementById('btn-open-brand-modal');
+      const closeModalBtn = document.getElementById('btn-close-brand-modal');
+      const cancelModalBtn = document.getElementById('btn-cancel-brand');
 
-      document.getElementById('form-create-brand').addEventListener('submit', async (e) => {
+      openModalBtn.addEventListener('click', () => openCreateModal());
+      closeModalBtn.addEventListener('click', () => closeModal());
+      cancelModalBtn.addEventListener('click', () => closeModal());
+
+      document.getElementById('form-brand').addEventListener('submit', async (e) => {
         e.preventDefault();
+        const id = document.getElementById('brand-id').value;
         const name = document.getElementById('new-brand-name').value.trim();
         const description = document.getElementById('new-brand-desc').value.trim();
 
         try {
-          await BrandAPI.createBrand({ name, description });
-          Toast.success(`Đã thêm thương hiệu "${name}"!`);
-          modal.classList.add('hidden');
-          document.getElementById('form-create-brand').reset();
+          if (id) {
+            // Update
+            await BrandAPI.updateBrand(id, { name, description });
+            Toast.success(`Đã cập nhật thương hiệu "${name}"!`);
+          } else {
+            // Create
+            await BrandAPI.createBrand({ name, description });
+            Toast.success(`Đã thêm thương hiệu "${name}"!`);
+          }
+          closeModal();
           loadBrands();
         } catch (err) {
-          Toast.error(err.message || 'Không thể tạo thương hiệu');
+          Toast.error(err.message || 'Không thể lưu thương hiệu');
         }
       });
     });
 
+    function openCreateModal() {
+      document.getElementById('modal-brand-title').textContent = 'Thêm thương hiệu mới';
+      document.getElementById('btn-submit-brand').textContent = 'LƯU THƯƠNG HIỆU';
+      document.getElementById('brand-id').value = '';
+      document.getElementById('form-brand').reset();
+      const modal = document.getElementById('brand-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openEditModal(id) {
+      const brand = brandList.find(b => b.id === id);
+      if (!brand) return;
+
+      document.getElementById('modal-brand-title').textContent = `Chỉnh sửa thương hiệu (#BR-${id})`;
+      document.getElementById('btn-submit-brand').textContent = 'CẬP NHẬT';
+      document.getElementById('brand-id').value = brand.id;
+      document.getElementById('new-brand-name').value = brand.name || '';
+      document.getElementById('new-brand-desc').value = brand.description || '';
+
+      const modal = document.getElementById('brand-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('brand-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function deleteBrand(id, name) {
+      if (!confirm(`Bạn có chắc chắn muốn xóa thương hiệu "${name}" (#BR-${id}) không?`)) {
+        return;
+      }
+
+      try {
+        await BrandAPI.deleteBrand(id);
+        Toast.success(`Đã xóa thương hiệu "${name}" thành công!`);
+        loadBrands();
+      } catch (err) {
+        Toast.error(err.message || 'Không thể xóa thương hiệu');
+      }
+    }
+
     async function loadBrands() {
       const tbody = document.getElementById('admin-brands-tbody');
       try {
-        const list = await BrandAPI.getAllBrands();
-        if (!list || list.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="3" class="p-8 text-center text-xs text-outline">Chưa có thương hiệu nào.</td></tr>`;
+        // Dùng API getBrandsWithCount để hiển thị số lượng laptop thuộc thương hiệu
+        const list = await BrandAPI.getBrandsWithCount();
+        brandList = list || [];
+        
+        if (!brandList || brandList.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-xs text-outline">Chưa có thương hiệu nào.</td></tr>`;
           return;
         }
-        tbody.innerHTML = list.map(b => `
+
+        tbody.innerHTML = brandList.map(b => `
           <tr class="hover:bg-surface-container-low transition-colors">
             <td class="p-4 font-bold text-electric-blue font-['Outfit']">#BR-${b.id}</td>
             <td class="p-4 font-bold text-on-surface">${FormatUtil.escapeHtml(b.name)}</td>
-            <td class="p-4 text-xs text-on-surface-variant">${FormatUtil.escapeHtml(b.description || 'N/A')}</td>
+            <td class="p-4 text-xs text-on-surface-variant max-w-xs truncate">${FormatUtil.escapeHtml(b.description || 'Không có mô tả')}</td>
+            <td class="p-4 text-center">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${b.productCount > 0 ? 'bg-electric-blue/10 text-electric-blue' : 'bg-surface-container text-outline'}">
+                ${b.productCount || 0} máy
+              </span>
+            </td>
+            <td class="p-4 text-right">
+              <div class="flex items-center justify-end gap-1.5">
+                <button 
+                  onclick="openEditModal(${b.id})" 
+                  class="p-1.5 rounded-lg text-outline hover:text-electric-blue hover:bg-surface-container-high transition-colors" 
+                  title="Chỉnh sửa thương hiệu"
+                >
+                  <span class="material-symbols-outlined text-base">edit</span>
+                </button>
+                <button 
+                  onclick="deleteBrand(${b.id}, '${FormatUtil.escapeHtml(b.name)}')" 
+                  class="p-1.5 rounded-lg text-outline hover:text-red-500 hover:bg-red-500/10 transition-colors" 
+                  title="Xóa thương hiệu"
+                >
+                  <span class="material-symbols-outlined text-base">delete</span>
+                </button>
+              </div>
+            </td>
           </tr>
         `).join('');
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="3" class="p-6 text-center text-xs text-red-500">Lỗi tải thương hiệu</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-xs text-red-500">Lỗi tải thương hiệu: ${err.message}</td></tr>`;
       }
     }
   </script>

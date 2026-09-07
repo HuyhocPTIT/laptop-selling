@@ -17,6 +17,10 @@ const FetchUtil = {
       ...options.headers
     };
 
+    if (options.body instanceof FormData) {
+      delete headers['Content-Type'];
+    }
+
     const token = localStorage.getItem(CONFIG.STORAGE_KEYS.TOKEN);
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
@@ -85,6 +89,14 @@ const FetchUtil = {
 
   delete(endpoint, headers = {}) {
     return this.request(endpoint, { method: 'DELETE', headers });
+  },
+
+  upload(endpoint, formData, headers = {}) {
+    return this.request(endpoint, {
+      method: 'POST',
+      body: formData,
+      headers
+    });
   }
 };
 

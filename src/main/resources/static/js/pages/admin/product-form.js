@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadProductToEdit(editingProductId);
   }
 
+  initImageUpload();
   initFormSubmit();
 });
 
@@ -48,6 +49,70 @@ async function loadSelectOptions() {
   }
 }
 
+function updateImagePreview(url) {
+  const box = document.getElementById('thumbnail-preview-box');
+  const img = document.getElementById('thumbnail-preview-img');
+  const txt = document.getElementById('thumbnail-preview-url');
+
+  if (url && url.trim()) {
+    img.src = url.trim();
+    img.onerror = () => {
+      img.src = CONFIG.DEFAULT_PLACEHOLDER_IMAGE;
+    };
+    txt.textContent = url.trim();
+    box.classList.remove('hidden');
+    box.classList.add('flex');
+  } else {
+    box.classList.add('hidden');
+    box.classList.remove('flex');
+  }
+}
+
+function initImageUpload() {
+  const thumbnailInput = document.getElementById('p-thumbnail');
+  const fileInput = document.getElementById('p-file-input');
+  const labelText = document.getElementById('btn-upload-label');
+
+  if (thumbnailInput) {
+    thumbnailInput.addEventListener('input', (e) => {
+      updateImagePreview(e.target.value);
+    });
+  }
+
+  if (fileInput) {
+    fileInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      // Validate file size (<= 10MB)
+      if (file.size > 10 * 1024 * 1024) {
+        Toast.error('Kích thước ảnh tối đa cho phép là 10MB!');
+        fileInput.value = '';
+        return;
+      }
+
+      const originalText = labelText ? labelText.textContent : 'Tải ảnh lên';
+      if (labelText) labelText.textContent = 'Đang tải...';
+
+      try {
+        const res = await FileAPI.uploadImage(file);
+        if (res && res.fileUrl) {
+          thumbnailInput.value = res.fileUrl;
+          updateImagePreview(res.fileUrl);
+          Toast.success('Tải ảnh lên thành công!');
+        } else {
+          Toast.error(res?.message || 'Không thể lấy URL ảnh đã tải lên');
+        }
+      } catch (err) {
+        Toast.error(err.message || 'Lỗi khi tải ảnh lên máy chủ');
+      } finally {
+        if (labelText) labelText.textContent = originalText;
+        fileInput.value = '';
+      }
+    });
+  }
+}
+
 async function loadProductToEdit(id) {
   try {
     const p = await ProductAPI.getProductById(id);
@@ -56,7 +121,11 @@ async function loadProductToEdit(id) {
     document.getElementById('p-name').value = p.name || '';
     document.getElementById('p-price').value = p.basePrice !== undefined && p.basePrice !== null ? p.basePrice : (p.price || '');
     document.getElementById('p-stock').value = p.stockQuantity !== undefined ? p.stockQuantity : 10;
-    document.getElementById('p-thumbnail').value = p.thumbnailUrl || p.imageUrl || '';
+    
+    const thumb = p.thumbnailUrl || p.imageUrl || '';
+    document.getElementById('p-thumbnail').value = thumb;
+    updateImagePreview(thumb);
+
     document.getElementById('p-desc').value = p.description || '';
 
     // Brand and Category match by id or name
