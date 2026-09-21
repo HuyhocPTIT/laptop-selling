@@ -1,5 +1,5 @@
 /**
- * LaptopPro - Brand API Module
+ * HuyCom - Brand API Module
  */
 const BrandAPI = {
   async getAllBrands() {

@@ -26,6 +26,9 @@ public class ProductRequestDTO {
     private Long categoryId;
     private Long brandId;
 
+    private String categoryName;
+    private String brandName;
+
     @Valid
     private ProductSpecDTO productSpec;
 }

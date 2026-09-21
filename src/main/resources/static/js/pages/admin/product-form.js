@@ -1,8 +1,10 @@
 /**
- * LaptopPro - Admin Product Create & Edit Form Logic
+ * HuyCom - Admin Product Create & Edit Form Logic
  */
 
 let editingProductId = null;
+let loadedCategories = [];
+let loadedBrands = [];
 
 document.addEventListener('DOMContentLoaded', async () => {
   if (!AuthService.isAuthenticated()) {
@@ -31,21 +33,20 @@ async function loadSelectOptions() {
       BrandAPI.getAllBrands().catch(() => [])
     ]);
 
-    const catSelect = document.getElementById('p-category');
-    if (catSelect && Array.isArray(categories)) {
-      categories.forEach(c => {
-        catSelect.innerHTML += `<option value="${c.id}">${FormatUtil.escapeHtml(c.name)}</option>`;
-      });
+    loadedCategories = Array.isArray(categories) ? categories : [];
+    loadedBrands = Array.isArray(brands) ? brands : [];
+
+    const catDatalist = document.getElementById('category-list-suggestions');
+    if (catDatalist) {
+      catDatalist.innerHTML = loadedCategories.map(c => `<option value="${FormatUtil.escapeHtml(c.name)}"></option>`).join('');
     }
 
-    const brandSelect = document.getElementById('p-brand');
-    if (brandSelect && Array.isArray(brands)) {
-      brands.forEach(b => {
-        brandSelect.innerHTML += `<option value="${b.id}">${FormatUtil.escapeHtml(b.name)}</option>`;
-      });
+    const brandDatalist = document.getElementById('brand-list-suggestions');
+    if (brandDatalist) {
+      brandDatalist.innerHTML = loadedBrands.map(b => `<option value="${FormatUtil.escapeHtml(b.name)}"></option>`).join('');
     }
   } catch (e) {
-    console.warn(e);
+    console.warn('Lỗi tải danh mục/hãng gợi ý:', e);
   }
 }
 
@@ -128,9 +129,13 @@ async function loadProductToEdit(id) {
 
     document.getElementById('p-desc').value = p.description || '';
 
-    // Brand and Category match by id or name
-    if (p.categoryId) document.getElementById('p-category').value = p.categoryId;
-    if (p.brandId) document.getElementById('p-brand').value = p.brandId;
+    // Set Brand and Category text
+    if (p.brandName) {
+      document.getElementById('p-brand').value = p.brandName;
+    }
+    if (p.categoryName) {
+      document.getElementById('p-category').value = p.categoryName;
+    }
 
     const spec = p.productSpec || {};
     document.getElementById('spec-cpu').value = spec.cpu || '';
@@ -152,8 +157,8 @@ function initFormSubmit() {
     e.preventDefault();
 
     const name = document.getElementById('p-name').value.trim();
-    const brandId = Number(document.getElementById('p-brand').value);
-    const categoryId = Number(document.getElementById('p-category').value);
+    const brandName = document.getElementById('p-brand').value.trim();
+    const categoryName = document.getElementById('p-category').value.trim();
     const price = Number(document.getElementById('p-price').value);
     const stock = Number(document.getElementById('p-stock').value);
     const thumbnail = document.getElementById('p-thumbnail').value.trim();
@@ -166,15 +171,15 @@ function initFormSubmit() {
     const screen = document.getElementById('spec-screen').value.trim();
     const battery = document.getElementById('spec-battery').value.trim();
 
-    if (!name || !brandId || !categoryId || isNaN(price) || isNaN(ram) || isNaN(ssd) || !cpu) {
+    if (!name || !brandName || !categoryName || isNaN(price) || isNaN(ram) || isNaN(ssd) || !cpu) {
       Toast.error('Vui lòng điền đầy đủ các thông tin bắt buộc (*)');
       return;
     }
 
     const payload = {
       name: name,
-      brandId: brandId,
-      categoryId: categoryId,
+      brandName: brandName,
+      categoryName: categoryName,
       basePrice: price,
       stockQuantity: stock,
       thumbnailUrl: thumbnail || CONFIG.DEFAULT_PLACEHOLDER_IMAGE,

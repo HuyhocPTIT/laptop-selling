@@ -60,11 +60,29 @@ public class ProductService {
             Category category = categoryRepository.findById(dto.getCategoryId())
                     .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + dto.getCategoryId()));
             existingProduct.setCategory(category);
+        } else if (dto.getCategoryName() != null && !dto.getCategoryName().trim().isEmpty()) {
+            String catName = dto.getCategoryName().trim();
+            Category category = categoryRepository.findByNameIgnoreCase(catName)
+                    .orElseGet(() -> {
+                        Category newCat = new Category();
+                        newCat.setName(catName);
+                        return categoryRepository.save(newCat);
+                    });
+            existingProduct.setCategory(category);
         }
 
         if (dto.getBrandId() != null) {
             Brand brand = brandRepository.findById(dto.getBrandId())
                     .orElseThrow(() -> new ResourceNotFoundException("Brand not found with id: " + dto.getBrandId()));
+            existingProduct.setBrand(brand);
+        } else if (dto.getBrandName() != null && !dto.getBrandName().trim().isEmpty()) {
+            String brName = dto.getBrandName().trim();
+            Brand brand = brandRepository.findByNameIgnoreCase(brName)
+                    .orElseGet(() -> {
+                        Brand newBrand = new Brand();
+                        newBrand.setName(brName);
+                        return brandRepository.save(newBrand);
+                    });
             existingProduct.setBrand(brand);
         }
 
@@ -141,11 +159,29 @@ public class ProductService {
             Category category = categoryRepository.findById(dto.getCategoryId())
                     .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + dto.getCategoryId()));
             product.setCategory(category);
+        } else if (dto.getCategoryName() != null && !dto.getCategoryName().trim().isEmpty()) {
+            String catName = dto.getCategoryName().trim();
+            Category category = categoryRepository.findByNameIgnoreCase(catName)
+                    .orElseGet(() -> {
+                        Category newCat = new Category();
+                        newCat.setName(catName);
+                        return categoryRepository.save(newCat);
+                    });
+            product.setCategory(category);
         }
 
         if (dto.getBrandId() != null) {
             Brand brand = brandRepository.findById(dto.getBrandId())
                     .orElseThrow(() -> new ResourceNotFoundException("Brand not found with id: " + dto.getBrandId()));
+            product.setBrand(brand);
+        } else if (dto.getBrandName() != null && !dto.getBrandName().trim().isEmpty()) {
+            String brName = dto.getBrandName().trim();
+            Brand brand = brandRepository.findByNameIgnoreCase(brName)
+                    .orElseGet(() -> {
+                        Brand newBrand = new Brand();
+                        newBrand.setName(brName);
+                        return brandRepository.save(newBrand);
+                    });
             product.setBrand(brand);
         }
 

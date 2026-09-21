@@ -1,5 +1,5 @@
 /**
- * LaptopPro - Admin Orders Management Logic
+ * HuyCom - Admin Orders Management Logic
  */
 
 let allAdminOrders = [];

@@ -7,9 +7,12 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface BrandRepository extends JpaRepository<Brand, Long> {
+
+    Optional<Brand> findByNameIgnoreCase(String name);
 
     @Query("SELECT new com.huy.laptopselling.dto.BrandCountDTO(b.id, b.name, b.description, COUNT(p)) " +
            "FROM Brand b LEFT JOIN Product p ON p.brand.id = b.id " +

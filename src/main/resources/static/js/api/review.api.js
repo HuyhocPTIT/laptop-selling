@@ -1,5 +1,5 @@
 /**
- * LaptopPro - Review API Module
+ * HuyCom - Review API Module
  */
 const ReviewAPI = {
   /**

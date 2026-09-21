@@ -1,5 +1,5 @@
 /**
- * LaptopPro - Product Detail Page Logic
+ * HuyCom - Product Detail Page Logic
  */
 
 let currentProduct = null;
@@ -51,7 +51,7 @@ function renderProduct(p) {
   const image = p.thumbnailUrl || p.imageUrl || CONFIG.DEFAULT_PLACEHOLDER_IMAGE;
 
   // Breadcrumbs & Title
-  document.title = `${p.name} - LaptopPro`;
+  document.title = `${p.name} - HuyCom`;
   const bcTitle = document.getElementById('breadcrumb-title');
   if (bcTitle) bcTitle.textContent = p.name;
   

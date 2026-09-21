@@ -1,5 +1,5 @@
 /**
- * LaptopPro - Admin Products List Logic
+ * HuyCom - Admin Products List Logic
  */
 
 let filterState = {

@@ -1,5 +1,5 @@
 /**
- * LaptopPro - Auth API Module
+ * HuyCom - Auth API Module
  */
 const AuthAPI = {
   async register(data) {

@@ -1,5 +1,5 @@
 /**
- * LaptopPro - Product API Module
+ * HuyCom - Product API Module
  */
 const ProductAPI = {
   /**

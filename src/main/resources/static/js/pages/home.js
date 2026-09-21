@@ -1,5 +1,5 @@
 /**
- * LaptopPro - Home Page Logic
+ * HuyCom - Home Page Logic
  */
 document.addEventListener('DOMContentLoaded', () => {
   initSearchHandler();

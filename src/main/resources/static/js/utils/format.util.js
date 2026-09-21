@@ -1,5 +1,5 @@
 /**
- * LaptopPro - Formatting Utilities
+ * HuyCom - Formatting Utilities
  */
 const FormatUtil = {
   /**

@@ -1,5 +1,5 @@
 /**
- * LaptopPro - Payment API Module (VNPay Integration)
+ * HuyCom - Payment API Module (VNPay Integration)
  */
 const PaymentAPI = {
   /**

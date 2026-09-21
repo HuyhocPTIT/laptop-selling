@@ -1,5 +1,5 @@
 /**
- * LaptopPro - Fetch API Wrapper with JWT Authentication & Error Handling
+ * HuyCom - Fetch API Wrapper with JWT Authentication & Error Handling
  */
 const FetchUtil = {
   /**

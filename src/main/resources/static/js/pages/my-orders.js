@@ -1,5 +1,5 @@
 /**
- * LaptopPro - My Orders Page Logic
+ * HuyCom - My Orders Page Logic
  */
 
 let allOrders = [];
@@ -123,7 +123,7 @@ function filterAndRenderOrders() {
               <span class="material-symbols-outlined text-2xl text-electric-blue">laptop_mac</span>
             </div>
             <div>
-              <p class="font-bold text-xs sm:text-sm text-on-surface">${FormatUtil.escapeHtml(firstItem.productName || 'Sản phẩm LaptopPro')} ${items.length > 1 ? `và +${items.length - 1} sản phẩm khác` : ''}</p>
+              <p class="font-bold text-xs sm:text-sm text-on-surface">${FormatUtil.escapeHtml(firstItem.productName || 'Sản phẩm HuyCom')} ${items.length > 1 ? `và +${items.length - 1} sản phẩm khác` : ''}</p>
               <p class="text-xs text-outline">Số lượng: ${itemCount} thiết bị • Giao tới: ${FormatUtil.escapeHtml(order.shippingAddress || '')}</p>
             </div>
           </div>

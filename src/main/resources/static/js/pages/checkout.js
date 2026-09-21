@@ -1,5 +1,5 @@
 /**
- * LaptopPro - Checkout Page Logic
+ * HuyCom - Checkout Page Logic
  */
 
 document.addEventListener('DOMContentLoaded', () => {

@@ -1,5 +1,5 @@
 /**
- * LaptopPro - Admin API Module
+ * HuyCom - Admin API Module
  */
 const AdminAPI = {
   /**

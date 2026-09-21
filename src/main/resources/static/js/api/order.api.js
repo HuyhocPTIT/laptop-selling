@@ -1,5 +1,5 @@
 /**
- * LaptopPro - Order API Module
+ * HuyCom - Order API Module
  */
 const OrderAPI = {
   /**

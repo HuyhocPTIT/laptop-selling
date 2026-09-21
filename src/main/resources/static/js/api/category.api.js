@@ -1,5 +1,5 @@
 /**
- * LaptopPro - Category API Module
+ * HuyCom - Category API Module
  */
 const CategoryAPI = {
   async getAllCategories() {

@@ -1,5 +1,5 @@
 /**
- * LaptopPro - Shopping Cart Service
+ * HuyCom - Shopping Cart Service
  */
 const CartService = {
   getCart() {

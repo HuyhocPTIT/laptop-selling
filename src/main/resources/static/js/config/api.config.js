@@ -1,5 +1,5 @@
 /**
- * LaptopPro - API & App Configuration
+ * HuyCom - API & App Configuration
  */
 const CONFIG = {
   API_BASE_URL: '/api',

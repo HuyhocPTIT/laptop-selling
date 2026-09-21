@@ -1,5 +1,5 @@
 /**
- * LaptopPro - Admin Dashboard Logic
+ * HuyCom - Admin Dashboard Logic
  */
 
 document.addEventListener('DOMContentLoaded', () => {

@@ -1,5 +1,5 @@
 /**
- * LaptopPro - High-Tech Glowing Toast Notification Service
+ * HuyCom - High-Tech Glowing Toast Notification Service
  */
 class ToastService {
   constructor() {

@@ -1,5 +1,5 @@
 /**
- * LaptopPro - Login & Registration Page Logic
+ * HuyCom - Login & Registration Page Logic
  */
 
 document.addEventListener('DOMContentLoaded', () => {

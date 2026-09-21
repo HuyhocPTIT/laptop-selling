@@ -1,5 +1,5 @@
 /**
- * LaptopPro - File Upload API Module
+ * HuyCom - File Upload API Module
  */
 const FileAPI = {
   /**

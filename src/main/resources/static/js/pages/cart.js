@@ -1,5 +1,5 @@
 /**
- * LaptopPro - Shopping Cart Page Logic
+ * HuyCom - Shopping Cart Page Logic
  */
 
 document.addEventListener('DOMContentLoaded', () => {

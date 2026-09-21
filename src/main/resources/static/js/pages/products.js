@@ -1,5 +1,5 @@
 /**
- * LaptopPro - Product Catalog Page Logic
+ * HuyCom - Product Catalog Page Logic
  */
 
 let state = {

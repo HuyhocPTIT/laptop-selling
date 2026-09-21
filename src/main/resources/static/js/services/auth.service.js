@@ -1,5 +1,5 @@
 /**
- * LaptopPro - Authentication Service
+ * HuyCom - Authentication Service
  */
 const AuthService = {
   getToken() {
@@ -10,7 +10,37 @@ const AuthService = {
     localStorage.setItem(CONFIG.STORAGE_KEYS.TOKEN, token);
   },
 
+  /**
+   * Decode JWT payload and check if token is expired
+   * @param {string} token
+   * @returns {boolean} true if expired or invalid, false otherwise
+   */
+  isTokenExpired(token) {
+    if (!token) return true;
+    try {
+      const parts = token.split('.');
+      if (parts.length !== 3) return true;
+
+      const payloadBase64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(
+        atob(payloadBase64)
+          .split('')
+          .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+          .join('')
+      );
+      const payload = JSON.parse(jsonPayload);
+
+      if (!payload || !payload.exp) return false;
+      // payload.exp is in seconds, Date.now() is in milliseconds
+      return (payload.exp * 1000) <= Date.now();
+    } catch (e) {
+      console.warn('Invalid JWT token:', e);
+      return true;
+    }
+  },
+
   getUser() {
+    if (!this.isAuthenticated()) return null;
     const userStr = localStorage.getItem(CONFIG.STORAGE_KEYS.USER);
     if (!userStr) return null;
     try {
@@ -25,7 +55,14 @@ const AuthService = {
   },
 
   isAuthenticated() {
-    return !!this.getToken();
+    const token = this.getToken();
+    if (!token) return false;
+
+    if (this.isTokenExpired(token)) {
+      this.clearSession();
+      return false;
+    }
+    return true;
   },
 
   isAdmin() {
@@ -33,6 +70,14 @@ const AuthService = {
     if (!user) return false;
     const role = (user.roleName || user.role || '').toUpperCase();
     return role.includes('ADMIN');
+  },
+
+  clearSession() {
+    localStorage.removeItem(CONFIG.STORAGE_KEYS.TOKEN);
+    localStorage.removeItem(CONFIG.STORAGE_KEYS.USER);
+    if (typeof this.updateNavbar === 'function') {
+      this.updateNavbar();
+    }
   },
 
   async login(username, password) {
@@ -71,8 +116,7 @@ const AuthService = {
   },
 
   logout() {
-    localStorage.removeItem(CONFIG.STORAGE_KEYS.TOKEN);
-    localStorage.removeItem(CONFIG.STORAGE_KEYS.USER);
+    this.clearSession();
     window.location.href = '/pages/login.html';
   },
 
