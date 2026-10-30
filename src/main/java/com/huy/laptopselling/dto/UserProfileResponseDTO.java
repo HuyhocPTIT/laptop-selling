@@ -11,4 +11,6 @@ public class UserProfileResponseDTO {
     private String phone;
     private String address;
     private String roleName;
+    private Boolean active;
+    private java.time.LocalDateTime createdAt;
 }

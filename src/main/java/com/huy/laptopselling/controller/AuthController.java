@@ -82,4 +82,27 @@ public class AuthController {
         String jwt = tokenProvider.generateToken(authentication);
         return ResponseEntity.ok(new AuthResponseDTO(jwt));
     }
+
+    @PostMapping("/change-password")
+    public ResponseEntity<java.util.Map<String, Object>> changePassword(@Valid @RequestBody com.huy.laptopselling.dto.ChangePasswordRequestDTO dto) {
+        String currentUsername = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user = userRepository.findByUsername(currentUsername)
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy người dùng hiện tại"));
+
+        if (!passwordEncoder.matches(dto.getCurrentPassword(), user.getPassword())) {
+            throw new BadRequestException("Mật khẩu hiện tại không chính xác!");
+        }
+
+        if (passwordEncoder.matches(dto.getNewPassword(), user.getPassword())) {
+            throw new BadRequestException("Mật khẩu mới không được trùng với mật khẩu hiện tại!");
+        }
+
+        user.setPassword(passwordEncoder.encode(dto.getNewPassword()));
+        userRepository.save(user);
+
+        java.util.Map<String, Object> response = new java.util.HashMap<>();
+        response.put("success", true);
+        response.put("message", "Đổi mật khẩu thành công!");
+        return ResponseEntity.ok(response);
+    }
 }

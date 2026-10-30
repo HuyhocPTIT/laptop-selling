@@ -17,6 +17,7 @@ public class Order {
     private String status;
     private String shippingAddress;
     private String phoneNumber;
+    private String cancelReason;
 
     @ManyToOne
     @JoinColumn(name = "user_id")

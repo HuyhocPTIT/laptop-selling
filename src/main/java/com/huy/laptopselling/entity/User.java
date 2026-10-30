@@ -25,11 +25,19 @@ public class User {
     private String phone;
     @Column(name = "address", nullable = false)
     private String address;
+    @Column(name = "active")
+    private Boolean active = true;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
     @PrePersist
     protected void onCreate() {
-        this.createdAt = LocalDateTime.now();
+        if (this.createdAt == null) {
+            this.createdAt = LocalDateTime.now();
+        }
+        if (this.active == null) {
+            this.active = true;
+        }
     }
 
     @ManyToOne

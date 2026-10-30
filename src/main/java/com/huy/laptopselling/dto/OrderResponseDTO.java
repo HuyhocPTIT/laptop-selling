@@ -13,5 +13,6 @@ public class OrderResponseDTO {
     private String shippingAddress;
     private String phoneNumber;
     private String username;
+    private String cancelReason;
     private List<OrderItemResponseDTO> items;
 }

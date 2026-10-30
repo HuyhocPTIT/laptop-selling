@@ -96,6 +96,14 @@ function filterAndRenderOrders() {
     const items = order.items || [];
     const firstItem = items[0] || {};
     const itemCount = items.reduce((sum, item) => sum + (item.quantity || 1), 0);
+    const thumbImg = firstItem.thumbnailUrl 
+      ? `<img src="${FormatUtil.escapeHtml(firstItem.thumbnailUrl)}" alt="${FormatUtil.escapeHtml(firstItem.productName || '')}" class="w-full h-full object-contain rounded-lg" onerror="this.onerror=null;this.parentElement.innerHTML='<span class=\\'material-symbols-outlined text-2xl text-electric-blue\\'>laptop_mac</span>';">`
+      : `<span class="material-symbols-outlined text-2xl text-electric-blue">laptop_mac</span>`;
+
+    const isCancelable = status === 'PENDING';
+    const cancelReasonHtml = (status === 'CANCELLED' && order.cancelReason)
+      ? `<div class="mt-2 text-xs text-red-500 bg-red-500/10 px-3 py-1.5 rounded-lg border border-red-500/20"><strong>Lý do hủy:</strong> ${FormatUtil.escapeHtml(order.cancelReason)}</div>`
+      : '';
 
     return `
       <div class="glass-panel bg-surface-container-lowest rounded-2xl p-5 border border-subtle ambient-shadow card-hover transition-all">
@@ -108,6 +116,7 @@ function filterAndRenderOrders() {
               ${statusBadge}
             </div>
             <p class="text-xs text-outline mt-1">Đặt ngày: ${FormatUtil.formatDate(order.orderDate || new Date())}</p>
+            ${cancelReasonHtml}
           </div>
 
           <div class="text-left sm:text-right">
@@ -119,8 +128,8 @@ function filterAndRenderOrders() {
         <!-- Body items preview -->
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div class="flex items-center gap-4">
-            <div class="w-14 h-14 rounded-xl bg-surface-container-low flex items-center justify-center p-1.5 flex-shrink-0">
-              <span class="material-symbols-outlined text-2xl text-electric-blue">laptop_mac</span>
+            <div class="w-14 h-14 rounded-xl bg-surface-container-low flex items-center justify-center p-1 flex-shrink-0 overflow-hidden border border-subtle">
+              ${thumbImg}
             </div>
             <div>
               <p class="font-bold text-xs sm:text-sm text-on-surface">${FormatUtil.escapeHtml(firstItem.productName || 'Sản phẩm HuyCom')} ${items.length > 1 ? `và +${items.length - 1} sản phẩm khác` : ''}</p>
@@ -128,13 +137,34 @@ function filterAndRenderOrders() {
             </div>
           </div>
 
-          <a href="/pages/order-detail.html?id=${order.id}" class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-electric-blue text-electric-blue hover:bg-electric-blue hover:text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5">
-            <span>Chi tiết đơn hàng</span>
-            <span class="material-symbols-outlined text-base">arrow_forward</span>
-          </a>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            ${isCancelable ? `
+              <button onclick="handleCancelOrder(${order.id})" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl border border-red-500/30 text-red-500 hover:bg-red-500 hover:text-white font-bold text-xs transition-all flex items-center justify-center gap-1">
+                <span class="material-symbols-outlined text-sm">cancel</span>
+                <span>Hủy đơn</span>
+              </button>
+            ` : ''}
+            <a href="/pages/order-detail.html?id=${order.id}" class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl border border-electric-blue text-electric-blue hover:bg-electric-blue hover:text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5">
+              <span>Chi tiết</span>
+              <span class="material-symbols-outlined text-base">arrow_forward</span>
+            </a>
+          </div>
         </div>
 
       </div>
     `;
   }).join('');
 }
+
+window.handleCancelOrder = async function(orderId) {
+  const reason = prompt('Vui lòng nhập lý do hủy đơn hàng (hoặc để trống):', 'Tôi đổi ý không muốn mua nữa');
+  if (reason === null) return; // User bấm Cancel prompt
+
+  try {
+    await OrderAPI.cancelOrder(orderId, reason.trim() || 'Người mua hủy đơn');
+    Toast.success('Hủy đơn hàng thành công');
+    await loadOrders();
+  } catch (err) {
+    Toast.error(err.message || 'Không thể hủy đơn hàng');
+  }
+};

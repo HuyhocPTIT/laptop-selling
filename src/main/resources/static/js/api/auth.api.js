@@ -16,6 +16,10 @@ const AuthAPI = {
 
   async updateProfile(data) {
     return await FetchUtil.put('/users/me', data);
+  },
+
+  async changePassword(data) {
+    return await FetchUtil.post('/auth/change-password', data);
   }
 };
 

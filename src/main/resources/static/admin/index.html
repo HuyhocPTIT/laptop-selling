@@ -16,6 +16,9 @@
   <!-- Tailwind Config & Design System CSS -->
   <script src="/assets/css/tailwind.config.js"></script>
   <link rel="stylesheet" href="/assets/css/design-system.css">
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body class="bg-surface-light text-on-surface font-body-md min-h-screen flex">
 
@@ -59,6 +62,16 @@
         <span class="material-symbols-outlined text-xl">branding_watermark</span>
         <span class="text-xs font-semibold">Thương hiệu</span>
       </a>
+
+      <a href="/admin/users.html" class="text-on-surface-variant hover:bg-surface-container-high hover:text-electric-blue rounded-xl flex items-center gap-3 px-4 py-3 transition-colors">
+        <span class="material-symbols-outlined text-xl">manage_accounts</span>
+        <span class="text-xs font-semibold">Người dùng</span>
+      </a>
+
+      <a href="/admin/reviews.html" class="text-on-surface-variant hover:bg-surface-container-high hover:text-electric-blue rounded-xl flex items-center gap-3 px-4 py-3 transition-colors">
+        <span class="material-symbols-outlined text-xl">rate_review</span>
+        <span class="text-xs font-semibold">Đánh giá</span>
+      </a>
     </nav>
 
     <!-- Bottom Actions -->
@@ -86,6 +99,10 @@
       </div>
 
       <div class="flex items-center gap-3">
+        <button onclick="handleSeedSampleData()" class="px-3.5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-1.5 border border-subtle bg-surface-container hover:bg-surface-container-high transition-all text-on-surface" title="Tạo tự động 30+ đơn hàng từ đầu năm đến nay để test thống kê">
+          <span class="material-symbols-outlined text-base text-electric-blue">database</span>
+          <span>Nạp đơn hàng mẫu</span>
+        </button>
         <a href="/admin/product-form.html" class="btn-primary px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-md">
           <span class="material-symbols-outlined text-base">add</span>
           <span>Thêm Laptop mới</span>
@@ -169,6 +186,69 @@
         <div class="flex items-center gap-1 text-amber-600 text-xs font-bold mt-4">
           <span class="material-symbols-outlined text-base">store</span>
           <span>Mẫu Laptop đang niêm yết</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= CHARTS & ADVANCED REPORTS ================= -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+      
+      <!-- Top Selling Products -->
+      <div class="bg-surface-container-lowest rounded-3xl border border-subtle ambient-shadow p-6 flex flex-col justify-between">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4 pb-3 border-b border-subtle">
+          <div>
+            <h2 class="font-headline-md text-base sm:text-lg font-bold text-on-surface">Top Sản Phẩm Bán Chạy</h2>
+            <p class="text-xs text-outline" id="top-products-subtitle">Xếp hạng theo số lượng đã bán</p>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <select id="top-products-sort" onchange="loadTopProducts()" class="py-1 px-2.5 bg-surface-container rounded-lg border-none text-[11px] font-bold text-on-surface focus:ring-1 focus:ring-electric-blue transition-all cursor-pointer">
+              <option value="quantity" selected>Theo Số lượng bán</option>
+              <option value="revenue">Theo Tổng doanh thu</option>
+            </select>
+            <span class="material-symbols-outlined text-electric-blue text-lg flex-shrink-0">local_fire_department</span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto flex-1">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="text-outline uppercase text-[10px] font-bold border-b border-subtle">
+                <th class="pb-2.5">Sản phẩm</th>
+                <th class="pb-2.5 text-center">Đã bán</th>
+                <th class="pb-2.5 text-right">Doanh thu</th>
+              </tr>
+            </thead>
+            <tbody id="top-products-body" class="divide-y divide-subtle">
+              <tr>
+                <td colspan="3" class="py-6 text-center text-outline">Đang tải top sản phẩm...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Multi-Period Revenue Chart (Chart.js) -->
+      <div class="bg-surface-container-lowest rounded-3xl border border-subtle ambient-shadow p-6 flex flex-col justify-between">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4 pb-3 border-b border-subtle">
+          <div>
+            <h2 class="font-headline-md text-base sm:text-lg font-bold text-on-surface">Biểu Đồ Doanh Thu</h2>
+            <p class="text-xs text-outline" id="revenue-period-subtitle">Doanh thu theo 12 tháng (Năm 2026)</p>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <select id="revenue-period-select" onchange="loadRevenueChart()" class="py-1 px-2.5 bg-surface-container rounded-lg border-none text-[11px] font-bold text-on-surface focus:ring-1 focus:ring-electric-blue transition-all cursor-pointer">
+              <option value="day">Theo Ngày (7 ngày qua)</option>
+              <option value="week">Theo Tuần (4 tuần qua)</option>
+              <option value="month" selected>Theo Tháng (12 tháng)</option>
+              <option value="quarter">Theo Quý (4 quý)</option>
+              <option value="year">Theo Năm (5 năm)</option>
+            </select>
+            <span class="material-symbols-outlined text-emerald-600 text-lg flex-shrink-0">bar_chart</span>
+          </div>
+        </div>
+
+        <div class="relative w-full h-56 pt-2">
+          <canvas id="revenue-chart-canvas"></canvas>
         </div>
       </div>
 

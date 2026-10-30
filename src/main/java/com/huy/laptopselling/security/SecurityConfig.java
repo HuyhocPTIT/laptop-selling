@@ -39,7 +39,9 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/index.html", "/assets/**", "/pages/**", "/admin/**", "/css/**", "/js/**", "/uploads/**", "/upload/**", "/favicon.ico", "/*.html", "/**/*.html", "/**/*.css", "/**/*.js").permitAll()
-                        // 1. Cho phép truy cập tự do tới các API Đăng ký / Đăng nhập
+                        // 1. Đổi mật khẩu yêu cầu phải đăng nhập
+                        .requestMatchers("/api/auth/change-password").authenticated()
+                        // Cho phép truy cập tự do tới các API Đăng ký / Đăng nhập
                         .requestMatchers("/api/auth/**").permitAll()
 
                         // 2. Cho phép xem danh sách sản phẩm, danh mục, thương hiệu tự do (GET Request)
@@ -47,8 +49,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/categories/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/brands/**").permitAll()
 
-                        // 3. Khách hàng đã đăng nhập mới được Checkout đặt hàng và xem lịch sử đơn hàng
-                        .requestMatchers("/api/orders/checkout", "/api/orders/my-orders", "/api/orders/{id}").hasAnyRole("CUSTOMER", "ADMIN")
+                        // 3. Khách hàng đã đăng nhập mới được Checkout đặt hàng, xem và hủy đơn hàng
+                        .requestMatchers("/api/orders/checkout", "/api/orders/my-orders", "/api/orders/{id}", "/api/orders/*/cancel").hasAnyRole("CUSTOMER", "ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/orders/*/status").hasRole("ADMIN")
 
                         // 4. API Upload ảnh

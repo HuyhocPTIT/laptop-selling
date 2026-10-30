@@ -26,6 +26,16 @@ const OrderAPI = {
   },
 
   /**
+   * Cancel an order (Customer)
+   * @param {number|string} id
+   * @param {string} [cancelReason]
+   */
+  async cancelOrder(id, cancelReason) {
+    const body = cancelReason ? { cancelReason } : {};
+    return await FetchUtil.put(`/orders/${id}/cancel`, body);
+  },
+
+  /**
    * Update order status (Admin)
    */
   async updateOrderStatus(id, status) {

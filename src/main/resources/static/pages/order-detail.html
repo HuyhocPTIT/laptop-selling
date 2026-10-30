@@ -87,13 +87,15 @@
     </div>
 
     <!-- Actions -->
-    <div class="flex justify-between items-center">
-      <a href="/pages/my-orders.html" class="px-5 py-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-xs font-bold transition-colors">
+    <div class="flex flex-col sm:flex-row justify-between items-center gap-3">
+      <a href="/pages/my-orders.html" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-xs font-bold transition-colors text-center">
         ← Quay lại đơn hàng
       </a>
-      <a href="/pages/products.html" class="btn-primary px-6 py-2.5 rounded-xl text-xs font-bold shadow-md">
-        Mua thêm sản phẩm
-      </a>
+      <div class="flex items-center gap-3 w-full sm:w-auto" id="order-actions-right">
+        <a href="/pages/products.html" class="btn-primary px-6 py-2.5 rounded-xl text-xs font-bold shadow-md text-center flex-1 sm:flex-initial">
+          Mua thêm sản phẩm
+        </a>
+      </div>
     </div>
 
   </main>
@@ -106,11 +108,14 @@
   <!-- Scripts -->
   <script src="/js/config/api.config.js"></script>
   <script src="/js/utils/format.util.js"></script>
+  <script src="/js/utils/toast.util.js"></script>
   <script src="/js/utils/fetch.util.js"></script>
   <script src="/js/services/auth.service.js"></script>
   <script src="/js/api/order.api.js"></script>
   <script>
-    document.addEventListener('DOMContentLoaded', async () => {
+    let currentOrder = null;
+
+    async function loadOrderDetail() {
       const orderId = FormatUtil.getQueryParams().get('id');
       if (!orderId) {
         window.location.href = '/pages/my-orders.html';
@@ -120,6 +125,7 @@
       try {
         const order = await OrderAPI.getOrderById(orderId);
         if (!order) throw new Error('Không tìm thấy đơn hàng');
+        currentOrder = order;
 
         document.getElementById('detail-order-id').textContent = `Đơn hàng #LP-${order.id}`;
         document.getElementById('detail-order-date').textContent = `Đặt ngày: ${FormatUtil.formatDate(order.orderDate || new Date())}`;
@@ -133,8 +139,28 @@
         if (st === 'PAID') {
           badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20';
           badge.textContent = 'ĐÃ THANH TOÁN (PAID)';
+        } else if (st === 'CANCELLED') {
+          badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-500/10 text-red-600 border border-red-500/20';
+          badge.textContent = 'ĐÃ HỦY';
         } else {
           badge.textContent = st;
+        }
+
+        if (st === 'CANCELLED' && order.cancelReason) {
+          const reasonDiv = document.createElement('div');
+          reasonDiv.className = 'mt-2 text-xs text-red-500 bg-red-500/10 px-3 py-1.5 rounded-lg border border-red-500/20';
+          reasonDiv.innerHTML = `<strong>Lý do hủy:</strong> ${FormatUtil.escapeHtml(order.cancelReason)}`;
+          badge.parentElement.parentElement.appendChild(reasonDiv);
+        }
+
+        const actionsRight = document.getElementById('order-actions-right');
+        if (st === 'PENDING') {
+          const cancelBtn = document.createElement('button');
+          cancelBtn.type = 'button';
+          cancelBtn.className = 'px-5 py-2.5 rounded-xl border border-red-500/30 text-red-500 hover:bg-red-500 hover:text-white font-bold text-xs transition-all flex items-center justify-center gap-1 flex-1 sm:flex-initial';
+          cancelBtn.innerHTML = '<span class="material-symbols-outlined text-sm">cancel</span><span>Hủy đơn hàng</span>';
+          cancelBtn.onclick = handleCancel;
+          actionsRight.prepend(cancelBtn);
         }
 
         const itemsContainer = document.getElementById('detail-items-container');
@@ -142,28 +168,50 @@
         if (items.length === 0) {
           itemsContainer.innerHTML = `<div class="p-6 text-center text-xs text-outline">Không có chi tiết sản phẩm</div>`;
         } else {
-          itemsContainer.innerHTML = items.map(item => `
-            <div class="p-4 sm:p-5 flex items-center justify-between gap-4">
-              <div class="flex items-center gap-4">
-                <div class="w-12 h-12 rounded-xl bg-surface-container-low flex items-center justify-center p-1">
-                  <span class="material-symbols-outlined text-xl text-electric-blue">laptop_mac</span>
+          itemsContainer.innerHTML = items.map(item => {
+            const thumbImg = item.thumbnailUrl
+              ? `<img src="${FormatUtil.escapeHtml(item.thumbnailUrl)}" alt="${FormatUtil.escapeHtml(item.productName || '')}" class="w-full h-full object-contain rounded-lg" onerror="this.onerror=null;this.parentElement.innerHTML='<span class=\\'material-symbols-outlined text-xl text-electric-blue\\'>laptop_mac</span>';">`
+              : `<span class="material-symbols-outlined text-xl text-electric-blue">laptop_mac</span>`;
+
+            return `
+              <div class="p-4 sm:p-5 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                  <div class="w-12 h-12 rounded-xl bg-surface-container-low flex items-center justify-center p-1 overflow-hidden border border-subtle flex-shrink-0">
+                    ${thumbImg}
+                  </div>
+                  <div>
+                    <p class="font-bold text-xs sm:text-sm text-on-surface">${FormatUtil.escapeHtml(item.productName || 'Laptop')}</p>
+                    <p class="text-xs text-outline">Đơn giá: ${FormatUtil.formatVND(item.price)}</p>
+                  </div>
                 </div>
-                <div>
-                  <p class="font-bold text-xs sm:text-sm text-on-surface">${FormatUtil.escapeHtml(item.productName || 'Laptop Pro')}</p>
-                  <p class="text-xs text-outline">Đơn giá: ${FormatUtil.formatVND(item.price)}</p>
+                <div class="text-right">
+                  <p class="text-xs text-outline">SL: ${item.quantity}</p>
+                  <p class="text-sm font-bold text-electric-blue font-['Outfit']">${FormatUtil.formatVND((item.price || 0) * (item.quantity || 1))}</p>
                 </div>
               </div>
-              <div class="text-right">
-                <p class="text-xs text-outline">SL: ${item.quantity}</p>
-                <p class="text-sm font-bold text-electric-blue font-['Outfit']">${FormatUtil.formatVND((item.price || 0) * (item.quantity || 1))}</p>
-              </div>
-            </div>
-          `).join('');
+            `;
+          }).join('');
         }
       } catch (err) {
         console.error(err);
       }
-    });
+    }
+
+    async function handleCancel() {
+      if (!currentOrder) return;
+      const reason = prompt('Vui lòng nhập lý do hủy đơn hàng (hoặc để trống):', 'Tôi đổi ý không muốn mua nữa');
+      if (reason === null) return;
+
+      try {
+        await OrderAPI.cancelOrder(currentOrder.id, reason.trim() || 'Người mua hủy đơn');
+        Toast.success('Hủy đơn hàng thành công');
+        setTimeout(() => location.reload(), 800);
+      } catch (err) {
+        Toast.error(err.message || 'Không thể hủy đơn hàng');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadOrderDetail);
   </script>
 </body>
 </html>

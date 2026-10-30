@@ -30,6 +30,15 @@ public class DataInitializer implements CommandLineRunner {
     private ProductSpecRepository productSpecRepository;
 
     @Autowired
+    private OrderRepository orderRepository;
+
+    @Autowired
+    private ReviewRepository reviewRepository;
+
+    @Autowired
+    private com.huy.laptopselling.service.AdminReportService adminReportService;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     @Override
@@ -181,6 +190,45 @@ public class DataInitializer implements CommandLineRunner {
                 "Intel Core i5-12500H", 8, 512, "NVIDIA GeForce RTX 3050 4GB", "15.6", 2.20, "56 Wh", "Windows 11 Home"
             );
         }
+
+        // 6. Seed Sample Orders if less than 10 orders
+        if (orderRepository.count() < 10) {
+            adminReportService.seedSampleOrders();
+        }
+
+        // 7. Seed Sample Reviews if empty
+        if (reviewRepository.count() == 0) {
+            seedSampleReviews();
+        }
+    }
+
+    private void seedSampleReviews() {
+        var products = productRepository.findAll();
+        if (products.isEmpty()) return;
+
+        User customer = userRepository.findByUsername("customer").orElse(null);
+        if (customer == null) return;
+
+        createReview(customer, products.get(0), 5.0f, "Máy dùng cực kỳ mượt mà, màn hình đẹp xuất sắc, pin trâu đúng như mô tả!");
+        createReview(customer, products.get(0), 4.0f, "Hiệu năng tốt, giao hàng nhanh, chỉ có giá hơi cao một chút nhưng xứng đáng.");
+        if (products.size() > 1) {
+            createReview(customer, products.get(1), 5.0f, "Laptop thiết kế sang trọng, bàn phím gõ rất sướng tay.");
+            createReview(customer, products.get(1), 3.0f, "Dùng bình thường thì mát nhưng khi render video quạt hơi ồn.");
+        }
+        if (products.size() > 2) {
+            createReview(customer, products.get(2), 5.0f, "Chơi game AAA max setting cực kỳ phê! Đáng từng đồng bỏ ra.");
+            createReview(customer, products.get(2), 1.0f, "Spam: Quảng cáo link bán đồ linh tinh không liên quan.");
+        }
+    }
+
+    private void createReview(User user, Product product, float rating, String comment) {
+        Review r = new Review();
+        r.setUser(user);
+        r.setProduct(product);
+        r.setRating(rating);
+        r.setComment(comment);
+        r.setCreatedAt(java.time.LocalDateTime.now().minusDays((long) (Math.random() * 8)));
+        reviewRepository.save(r);
     }
 
     private void createCategory(String name, String desc) {

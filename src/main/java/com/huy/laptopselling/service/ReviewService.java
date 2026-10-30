@@ -55,6 +55,17 @@ public class ReviewService {
         return reviews.stream().map(this::convertToResponseDTO).toList();
     }
 
+    public org.springframework.data.domain.Page<ReviewResponseDTO> getAllReviews(Float rating, org.springframework.data.domain.Pageable pageable) {
+        org.springframework.data.domain.Page<Review> page = reviewRepository.searchReviews(rating, pageable);
+        return page.map(this::convertToResponseDTO);
+    }
+
+    public void deleteReview(Long id) {
+        Review review = reviewRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Review not found with id: " + id));
+        reviewRepository.delete(review);
+    }
+
     private ReviewResponseDTO convertToResponseDTO(Review review) {
         ReviewResponseDTO dto = new ReviewResponseDTO();
         dto.setId(review.getId());

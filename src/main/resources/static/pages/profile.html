@@ -148,6 +148,64 @@
       </form>
     </div>
 
+    <!-- Change Password Card -->
+    <div class="p-6 sm:p-8 rounded-3xl bg-surface-container-lowest border border-subtle ambient-shadow mt-6">
+      <h3 class="font-bold text-base mb-6 pb-3 border-b border-subtle flex items-center gap-2">
+        <span class="material-symbols-outlined text-neon-purple">lock_reset</span>
+        <span>Đổi mật khẩu tài khoản</span>
+      </h3>
+
+      <form id="form-change-password" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1.5" for="current-password">
+            Mật khẩu hiện tại
+          </label>
+          <input 
+            id="current-password" 
+            type="password" 
+            required 
+            placeholder="Nhập mật khẩu hiện tại" 
+            class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-neon-purple focus:ring-1 focus:ring-neon-purple outline-none"
+          >
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1.5" for="new-password">
+            Mật khẩu mới (Tối thiểu 6 ký tự)
+          </label>
+          <input 
+            id="new-password" 
+            type="password" 
+            required 
+            minlength="6"
+            placeholder="Nhập mật khẩu mới" 
+            class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-neon-purple focus:ring-1 focus:ring-neon-purple outline-none"
+          >
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-outline mb-1.5" for="confirm-password">
+            Xác nhận mật khẩu mới
+          </label>
+          <input 
+            id="confirm-password" 
+            type="password" 
+            required 
+            minlength="6"
+            placeholder="Nhập lại mật khẩu mới" 
+            class="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-neon-purple focus:ring-1 focus:ring-neon-purple outline-none"
+          >
+        </div>
+
+        <div class="pt-4 flex justify-end">
+          <button type="submit" class="px-8 py-3 rounded-xl font-bold text-xs sm:text-sm shadow-lg flex items-center gap-2 bg-gradient-to-r from-neon-purple to-electric-blue text-white hover:opacity-90 transition-all">
+            <span class="material-symbols-outlined text-lg">vpn_key</span>
+            <span>ĐỔI MẬT KHẨU</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
   </main>
 
   <!-- Footer -->
@@ -206,6 +264,30 @@
             Toast.success('Cập nhật hồ sơ thành công!');
           } catch (err) {
             Toast.error(err.message || 'Cập nhật không thành công');
+          }
+        });
+      }
+
+      // Handle change password
+      const pwdForm = document.getElementById('form-change-password');
+      if (pwdForm) {
+        pwdForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const currentPassword = document.getElementById('current-password').value;
+          const newPassword = document.getElementById('new-password').value;
+          const confirmPassword = document.getElementById('confirm-password').value;
+
+          if (newPassword !== confirmPassword) {
+            Toast.error('Mật khẩu xác nhận không khớp với mật khẩu mới!');
+            return;
+          }
+
+          try {
+            await AuthAPI.changePassword({ currentPassword, newPassword });
+            Toast.success('Đổi mật khẩu thành công!');
+            pwdForm.reset();
+          } catch (err) {
+            Toast.error(err.message || 'Đổi mật khẩu không thành công');
           }
         });
       }

@@ -1,5 +1,6 @@
 package com.huy.laptopselling.service;
 
+import com.huy.laptopselling.dto.OrderCancelRequestDTO;
 import com.huy.laptopselling.dto.OrderItemRequestDTO;
 import com.huy.laptopselling.dto.OrderItemResponseDTO;
 import com.huy.laptopselling.dto.OrderRequestDTO;
@@ -9,6 +10,7 @@ import com.huy.laptopselling.exception.BadRequestException;
 import com.huy.laptopselling.exception.ResourceNotFoundException;
 import com.huy.laptopselling.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +34,20 @@ public class OrderService {
 
     @Autowired
     private UserRepository userRepository;
+
+    private boolean isCurrentUserOrAdmin(Order order) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) {
+            return false;
+        }
+        boolean isAdmin = auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return true;
+        }
+        String currentUsername = auth.getName();
+        return order.getUser() != null && currentUsername.equals(order.getUser().getUsername());
+    }
 
     @Transactional
     public OrderResponseDTO createOrder(OrderRequestDTO dto) {
@@ -86,7 +102,43 @@ public class OrderService {
     public OrderResponseDTO getOrderById(Long orderId) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + orderId));
+        if (!isCurrentUserOrAdmin(order)) {
+            throw new BadRequestException("Bạn không có quyền xem thông tin đơn hàng này!");
+        }
         return convertToResponseDTO(order);
+    }
+
+    @Transactional
+    public OrderResponseDTO cancelOrder(Long orderId, OrderCancelRequestDTO dto) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng với id: " + orderId));
+
+        if (!isCurrentUserOrAdmin(order)) {
+            throw new BadRequestException("Bạn không có quyền hủy đơn hàng này!");
+        }
+
+        if (!"PENDING".equalsIgnoreCase(order.getStatus())) {
+            throw new BadRequestException("Chỉ có thể hủy đơn hàng khi đơn đang ở trạng thái PENDING (chờ xử lý)!");
+        }
+
+        order.setStatus("CANCELLED");
+        if (dto != null && dto.getCancelReason() != null && !dto.getCancelReason().trim().isEmpty()) {
+            order.setCancelReason(dto.getCancelReason().trim());
+        }
+
+        // Hoàn lại số lượng tồn kho (stockQuantity) cho các sản phẩm trong đơn hàng
+        List<OrderDetail> details = orderDetailRepository.findByOrderId(order.getId());
+        for (OrderDetail detail : details) {
+            Product product = detail.getProduct();
+            if (product != null) {
+                int currentStock = product.getStockQuantity() != null ? product.getStockQuantity() : 0;
+                product.setStockQuantity(currentStock + detail.getQuantity());
+                productRepository.save(product);
+            }
+        }
+
+        Order updatedOrder = orderRepository.save(order);
+        return convertToResponseDTO(updatedOrder);
     }
 
     @Transactional
@@ -106,6 +158,7 @@ public class OrderService {
         dto.setStatus(order.getStatus());
         dto.setShippingAddress(order.getShippingAddress());
         dto.setPhoneNumber(order.getPhoneNumber());
+        dto.setCancelReason(order.getCancelReason());
 
         if (order.getUser() != null) {
             dto.setUsername(order.getUser().getUsername());
@@ -118,6 +171,7 @@ public class OrderService {
             itemDTO.setId(detail.getId());
             itemDTO.setProductId(detail.getProduct() != null ? detail.getProduct().getId() : null);
             itemDTO.setProductName(detail.getProduct() != null ? detail.getProduct().getName() : null);
+            itemDTO.setThumbnailUrl(detail.getProduct() != null ? detail.getProduct().getThumbnailUrl() : null);
             itemDTO.setQuantity(detail.getQuantity());
             itemDTO.setPrice(detail.getPrice());
             itemDTOs.add(itemDTO);

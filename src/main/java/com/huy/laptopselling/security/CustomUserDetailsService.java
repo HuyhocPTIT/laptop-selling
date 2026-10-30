@@ -31,10 +31,16 @@ public class CustomUserDetailsService implements UserDetailsService {
 
         String roleName = rawRole.startsWith("ROLE_") ? rawRole : "ROLE_" + rawRole;
 
-        // 3. Trả về đối tượng UserDetails chuẩn của Spring Security
+        boolean enabled = user.getActive() == null || Boolean.TRUE.equals(user.getActive());
+
+        // 3. Trả về đối tượng UserDetails chuẩn của Spring Security có kiểm tra trạng thái hoạt động
         return new org.springframework.security.core.userdetails.User(
                 user.getUsername(),
                 user.getPassword(),
+                enabled, // enabled
+                true,    // accountNonExpired
+                true,    // credentialsNonExpired
+                true,    // accountNonLocked
                 Collections.singletonList(new SimpleGrantedAuthority(roleName))
         );
     }

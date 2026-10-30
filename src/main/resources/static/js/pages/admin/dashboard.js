@@ -1,14 +1,14 @@
-/**
- * HuyCom - Admin Dashboard Logic
- */
+let revenueChartInstance = null;
 
 document.addEventListener('DOMContentLoaded', () => {
-  if (!AuthService.isAuthenticated()) {
+  if (!AuthService.isAdmin()) {
     window.location.href = '/pages/login.html?redirect=/admin/index.html';
     return;
   }
 
   loadStats();
+  loadTopProducts();
+  loadRevenueChart();
   loadRecentOrders();
 });
 
@@ -25,6 +25,203 @@ async function loadStats() {
     console.warn('Could not load admin stats:', err);
   }
 }
+
+async function loadTopProducts() {
+  const tbody = document.getElementById('top-products-body');
+  if (!tbody) return;
+
+  const sortSelect = document.getElementById('top-products-sort');
+  const sortBy = sortSelect ? sortSelect.value : 'quantity';
+  const subtitle = document.getElementById('top-products-subtitle');
+  if (subtitle) {
+    subtitle.textContent = sortBy === 'revenue' ? 'Xếp hạng theo tổng doanh thu tiền bán' : 'Xếp hạng theo số lượng đã bán';
+  }
+
+  try {
+    const list = await AdminAPI.getTopProducts(5, sortBy);
+    if (!Array.isArray(list) || list.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="3" class="py-6 text-center text-xs text-outline">
+            Chưa có sản phẩm nào được bán.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = list.map((item, index) => {
+      const thumb = item.thumbnailUrl
+        ? `<img src="${FormatUtil.escapeHtml(item.thumbnailUrl)}" class="w-8 h-8 rounded-lg object-contain border border-subtle p-0.5">`
+        : `<span class="material-symbols-outlined text-lg text-electric-blue">laptop_mac</span>`;
+
+      const isSortQuantity = sortBy === 'quantity';
+      const isSortRevenue = sortBy === 'revenue';
+
+      return `
+        <tr class="hover:bg-surface-container-low transition-colors">
+          <td class="py-2.5 flex items-center gap-2.5">
+            <span class="w-4 text-center font-bold text-xs ${index === 0 ? 'text-amber-500' : 'text-outline'}">#${index + 1}</span>
+            <div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center flex-shrink-0">
+              ${thumb}
+            </div>
+            <span class="font-semibold text-xs text-on-surface line-clamp-1 max-w-[150px] sm:max-w-[200px]" title="${FormatUtil.escapeHtml(item.productName || '')}">
+              ${FormatUtil.escapeHtml(item.productName || 'Sản phẩm')}
+            </span>
+          </td>
+          <td class="py-2.5 text-center font-bold text-xs ${isSortQuantity ? 'text-electric-blue font-extrabold' : 'text-on-surface'} font-['Outfit']">
+            ${item.totalSold || 0}
+          </td>
+          <td class="py-2.5 text-right font-bold text-xs ${isSortRevenue ? 'text-neon-purple font-extrabold' : 'text-on-surface'} font-['Outfit']">
+            ${FormatUtil.formatVND(item.totalRevenue || 0)}
+          </td>
+        </tr>
+      `;
+    }).join('');
+  } catch (err) {
+    console.warn('Error loading top products:', err);
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="3" class="py-4 text-center text-xs text-outline">
+          Không thể tải dữ liệu top sản phẩm.
+        </td>
+      </tr>
+    `;
+  }
+}
+
+async function loadRevenueChart() {
+  const canvas = document.getElementById('revenue-chart-canvas');
+  if (!canvas) return;
+
+  const periodSelect = document.getElementById('revenue-period-select');
+  const period = periodSelect ? periodSelect.value : 'month';
+  const subtitle = document.getElementById('revenue-period-subtitle');
+  const currentYear = new Date().getFullYear();
+
+  if (subtitle) {
+    switch (period) {
+      case 'day':
+        subtitle.textContent = 'Doanh thu 7 ngày gần nhất';
+        break;
+      case 'week':
+        subtitle.textContent = 'Doanh thu 4 tuần gần nhất';
+        break;
+      case 'quarter':
+        subtitle.textContent = `Doanh thu 4 quý (Năm ${currentYear})`;
+        break;
+      case 'year':
+        subtitle.textContent = 'Doanh thu 5 năm gần nhất';
+        break;
+      case 'month':
+      default:
+        subtitle.textContent = `Doanh thu theo 12 tháng (Năm ${currentYear})`;
+        break;
+    }
+  }
+
+  try {
+    const list = await AdminAPI.getRevenueReport(period, currentYear);
+    if (!Array.isArray(list) || list.length === 0) return;
+
+    const labels = list.map(item => item.label);
+    const revenues = list.map(item => item.revenue || 0);
+    const totalOrders = list.map(item => item.totalOrders || 0);
+
+    const ctx = canvas.getContext('2d');
+
+    // Tạo gradient màu tím xanh hiện đại cho biểu đồ
+    const gradient = ctx.createLinearGradient(0, 0, 0, 200);
+    gradient.addColorStop(0, '#7c3aed'); // neon purple
+    gradient.addColorStop(1, '#2563eb'); // electric blue
+
+    if (revenueChartInstance) {
+      revenueChartInstance.destroy();
+    }
+
+    revenueChartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Doanh thu',
+          data: revenues,
+          backgroundColor: gradient,
+          borderRadius: 6,
+          borderSkipped: false,
+          maxBarThickness: 38
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: false
+          },
+          tooltip: {
+            backgroundColor: '#0f172a',
+            titleColor: '#ffffff',
+            bodyColor: '#e2e8f0',
+            padding: 10,
+            cornerRadius: 8,
+            callbacks: {
+              label: function(context) {
+                const val = context.raw || 0;
+                const idx = context.dataIndex;
+                const orders = totalOrders[idx] || 0;
+                return [
+                  ` Doanh thu: ${FormatUtil.formatVND(val)}`,
+                  ` Số đơn hàng: ${orders} đơn`
+                ];
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: {
+              display: false
+            },
+            ticks: {
+              font: {
+                family: 'Outfit, sans-serif',
+                size: 11,
+                weight: 'bold'
+              },
+              color: '#64748b'
+            }
+          },
+          y: {
+            beginAtZero: true,
+            grid: {
+              color: 'rgba(226, 232, 240, 0.6)'
+            },
+            ticks: {
+              font: {
+                family: 'Outfit, sans-serif',
+                size: 10
+              },
+              color: '#94a3b8',
+              callback: function(value) {
+                if (value >= 1000000000) return (value / 1000000000).toFixed(1) + ' tỷ';
+                if (value >= 1000000) return (value / 1000000).toFixed(0) + ' tr';
+                if (value >= 1000) return (value / 1000).toFixed(0) + ' k';
+                return value;
+              }
+            }
+          }
+        }
+      }
+    });
+
+  } catch (err) {
+    console.warn('Error loading revenue chart:', err);
+  }
+}
+
+window.loadTopProducts = loadTopProducts;
+window.loadRevenueChart = loadRevenueChart;
 
 async function loadRecentOrders() {
   const tbody = document.getElementById('admin-recent-orders-body');
@@ -88,3 +285,23 @@ async function loadRecentOrders() {
     `;
   }
 }
+
+async function handleSeedSampleData() {
+  if (!confirm('Bạn có muốn tự động tạo hơn 30 đơn hàng mẫu trải dài từ đầu năm đến nay (2024 - 2026) để phục vụ test thống kê không?')) return;
+
+  try {
+    Toast.info('Đang nạp dữ liệu đơn hàng mẫu...');
+    const res = await AdminAPI.seedSampleOrders();
+    Toast.success(res.message || 'Đã nạp dữ liệu đơn hàng mẫu thành công!');
+    setTimeout(() => {
+      loadStats();
+      loadTopProducts();
+      loadRevenueChart();
+      loadRecentOrders();
+    }, 500);
+  } catch (err) {
+    Toast.error(err.message || 'Không thể tạo dữ liệu mẫu');
+  }
+}
+
+window.handleSeedSampleData = handleSeedSampleData;

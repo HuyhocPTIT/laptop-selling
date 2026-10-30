@@ -1,5 +1,6 @@
 package com.huy.laptopselling.controller;
 
+import com.huy.laptopselling.dto.OrderCancelRequestDTO;
 import com.huy.laptopselling.dto.OrderRequestDTO;
 import com.huy.laptopselling.dto.OrderResponseDTO;
 import com.huy.laptopselling.service.OrderService;
@@ -31,6 +32,13 @@ public class OrderController {
     @GetMapping("/{id}")
     public ResponseEntity<OrderResponseDTO> getOrderById(@PathVariable Long id) {
         return ResponseEntity.ok(orderService.getOrderById(id));
+    }
+
+    @PutMapping("/{id}/cancel")
+    public ResponseEntity<OrderResponseDTO> cancelOrder(
+            @PathVariable Long id,
+            @RequestBody(required = false) OrderCancelRequestDTO dto) {
+        return ResponseEntity.ok(orderService.cancelOrder(id, dto));
     }
 
     @PutMapping("/{id}/status")
