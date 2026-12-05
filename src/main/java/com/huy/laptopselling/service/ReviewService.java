@@ -5,11 +5,13 @@ import com.huy.laptopselling.dto.ReviewResponseDTO;
 import com.huy.laptopselling.entity.Product;
 import com.huy.laptopselling.entity.Review;
 import com.huy.laptopselling.entity.User;
+import com.huy.laptopselling.exception.BadRequestException;
 import com.huy.laptopselling.exception.ResourceNotFoundException;
 import com.huy.laptopselling.repository.ProductRepository;
 import com.huy.laptopselling.repository.ReviewRepository;
 import com.huy.laptopselling.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
@@ -63,6 +65,43 @@ public class ReviewService {
     public void deleteReview(Long id) {
         Review review = reviewRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Review not found with id: " + id));
+        reviewRepository.delete(review);
+    }
+
+    private boolean isReviewOwnerOrAdmin(Review review) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) {
+            return false;
+        }
+        boolean isAdmin = auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return true;
+        }
+        return review.getUser() != null && auth.getName().equals(review.getUser().getUsername());
+    }
+
+    public ReviewResponseDTO updateReview(Long id, ReviewRequestDTO dto) {
+        Review review = reviewRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Review not found with id: " + id));
+        if (!isReviewOwnerOrAdmin(review)) {
+            throw new BadRequestException("Bạn không có quyền chỉnh sửa đánh giá này!");
+        }
+        if (dto.getRating() != null) {
+            review.setRating(dto.getRating());
+        }
+        if (dto.getComment() != null) {
+            review.setComment(dto.getComment());
+        }
+        return convertToResponseDTO(reviewRepository.save(review));
+    }
+
+    public void deleteReviewByOwnerOrAdmin(Long id) {
+        Review review = reviewRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Review not found with id: " + id));
+        if (!isReviewOwnerOrAdmin(review)) {
+            throw new BadRequestException("Bạn không có quyền xóa đánh giá này!");
+        }
         reviewRepository.delete(review);
     }
 

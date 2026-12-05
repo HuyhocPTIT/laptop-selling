@@ -6,6 +6,10 @@ import com.huy.laptopselling.dto.OrderResponseDTO;
 import com.huy.laptopselling.service.OrderService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -46,8 +50,19 @@ public class OrderController {
         return ResponseEntity.ok(orderService.updateOrderStatus(id, status));
     }
 
+    @GetMapping("/admin")
+    public ResponseEntity<Page<OrderResponseDTO>> getAdminOrdersPaginated(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
+        return ResponseEntity.ok(orderService.getAdminOrders(keyword, status, pageable));
+    }
+
     @GetMapping("/admin/all")
-    public ResponseEntity<List<OrderResponseDTO>> getAllOrders(){
+    public ResponseEntity<List<OrderResponseDTO>> getAllOrders() {
         return ResponseEntity.ok(orderService.getAllOrdersForAdmin());
     }
 }

@@ -34,7 +34,7 @@ public class AdminReportService {
     public DashboardStatsDTO getDashboardStats() {
         List<Order> orders = orderRepository.findAll();
         double totalRevenue = orders.stream()
-                .filter(o -> o.getStatus() == null || !"CANCELLED".equalsIgnoreCase(o.getStatus()))
+                .filter(o -> o.getStatus() == null || (!"CANCELLED".equalsIgnoreCase(o.getStatus()) && !"FAILED".equalsIgnoreCase(o.getStatus())))
                 .mapToDouble(o -> o.getTotalAmount() != null ? o.getTotalAmount() : 0.0)
                 .sum();
 

@@ -13,5 +13,7 @@ public class ProductResponseDTO {
     private Integer stockQuantity;
     private String categoryName;
     private String brandName;
+    private Double averageRating;
+    private Long reviewCount;
     private ProductSpecDTO productSpec;
 }

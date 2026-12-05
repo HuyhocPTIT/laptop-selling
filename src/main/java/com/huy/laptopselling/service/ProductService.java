@@ -12,12 +12,16 @@ import com.huy.laptopselling.repository.BrandRepository;
 import com.huy.laptopselling.repository.CategoryRepository;
 import com.huy.laptopselling.repository.ProductRepository;
 import com.huy.laptopselling.repository.ProductSpecRepository;
+import com.huy.laptopselling.repository.ReviewRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Service
 public class ProductService {
@@ -32,6 +36,9 @@ public class ProductService {
 
     @Autowired
     private ProductSpecRepository productSpecRepository;
+
+    @Autowired
+    private ReviewRepository reviewRepository;
 
     public Product getProductById(Long id) {
         return productRepository.findById(id).orElse(null);
@@ -108,11 +115,46 @@ public class ProductService {
         return convertToResponseDTO(updatedProduct);
     }
 
-    public Page<Product> filterProducts(String name, Long categoryId, Long brandId, Double minPrice, Double maxPrice, Pageable pageable) {
-        return productRepository.filterProducts(name, categoryId, brandId, minPrice, maxPrice, pageable);
+    public Page<Product> filterProducts(String name, Long categoryId, Long brandId, Double minPrice, Double maxPrice, Boolean inStock, Pageable pageable) {
+        return productRepository.filterProducts(name, categoryId, brandId, minPrice, maxPrice, inStock, pageable);
+    }
+
+    public Page<ProductResponseDTO> filterAndMapProducts(String name, Long categoryId, Long brandId, Double minPrice, Double maxPrice, Boolean inStock, Pageable pageable) {
+        Page<Product> productPage = productRepository.filterProducts(name, categoryId, brandId, minPrice, maxPrice, inStock, pageable);
+
+        List<Long> productIds = productPage.getContent().stream().map(Product::getId).toList();
+        Map<Long, double[]> ratingMap = new HashMap<>();
+        if (!productIds.isEmpty()) {
+            List<Object[]> summaries = reviewRepository.getRatingSummariesByProductIds(productIds);
+            for (Object[] row : summaries) {
+                Long pid = ((Number) row[0]).longValue();
+                double avg = row[1] != null ? ((Number) row[1]).doubleValue() : 0.0;
+                double cnt = row[2] != null ? ((Number) row[2]).doubleValue() : 0.0;
+                ratingMap.put(pid, new double[]{avg, cnt});
+            }
+        }
+
+        return productPage.map(p -> {
+            double[] stats = ratingMap.getOrDefault(p.getId(), new double[]{0.0, 0.0});
+            return convertToResponseDTO(p, stats[0], (long) stats[1]);
+        });
     }
 
     public ProductResponseDTO convertToResponseDTO(Product product) {
+        double avgRating = 0.0;
+        long reviewCount = 0L;
+        if (product.getId() != null) {
+            List<Object[]> summary = reviewRepository.getRatingSummaryByProductId(product.getId());
+            if (summary != null && !summary.isEmpty()) {
+                Object[] row = summary.get(0);
+                avgRating = row[0] != null ? ((Number) row[0]).doubleValue() : 0.0;
+                reviewCount = row[1] != null ? ((Number) row[1]).longValue() : 0L;
+            }
+        }
+        return convertToResponseDTO(product, avgRating, reviewCount);
+    }
+
+    public ProductResponseDTO convertToResponseDTO(Product product, double avgRating, long reviewCount) {
         ProductResponseDTO dto = new ProductResponseDTO();
         dto.setId(product.getId());
         dto.setName(product.getName());
@@ -121,6 +163,8 @@ public class ProductService {
         dto.setBasePrice(product.getBasePrice());
         dto.setStockQuantity(product.getStockQuantity());
         dto.setThumbnailUrl(product.getThumbnailUrl());
+        dto.setAverageRating(Math.round(avgRating * 10.0) / 10.0);
+        dto.setReviewCount(reviewCount);
 
         if (product.getCategory() != null) {
             dto.setCategoryName(product.getCategory().getName());

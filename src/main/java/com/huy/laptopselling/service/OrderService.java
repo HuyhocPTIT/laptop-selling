@@ -10,6 +10,8 @@ import com.huy.laptopselling.exception.BadRequestException;
 import com.huy.laptopselling.exception.ResourceNotFoundException;
 import com.huy.laptopselling.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -49,6 +51,25 @@ public class OrderService {
         return order.getUser() != null && currentUsername.equals(order.getUser().getUsername());
     }
 
+    /**
+     * Hoàn lại tồn kho cho các sản phẩm thuộc đơn hàng khi hủy hoặc thanh toán thất bại.
+     */
+    private void restoreStockForOrder(Order order) {
+        List<OrderDetail> details = orderDetailRepository.findByOrderId(order.getId());
+        for (OrderDetail detail : details) {
+            Product product = detail.getProduct();
+            if (product != null) {
+                int currentStock = product.getStockQuantity() != null ? product.getStockQuantity() : 0;
+                product.setStockQuantity(currentStock + detail.getQuantity());
+                productRepository.save(product);
+            }
+        }
+    }
+
+    private boolean isInactiveOrderStatus(String status) {
+        return "CANCELLED".equalsIgnoreCase(status) || "FAILED".equalsIgnoreCase(status);
+    }
+
     @Transactional
     public OrderResponseDTO createOrder(OrderRequestDTO dto) {
         String currentUsername = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -56,12 +77,15 @@ public class OrderService {
         User user = userRepository.findByUsername(currentUsername)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with username: " + currentUsername));
 
+        String paymentMethod = "VNPAY".equalsIgnoreCase(dto.getPaymentMethod()) ? "VNPAY" : "COD";
+
         Order order = new Order();
         order.setUser(user);
         order.setShippingAddress(dto.getShippingAddress());
         order.setPhoneNumber(dto.getPhoneNumber());
         order.setOrderDate(LocalDate.now());
         order.setStatus("PENDING");
+        order.setPaymentMethod(paymentMethod);
 
         Order savedOrder = orderRepository.save(order);
         float totalAmount = 0;
@@ -108,6 +132,43 @@ public class OrderService {
         return convertToResponseDTO(order);
     }
 
+    public Order getOrderForVnpayPayment(Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + orderId));
+        if (!isCurrentUserOrAdmin(order)) {
+            throw new BadRequestException("Bạn không có quyền thanh toán đơn hàng này!");
+        }
+        if (!"PENDING".equalsIgnoreCase(order.getStatus())) {
+            throw new BadRequestException("Chỉ có thể thanh toán đơn hàng đang ở trạng thái PENDING!");
+        }
+        return order;
+    }
+
+    @Transactional
+    public void handleVnpaySuccess(Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + orderId));
+        if (!"PAID".equalsIgnoreCase(order.getStatus())) {
+            order.setStatus("PAID");
+            if (order.getPaymentMethod() == null) {
+                order.setPaymentMethod("VNPAY");
+            }
+            orderRepository.save(order);
+        }
+    }
+
+    @Transactional
+    public void handleVnpayFailed(Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + orderId));
+        if ("PENDING".equalsIgnoreCase(order.getStatus())) {
+            order.setStatus("FAILED");
+            order.setCancelReason("Thanh toán VNPay thất bại hoặc bị hủy");
+            restoreStockForOrder(order);
+            orderRepository.save(order);
+        }
+    }
+
     @Transactional
     public OrderResponseDTO cancelOrder(Long orderId, OrderCancelRequestDTO dto) {
         Order order = orderRepository.findById(orderId)
@@ -126,16 +187,7 @@ public class OrderService {
             order.setCancelReason(dto.getCancelReason().trim());
         }
 
-        // Hoàn lại số lượng tồn kho (stockQuantity) cho các sản phẩm trong đơn hàng
-        List<OrderDetail> details = orderDetailRepository.findByOrderId(order.getId());
-        for (OrderDetail detail : details) {
-            Product product = detail.getProduct();
-            if (product != null) {
-                int currentStock = product.getStockQuantity() != null ? product.getStockQuantity() : 0;
-                product.setStockQuantity(currentStock + detail.getQuantity());
-                productRepository.save(product);
-            }
-        }
+        restoreStockForOrder(order);
 
         Order updatedOrder = orderRepository.save(order);
         return convertToResponseDTO(updatedOrder);
@@ -145,7 +197,23 @@ public class OrderService {
     public OrderResponseDTO updateOrderStatus(Long orderId, String status) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + orderId));
-        order.setStatus(status.toUpperCase());
+
+        String previousStatus = order.getStatus() != null ? order.getStatus().toUpperCase() : "PENDING";
+        String nextStatus = status.toUpperCase();
+
+        if (previousStatus.equals(nextStatus)) {
+            return convertToResponseDTO(order);
+        }
+
+        if (isInactiveOrderStatus(previousStatus)) {
+            throw new BadRequestException("Đơn hàng đã ở trạng thái " + previousStatus + ", không thể khôi phục hoặc chuyển trạng thái!");
+        }
+
+        if (isInactiveOrderStatus(nextStatus)) {
+            restoreStockForOrder(order);
+        }
+
+        order.setStatus(nextStatus);
         Order updatedOrder = orderRepository.save(order);
         return convertToResponseDTO(updatedOrder);
     }
@@ -159,6 +227,7 @@ public class OrderService {
         dto.setShippingAddress(order.getShippingAddress());
         dto.setPhoneNumber(order.getPhoneNumber());
         dto.setCancelReason(order.getCancelReason());
+        dto.setPaymentMethod(order.getPaymentMethod() != null ? order.getPaymentMethod() : "COD");
 
         if (order.getUser() != null) {
             dto.setUsername(order.getUser().getUsername());
@@ -181,7 +250,14 @@ public class OrderService {
         return dto;
     }
 
-    public List<OrderResponseDTO> getAllOrdersForAdmin(){
+    public Page<OrderResponseDTO> getAdminOrders(String keyword, String status, Pageable pageable) {
+        String cleanKeyword = (keyword != null && !keyword.trim().isEmpty()) ? keyword.trim() : null;
+        String cleanStatus = (status != null && !status.trim().isEmpty()) ? status.trim() : null;
+        return orderRepository.searchAdminOrders(cleanKeyword, cleanStatus, pageable)
+                .map(this::convertToResponseDTO);
+    }
+
+    public List<OrderResponseDTO> getAllOrdersForAdmin() {
         List<Order> orders = orderRepository.findAll();
         return orders.stream().map(this::convertToResponseDTO).collect(Collectors.toList());
     }

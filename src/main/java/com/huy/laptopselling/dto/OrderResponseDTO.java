@@ -14,5 +14,6 @@ public class OrderResponseDTO {
     private String phoneNumber;
     private String username;
     private String cancelReason;
+    private String paymentMethod;
     private List<OrderItemResponseDTO> items;
 }

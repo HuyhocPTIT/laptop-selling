@@ -1,15 +1,22 @@
 package com.huy.laptopselling.controller;
 
 import com.huy.laptopselling.dto.AuthResponseDTO;
+import com.huy.laptopselling.dto.ChangePasswordRequestDTO;
+import com.huy.laptopselling.dto.ForgotPasswordRequestDTO;
 import com.huy.laptopselling.dto.LoginDTO;
 import com.huy.laptopselling.dto.RegisterRequestDTO;
+import com.huy.laptopselling.dto.ResetPasswordRequestDTO;
+import com.huy.laptopselling.entity.PasswordResetToken;
 import com.huy.laptopselling.entity.Role;
 import com.huy.laptopselling.entity.User;
 import com.huy.laptopselling.exception.BadRequestException;
+import com.huy.laptopselling.repository.PasswordResetTokenRepository;
 import com.huy.laptopselling.repository.RoleRepository;
 import com.huy.laptopselling.repository.UserRepository;
 import com.huy.laptopselling.security.JwtTokenProvider;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -17,14 +24,24 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.security.SecureRandom;
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
+
+    private static final Logger logger = LoggerFactory.getLogger(AuthController.class);
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+
     @Autowired
     private AuthenticationManager authenticationManager;
 
@@ -33,6 +50,9 @@ public class AuthController {
 
     @Autowired
     private RoleRepository roleRepository;
+
+    @Autowired
+    private PasswordResetTokenRepository passwordResetTokenRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -84,7 +104,7 @@ public class AuthController {
     }
 
     @PostMapping("/change-password")
-    public ResponseEntity<java.util.Map<String, Object>> changePassword(@Valid @RequestBody com.huy.laptopselling.dto.ChangePasswordRequestDTO dto) {
+    public ResponseEntity<Map<String, Object>> changePassword(@Valid @RequestBody ChangePasswordRequestDTO dto) {
         String currentUsername = SecurityContextHolder.getContext().getAuthentication().getName();
         User user = userRepository.findByUsername(currentUsername)
                 .orElseThrow(() -> new BadRequestException("Không tìm thấy người dùng hiện tại"));
@@ -100,9 +120,67 @@ public class AuthController {
         user.setPassword(passwordEncoder.encode(dto.getNewPassword()));
         userRepository.save(user);
 
-        java.util.Map<String, Object> response = new java.util.HashMap<>();
+        Map<String, Object> response = new HashMap<>();
         response.put("success", true);
         response.put("message", "Đổi mật khẩu thành công!");
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/forgot-password")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> forgotPassword(@Valid @RequestBody ForgotPasswordRequestDTO dto) {
+        String email = dto.getEmail().trim();
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy tài khoản nào đăng ký với email này!"));
+
+        // Vô hiệu hóa các mã OTP cũ chưa sử dụng của user
+        passwordResetTokenRepository.invalidateAllActiveTokensForUser(user);
+
+        String otp = String.format("%06d", SECURE_RANDOM.nextInt(1_000_000));
+        PasswordResetToken resetToken = new PasswordResetToken();
+        resetToken.setUser(user);
+        resetToken.setOtp(otp);
+        resetToken.setExpiryDate(LocalDateTime.now().plusMinutes(15));
+        resetToken.setUsed(false);
+        passwordResetTokenRepository.save(resetToken);
+
+        logger.info("[PASSWORD RESET OTP] Email: {} | Username: {} | OTP: {} (Hết hạn sau 15 phút)",
+                email, user.getUsername(), otp);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("message", "Mã OTP khôi phục mật khẩu đã được tạo (hiệu lực 15 phút).");
+        // Trả về devOtp để hỗ trợ kiểm thử khi chưa cấu hình SMTP server
+        response.put("devOtp", otp);
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/reset-password")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> resetPassword(@Valid @RequestBody ResetPasswordRequestDTO dto) {
+        String email = dto.getEmail().trim();
+        String otp = dto.getOtp().trim();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new BadRequestException("Email không tồn tại trong hệ thống!"));
+
+        PasswordResetToken resetToken = passwordResetTokenRepository
+                .findTopByUserAndOtpAndUsedFalseOrderByCreatedAtDesc(user, otp)
+                .orElseThrow(() -> new BadRequestException("Mã OTP không chính xác hoặc đã được sử dụng!"));
+
+        if (resetToken.getExpiryDate().isBefore(LocalDateTime.now())) {
+            throw new BadRequestException("Mã OTP đã hết hạn! Vui lòng yêu cầu gửi lại mã mới.");
+        }
+
+        user.setPassword(passwordEncoder.encode(dto.getNewPassword()));
+        userRepository.save(user);
+
+        resetToken.setUsed(true);
+        passwordResetTokenRepository.save(resetToken);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("message", "Đặt lại mật khẩu thành công! Bạn có thể đăng nhập bằng mật khẩu mới.");
         return ResponseEntity.ok(response);
     }
 }

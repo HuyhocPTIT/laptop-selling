@@ -1,21 +1,19 @@
 package com.huy.laptopselling.controller;
 
 import com.huy.laptopselling.entity.Order;
-import com.huy.laptopselling.exception.ResourceNotFoundException;
-import com.huy.laptopselling.repository.OrderRepository;
+import com.huy.laptopselling.service.OrderService;
 import com.huy.laptopselling.service.VNPayService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
-import java.util.Map;
-
-import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/payment")
@@ -24,12 +22,11 @@ public class PaymentController {
     private VNPayService vnpayService;
 
     @Autowired
-    private OrderRepository orderRepository;
+    private OrderService orderService;
 
     @GetMapping("/create-vnpay-url/{orderId}")
     public ResponseEntity<Map<String, String>> createVnpayUrl(@PathVariable Long orderId, HttpServletRequest request) {
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + orderId));
+        Order order = orderService.getOrderForVnpayPayment(orderId);
 
         long totalAmount = order.getTotalAmount().longValue();
         String paymentUrl = vnpayService.createPaymentUrl(orderId, totalAmount, request);
@@ -56,18 +53,12 @@ public class PaymentController {
         }
 
         Long orderId = Long.parseLong(txnRef);
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + orderId));
 
         if ("00".equals(responseCode)) {
-            order.setStatus("PAID");
-            orderRepository.save(order);
-
+            orderService.handleVnpaySuccess(orderId);
             response.sendRedirect("/pages/payment-result.html?status=SUCCESS&orderId=" + orderId + "&vnp_ResponseCode=00&vnp_TxnRef=" + txnRef);
         } else {
-            order.setStatus("FAILED");
-            orderRepository.save(order);
-
+            orderService.handleVnpayFailed(orderId);
             response.sendRedirect("/pages/payment-result.html?status=FAILED&orderId=" + orderId + "&vnp_ResponseCode=" + responseCode + "&vnp_TxnRef=" + txnRef);
         }
     }

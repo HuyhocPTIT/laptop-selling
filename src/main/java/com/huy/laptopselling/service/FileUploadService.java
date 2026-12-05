@@ -78,4 +78,28 @@ public class FileUploadService {
             throw new BadRequestException("Không thể lưu trữ file. Lỗi: " + ex.getMessage());
         }
     }
+
+    public boolean deleteImage(String fileUrl) {
+        if (fileUrl == null || fileUrl.trim().isEmpty()) {
+            throw new BadRequestException("Đường dẫn file không được để trống!");
+        }
+
+        String trimmed = fileUrl.trim();
+        int idx = trimmed.lastIndexOf("/uploads/");
+        String fileName = (idx >= 0) ? trimmed.substring(idx + "/uploads/".length()) : trimmed;
+        if (fileName.contains("/") || fileName.contains("\\") || fileName.contains("..")) {
+            throw new BadRequestException("Tên file không hợp lệ!");
+        }
+
+        try {
+            Path uploadPath = Paths.get(uploadDirName).toAbsolutePath().normalize();
+            Path targetLocation = uploadPath.resolve(fileName).normalize();
+            if (!targetLocation.startsWith(uploadPath)) {
+                throw new BadRequestException("Không có quyền truy cập đường dẫn file này!");
+            }
+            return Files.deleteIfExists(targetLocation);
+        } catch (IOException ex) {
+            throw new BadRequestException("Không thể xóa file. Lỗi: " + ex.getMessage());
+        }
+    }
 }

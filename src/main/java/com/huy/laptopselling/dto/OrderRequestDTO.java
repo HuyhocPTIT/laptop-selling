@@ -15,6 +15,8 @@ public class OrderRequestDTO {
     @NotBlank(message = "Phone number is required")
     private String phoneNumber;
 
+    private String paymentMethod;
+
     @NotEmpty(message = "Order must contain at least one item")
     @Valid
     private List<OrderItemRequestDTO> items;

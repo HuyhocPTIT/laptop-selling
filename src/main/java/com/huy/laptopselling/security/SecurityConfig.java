@@ -53,8 +53,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/orders/checkout", "/api/orders/my-orders", "/api/orders/{id}", "/api/orders/*/cancel").hasAnyRole("CUSTOMER", "ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/orders/*/status").hasRole("ADMIN")
 
-                        // 4. API Upload ảnh
+                        // 4. API Upload & Xóa ảnh
                         .requestMatchers(HttpMethod.POST, "/api/files/**").hasAnyRole("CUSTOMER", "ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/files/**").hasRole("ADMIN")
 
                         // 5. Các thao tác thêm, sửa, xóa Sản phẩm/Danh mục/Hãng chỉ dành cho ADMIN
                         .requestMatchers(HttpMethod.POST, "/api/products/**", "/api/categories/**", "/api/brands/**").hasRole("ADMIN")
@@ -63,11 +64,13 @@ public class SecurityConfig {
 
                         .requestMatchers(HttpMethod.GET, "/api/reviews/product/**").permitAll() //Xem review tu do
                         .requestMatchers(HttpMethod.POST, "/api/reviews/**").hasAnyRole("CUSTOMER", "ADMIN") //Can dang nhap de rv
+                        .requestMatchers(HttpMethod.PUT, "/api/reviews/**").hasAnyRole("CUSTOMER", "ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/reviews/**").hasAnyRole("CUSTOMER", "ADMIN")
 
                         .requestMatchers("/api/payment/vnpay-return").permitAll()
                         .requestMatchers("/api/payment/create-vnpay-url/**").hasAnyRole("CUSTOMER", "ADMIN")
 
-                        .requestMatchers("/api/orders/admin/all").hasRole("ADMIN")
+                        .requestMatchers("/api/orders/admin", "/api/orders/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/users/me").hasAnyRole("CUSTOMER", "ADMIN")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
 

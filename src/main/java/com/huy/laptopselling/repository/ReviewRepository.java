@@ -14,4 +14,10 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     @Query("SELECT r FROM Review r WHERE (:rating IS NULL OR r.rating = :rating) ORDER BY r.createdAt DESC")
     Page<Review> searchReviews(@Param("rating") Float rating, Pageable pageable);
+
+    @Query("SELECT COALESCE(AVG(r.rating), 0), COUNT(r) FROM Review r WHERE r.product.id = :productId")
+    List<Object[]> getRatingSummaryByProductId(@Param("productId") Long productId);
+
+    @Query("SELECT r.product.id, COALESCE(AVG(r.rating), 0), COUNT(r) FROM Review r WHERE r.product.id IN :productIds GROUP BY r.product.id")
+    List<Object[]> getRatingSummariesByProductIds(@Param("productIds") List<Long> productIds);
 }
