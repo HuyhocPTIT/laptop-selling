@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initPasswordToggles();
   initLoginForm();
   initRegisterForm();
+  initForgotPasswordModal();
 
   // If already authenticated, redirect to home or redirect url
   const redirectUrl = FormatUtil.getQueryParams().get('redirect') || '/';
@@ -23,16 +24,16 @@ function initTabs() {
   const errorAlert = document.getElementById('auth-error-alert');
 
   const showLogin = () => {
-    btnLogin.className = "flex-1 pb-3 font-bold text-sm text-electric-blue border-b-2 border-electric-blue transition-colors font-['Outfit']";
-    btnRegister.className = "flex-1 pb-3 font-bold text-sm text-outline hover:text-electric-blue transition-colors font-['Outfit']";
+    btnLogin.className = "py-2 rounded-full font-semibold text-xs bg-lux-card text-lux-ink shadow-sm transition-all cursor-pointer";
+    btnRegister.className = "py-2 rounded-full font-medium text-xs text-lux-muted hover:text-lux-ink transition-all cursor-pointer";
     formLogin.classList.remove('hidden');
     formRegister.classList.add('hidden');
     if (errorAlert) errorAlert.classList.add('hidden');
   };
 
   const showRegister = () => {
-    btnRegister.className = "flex-1 pb-3 font-bold text-sm text-electric-blue border-b-2 border-electric-blue transition-colors font-['Outfit']";
-    btnLogin.className = "flex-1 pb-3 font-bold text-sm text-outline hover:text-electric-blue transition-colors font-['Outfit']";
+    btnRegister.className = "py-2 rounded-full font-semibold text-xs bg-lux-card text-lux-ink shadow-sm transition-all cursor-pointer";
+    btnLogin.className = "py-2 rounded-full font-medium text-xs text-lux-muted hover:text-lux-ink transition-all cursor-pointer";
     formRegister.classList.remove('hidden');
     formLogin.classList.add('hidden');
     if (errorAlert) errorAlert.classList.add('hidden');
@@ -182,4 +183,112 @@ function initRegisterForm() {
       }
     }
   });
+}
+
+function initForgotPasswordModal() {
+  const modal = document.getElementById('forgot-pwd-modal');
+  const openBtn = document.getElementById('btn-open-forgot-modal');
+  const closeBtn = document.getElementById('btn-close-forgot-modal');
+  const step1Form = document.getElementById('form-forgot-step1');
+  const step2Form = document.getElementById('form-forgot-step2');
+  const backBtn = document.getElementById('btn-back-step1');
+  const alertBox = document.getElementById('forgot-alert');
+
+  if (!modal || !openBtn) return;
+
+  let currentEmail = '';
+
+  const showAlert = (msg, isError = true) => {
+    if (!alertBox) return;
+    alertBox.textContent = msg;
+    alertBox.className = isError
+      ? 'mb-4 p-3 rounded-xl text-xs font-semibold bg-red-500/10 border border-red-500/30 text-red-600'
+      : 'mb-4 p-3 rounded-xl text-xs font-semibold bg-emerald-500/10 border border-emerald-500/30 text-emerald-600';
+    alertBox.classList.remove('hidden');
+  };
+
+  const resetModalState = () => {
+    if (alertBox) alertBox.classList.add('hidden');
+    if (step1Form) {
+      step1Form.classList.remove('hidden');
+      step1Form.reset();
+    }
+    if (step2Form) {
+      step2Form.classList.add('hidden');
+      step2Form.reset();
+    }
+  };
+
+  openBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    resetModalState();
+    modal.classList.remove('hidden');
+  });
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
+  }
+
+  if (backBtn) {
+    backBtn.addEventListener('click', () => {
+      if (alertBox) alertBox.classList.add('hidden');
+      step2Form.classList.add('hidden');
+      step1Form.classList.remove('hidden');
+    });
+  }
+
+  if (step1Form) {
+    step1Form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('forgot-email').value.trim();
+      if (!email) return;
+
+      const btn = document.getElementById('btn-send-otp');
+      if (btn) btn.disabled = true;
+
+      try {
+        const res = await AuthAPI.forgotPassword(email);
+        currentEmail = email;
+        step1Form.classList.add('hidden');
+        step2Form.classList.remove('hidden');
+        const otpHint = res && res.devOtp ? ` (Mã OTP thử nghiệm: ${res.devOtp})` : '';
+        showAlert((res?.message || 'Đã gửi mã OTP.') + otpHint, false);
+      } catch (err) {
+        showAlert(err.message || 'Không thể gửi yêu cầu khôi phục mật khẩu', true);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+  }
+
+  if (step2Form) {
+    step2Form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const otp = document.getElementById('reset-otp').value.trim();
+      const newPassword = document.getElementById('reset-new-password').value;
+      const confirmPassword = document.getElementById('reset-confirm-password').value;
+
+      if (newPassword !== confirmPassword) {
+        showAlert('Mật khẩu xác nhận không trùng khớp!', true);
+        return;
+      }
+
+      const btn = document.getElementById('btn-reset-pwd');
+      if (btn) btn.disabled = true;
+
+      try {
+        const res = await AuthAPI.resetPassword({
+          email: currentEmail,
+          otp,
+          newPassword
+        });
+        Toast.success(res?.message || 'Đặt lại mật khẩu thành công!');
+        modal.classList.add('hidden');
+      } catch (err) {
+        showAlert(err.message || 'Mã OTP không hợp lệ hoặc đã hết hạn', true);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+  }
 }

@@ -13,6 +13,8 @@ const ProductAPI = {
     if (params.brandId) query.append('brandId', params.brandId);
     if (params.minPrice !== undefined && params.minPrice !== null && params.minPrice !== '') query.append('minPrice', params.minPrice);
     if (params.maxPrice !== undefined && params.maxPrice !== null && params.maxPrice !== '') query.append('maxPrice', params.maxPrice);
+    if (params.inStock !== undefined && params.inStock !== null) query.append('inStock', params.inStock);
+    if (params.sortBy) query.append('sortBy', params.sortBy);
     if (params.page !== undefined) query.append('page', params.page);
     if (params.size !== undefined) query.append('size', params.size);
 

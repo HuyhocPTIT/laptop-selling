@@ -11,6 +11,10 @@ const FileAPI = {
     const formData = new FormData();
     formData.append('file', file);
     return await FetchUtil.upload('/files/upload', formData);
+  },
+
+  async deleteImage(fileUrl) {
+    return await FetchUtil.delete(`/files?fileUrl=${encodeURIComponent(fileUrl)}`);
   }
 };
 

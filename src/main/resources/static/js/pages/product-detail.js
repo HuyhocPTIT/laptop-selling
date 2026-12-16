@@ -5,6 +5,7 @@
 let currentProduct = null;
 let currentQuantity = 1;
 let selectedRating = 5;
+let loadedReviewsList = [];
 
 document.addEventListener('DOMContentLoaded', () => {
   const params = FormatUtil.getQueryParams();
@@ -65,6 +66,23 @@ function renderProduct(p) {
   const skuEl = document.getElementById('product-sku');
   if (skuEl) skuEl.textContent = `MÃ SP: LP-${p.id}`;
 
+  const ratingSummary = document.getElementById('product-rating-summary');
+  const avgRatingEl = document.getElementById('product-avg-rating');
+  const reviewCountEl = document.getElementById('product-review-count');
+  if (ratingSummary && avgRatingEl && reviewCountEl) {
+    const count = Number(p.reviewCount || 0);
+    const avg = Number(p.averageRating || 0);
+    if (count > 0) {
+      avgRatingEl.textContent = avg.toFixed(1);
+      reviewCountEl.textContent = `(${count} đánh giá)`;
+      ratingSummary.classList.remove('hidden');
+      ratingSummary.classList.add('inline-flex');
+    } else {
+      ratingSummary.classList.add('hidden');
+      ratingSummary.classList.remove('inline-flex');
+    }
+  }
+
   const nameEl = document.getElementById('product-name');
   if (nameEl) nameEl.textContent = p.name;
 
@@ -115,19 +133,19 @@ function renderProduct(p) {
       <p class="text-base leading-relaxed text-on-surface">
         ${FormatUtil.escapeHtml(p.description || 'Trải nghiệm đỉnh cao công nghệ cùng chiếc laptop chuẩn Pro.')}
       </p>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 p-6 rounded-2xl bg-surface-container-low border border-subtle">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 p-6 rounded-3xl bg-lux-studio border border-subtle">
         <div class="flex items-start gap-3">
-          <span class="material-symbols-outlined text-electric-blue text-2xl">bolt</span>
+          <span class="material-symbols-outlined text-lux-accent text-2xl">bolt</span>
           <div>
-            <h4 class="font-bold text-sm text-on-surface mb-1">Hiệu năng siêu tốc</h4>
-            <p class="text-xs text-outline-variant">Tối ưu hoàn hảo cho cả tác vụ nặng, chơi game 4K và biên tập video đa luồng.</p>
+            <h4 class="font-semibold text-sm text-lux-ink mb-1">Hiệu năng thuần khiết</h4>
+            <p class="text-xs text-lux-muted leading-relaxed">Tối ưu hoàn hảo cho tác vụ nặng, biên tập video đa luồng và xử lý đồ họa mượt mà.</p>
           </div>
         </div>
         <div class="flex items-start gap-3">
-          <span class="material-symbols-outlined text-neon-purple text-2xl">display_settings</span>
+          <span class="material-symbols-outlined text-lux-accent text-2xl">display_settings</span>
           <div>
-            <h4 class="font-bold text-sm text-on-surface mb-1">Màn hình chuẩn màu điện ảnh</h4>
-            <p class="text-xs text-outline-variant">Độ chuẩn màu xuất sắc, tần số quét cao mang đến trải nghiệm thị giác mượt mà.</p>
+            <h4 class="font-semibold text-sm text-lux-ink mb-1">Màn hình chuẩn màu phòng thu</h4>
+            <p class="text-xs text-lux-muted leading-relaxed">Độ chuẩn màu sắc xuất sắc, tần số quét cao mang đến trải nghiệm thị giác tinh tế.</p>
           </div>
         </div>
       </div>
@@ -221,12 +239,12 @@ function initTabs() {
         const b = document.getElementById(item.btn);
         const p = document.getElementById(item.pane);
         if (b && p) {
-          b.className = 'tab-btn pb-3 border-b-2 border-transparent text-outline hover:text-on-surface font-bold text-base font-[\'Outfit\'] transition-all';
+          b.className = 'tab-btn pb-3.5 border-b-2 border-transparent text-lux-muted hover:text-lux-ink font-semibold text-sm sm:text-base transition-colors cursor-pointer' + (item.btn === 'tab-btn-reviews' ? ' flex items-center gap-2' : '');
           p.classList.add('hidden');
         }
       });
 
-      btn.className = 'tab-btn pb-3 border-b-2 border-electric-blue text-electric-blue font-bold text-base font-[\'Outfit\'] transition-all';
+      btn.className = 'tab-btn pb-3.5 border-b-2 border-lux-ink text-lux-ink font-semibold text-sm sm:text-base transition-colors cursor-pointer' + (t.btn === 'tab-btn-reviews' ? ' flex items-center gap-2' : '');
       const activePane = document.getElementById(t.pane);
       if (activePane) activePane.classList.remove('hidden');
     });
@@ -293,7 +311,10 @@ function initReviewForm() {
 
       Toast.success('Cảm ơn bạn đã gửi đánh giá!');
       document.getElementById('review-comment').value = '';
-      loadProductReviews(currentProduct.id);
+      await Promise.all([
+        loadProductReviews(currentProduct.id),
+        loadProductDetails(currentProduct.id)
+      ]);
     } catch (err) {
       Toast.error(err.message || 'Không thể gửi đánh giá');
     }
@@ -311,6 +332,7 @@ async function loadProductReviews(productId) {
   try {
     const reviews = await ReviewAPI.getReviewsByProduct(productId);
     const list = Array.isArray(reviews) ? reviews : [];
+    loadedReviewsList = list;
 
     if (countBadge) countBadge.textContent = list.length;
 
@@ -325,31 +347,49 @@ async function loadProductReviews(productId) {
       return;
     }
 
-    container.innerHTML = list.map(r => `
-      <div class="p-4 rounded-xl bg-surface-container-lowest border border-subtle flex flex-col gap-2">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <div class="w-8 h-8 rounded-full bg-electric-blue/20 text-electric-blue font-bold text-xs flex items-center justify-center">
+    const currentUser = AuthService.getUser();
+    const isAdmin = AuthService.isAdmin();
+
+    container.innerHTML = list.map(r => {
+      const canModify = currentUser && (currentUser.username === r.username || isAdmin);
+      return `
+      <div class="p-5 rounded-2xl bg-lux-card border border-subtle flex flex-col gap-2.5" id="review-card-${r.id}">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-full bg-lux-studio border border-subtle text-lux-ink font-mono font-semibold text-xs flex items-center justify-center">
               ${FormatUtil.escapeHtml((r.username || 'U').charAt(0).toUpperCase())}
             </div>
             <div>
-              <p class="text-xs font-bold text-on-surface">${FormatUtil.escapeHtml(r.username || 'Khách hàng')}</p>
-              <p class="text-[10px] text-outline">${FormatUtil.formatDate(r.createdAt || new Date())}</p>
+              <p class="text-xs font-semibold text-lux-ink">${FormatUtil.escapeHtml(r.username || 'Khách hàng')}</p>
+              <p class="text-[10px] font-mono text-lux-muted">${FormatUtil.formatDate(r.createdAt || new Date())}</p>
             </div>
           </div>
           
-          <div class="flex items-center text-amber-400 text-xs">
-            ${Array.from({ length: 5 }, (_, i) => `
-              <span class="material-symbols-outlined text-sm ${i < (r.rating || 5) ? 'fill' : 'text-outline-variant'}">star</span>
-            `).join('')}
+          <div class="flex items-center gap-3">
+            <div class="flex items-center text-champagne-500 text-xs">
+              ${Array.from({ length: 5 }, (_, i) => `
+                <span class="material-symbols-outlined text-sm ${i < (r.rating || 5) ? 'fill' : 'text-outline-variant'}">star</span>
+              `).join('')}
+            </div>
+            ${canModify ? `
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="handleEditReview(${r.id})" class="p-1.5 rounded-full text-lux-muted hover:text-lux-ink hover:bg-lux-studio transition-colors cursor-pointer" title="Sửa đánh giá">
+                  <span class="material-symbols-outlined text-base">edit</span>
+                </button>
+                <button type="button" onclick="handleDeleteOwnReview(${r.id})" class="p-1.5 rounded-full text-lux-muted hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer" title="Xóa đánh giá">
+                  <span class="material-symbols-outlined text-base">delete</span>
+                </button>
+              </div>
+            ` : ''}
           </div>
         </div>
 
-        <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
+        <p class="text-xs sm:text-sm text-lux-muted leading-relaxed">
           ${FormatUtil.escapeHtml(r.comment)}
         </p>
       </div>
-    `).join('');
+    `;
+    }).join('');
   } catch (err) {
     container.innerHTML = `
       <div class="p-4 text-center text-xs text-outline">
@@ -385,3 +425,53 @@ function renderDemoDetail(id) {
 
   renderProduct(demo);
 }
+
+window.handleEditReview = async function(reviewId) {
+  const review = loadedReviewsList.find(item => item.id === reviewId);
+  if (!review) return;
+
+  const newRatingStr = prompt('Nhập số sao mới (1 - 5):', review.rating || 5);
+  if (newRatingStr === null) return;
+  const newRating = Number(newRatingStr);
+  if (isNaN(newRating) || newRating < 1 || newRating > 5) {
+    Toast.error('Số sao phải nằm trong khoảng từ 1 đến 5!');
+    return;
+  }
+
+  const newComment = prompt('Nhập nội dung đánh giá mới:', review.comment || '');
+  if (newComment === null) return;
+  if (!newComment.trim()) {
+    Toast.error('Nội dung đánh giá không được để trống!');
+    return;
+  }
+
+  try {
+    await ReviewAPI.updateReview(reviewId, {
+      productId: currentProduct.id,
+      rating: newRating,
+      comment: newComment.trim()
+    });
+    Toast.success('Đã cập nhật đánh giá!');
+    await Promise.all([
+      loadProductReviews(currentProduct.id),
+      loadProductDetails(currentProduct.id)
+    ]);
+  } catch (err) {
+    Toast.error(err.message || 'Không thể cập nhật đánh giá');
+  }
+};
+
+window.handleDeleteOwnReview = async function(reviewId) {
+  if (!confirm('Bạn có chắc chắn muốn xóa đánh giá này không?')) return;
+
+  try {
+    await ReviewAPI.deleteReview(reviewId);
+    Toast.success('Đã xóa đánh giá thành công!');
+    await Promise.all([
+      loadProductReviews(currentProduct.id),
+      loadProductDetails(currentProduct.id)
+    ]);
+  } catch (err) {
+    Toast.error(err.message || 'Không thể xóa đánh giá');
+  }
+};

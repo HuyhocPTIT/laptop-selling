@@ -20,6 +20,14 @@ const AuthAPI = {
 
   async changePassword(data) {
     return await FetchUtil.post('/auth/change-password', data);
+  },
+
+  async forgotPassword(email) {
+    return await FetchUtil.post('/auth/forgot-password', { email });
+  },
+
+  async resetPassword(data) {
+    return await FetchUtil.post('/auth/reset-password', data);
   }
 };
 

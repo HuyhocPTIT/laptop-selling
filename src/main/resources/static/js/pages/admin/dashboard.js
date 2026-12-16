@@ -130,10 +130,16 @@ async function loadRevenueChart() {
 
     const ctx = canvas.getContext('2d');
 
-    // Tạo gradient màu tím xanh hiện đại cho biểu đồ
-    const gradient = ctx.createLinearGradient(0, 0, 0, 200);
-    gradient.addColorStop(0, '#7c3aed'); // neon purple
-    gradient.addColorStop(1, '#2563eb'); // electric blue
+    // Minimal Luxury Obsidian / Champagne Gold chart gradient
+    const isDark = document.documentElement.classList.contains('dark');
+    const gradient = ctx.createLinearGradient(0, 0, 0, 220);
+    if (isDark) {
+      gradient.addColorStop(0, '#D4B46A');
+      gradient.addColorStop(1, 'rgba(212, 180, 106, 0.35)');
+    } else {
+      gradient.addColorStop(0, '#171717');
+      gradient.addColorStop(1, '#525252');
+    }
 
     if (revenueChartInstance) {
       revenueChartInstance.destroy();
@@ -160,11 +166,11 @@ async function loadRevenueChart() {
             display: false
           },
           tooltip: {
-            backgroundColor: '#0f172a',
+            backgroundColor: '#171717',
             titleColor: '#ffffff',
-            bodyColor: '#e2e8f0',
-            padding: 10,
-            cornerRadius: 8,
+            bodyColor: '#e5e5e5',
+            padding: 12,
+            cornerRadius: 12,
             callbacks: {
               label: function(context) {
                 const val = context.raw || 0;
@@ -185,24 +191,24 @@ async function loadRevenueChart() {
             },
             ticks: {
               font: {
-                family: 'Outfit, sans-serif',
+                family: 'JetBrains Mono, monospace',
                 size: 11,
-                weight: 'bold'
+                weight: '600'
               },
-              color: '#64748b'
+              color: '#737373'
             }
           },
           y: {
             beginAtZero: true,
             grid: {
-              color: 'rgba(226, 232, 240, 0.6)'
+              color: 'rgba(115, 115, 115, 0.14)'
             },
             ticks: {
               font: {
-                family: 'Outfit, sans-serif',
+                family: 'JetBrains Mono, monospace',
                 size: 10
               },
-              color: '#94a3b8',
+              color: '#737373',
               callback: function(value) {
                 if (value >= 1000000000) return (value / 1000000000).toFixed(1) + ' tỷ';
                 if (value >= 1000000) return (value / 1000000).toFixed(0) + ' tr';

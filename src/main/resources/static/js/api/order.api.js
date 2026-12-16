@@ -43,7 +43,19 @@ const OrderAPI = {
   },
 
   /**
-   * Get all orders (Admin)
+   * Get paginated & filtered orders (Admin)
+   */
+  async getAdminOrders({ keyword = '', status = '', page = 0, size = 10 } = {}) {
+    const params = new URLSearchParams();
+    if (keyword) params.append('keyword', keyword);
+    if (status && status !== 'ALL') params.append('status', status);
+    params.append('page', page);
+    params.append('size', size);
+    return await FetchUtil.get(`/orders/admin?${params.toString()}`);
+  },
+
+  /**
+   * Get all orders (Admin legacy)
    */
   async getAllOrders() {
     return await FetchUtil.get('/orders/admin/all');

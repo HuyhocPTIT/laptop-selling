@@ -4,261 +4,237 @@
   <meta charset="utf-8">
   <script src="/js/services/theme.service.js"></script>
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>Chi tiết Sản phẩm - HuyCom</title>
-  
-  <!-- Tailwind CSS CDN -->
+  <title>Chi tiết Sản phẩm — HuyCom Studio</title>
+
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  
-  <!-- Google Fonts & Material Symbols -->
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
-  
-  <!-- Tailwind Config & Design System CSS -->
+
   <script src="/assets/css/tailwind.config.js"></script>
   <link rel="stylesheet" href="/assets/css/design-system.css">
 </head>
-<body class="font-body-md text-body-md antialiased pt-[80px] bg-surface text-on-surface flex flex-col min-h-screen">
+<body class="font-sans text-[15px] antialiased bg-lux-canvas text-lux-ink flex flex-col min-h-screen selection:bg-lux-ink selection:text-lux-canvas overflow-x-hidden">
 
-  <!-- ================= TOP NAVIGATION BAR ================= -->
-  <nav class="fixed top-0 left-0 right-0 z-50 glass-header border-b border-subtle">
-    <div class="max-w-container-max mx-auto px-lg">
-      <div class="flex items-center justify-between h-20">
-        
-        <!-- Logo -->
-        <a href="/" class="flex items-center gap-2 text-headline-md font-bold tracking-tight text-on-surface group">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-electric-blue to-neon-purple flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
-            <span class="material-symbols-outlined text-2xl">laptop_mac</span>
-          </div>
-          <span>Huy<span class="text-electric-blue">Com</span></span>
+  <!-- ================= FLOATING LIQUID GLASS NAVBAR ================= -->
+  <header class="fixed top-4 left-4 right-4 z-50">
+    <div class="max-w-container-max mx-auto liquid-glass glass-header rounded-full px-3 sm:px-5 h-14 flex items-center justify-between gap-3">
+      <a href="/" class="flex items-center gap-2.5 group cursor-pointer">
+        <span class="w-8 h-8 rounded-full bg-lux-ink text-lux-canvas flex items-center justify-center transition-transform group-hover:scale-105">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="12" rx="2"></rect><line x1="2" y1="20" x2="22" y2="20"></line>
+          </svg>
+        </span>
+        <span class="font-semibold tracking-tight text-sm sm:text-[15px] text-lux-ink">HuyCom</span>
+      </a>
+
+      <nav class="hidden md:inline-flex items-center liquid-nav-track" id="nav-categories-list" aria-label="Danh mục chính">
+        <span class="liquid-nav-pill" aria-hidden="true"></span>
+        <a class="liquid-nav-link" href="/">Trang chủ</a>
+        <a class="liquid-nav-link" href="/pages/products.html">Tất cả máy</a>
+        <a class="liquid-nav-link" href="/pages/products.html?category=macbook">MacBook</a>
+        <a class="liquid-nav-link" href="/pages/products.html?category=office">Ultrabook</a>
+        <a class="liquid-nav-link" href="/pages/products.html?category=gaming">Gaming</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <a href="/pages/cart.html" class="relative inline-flex items-center justify-center w-9 h-9 rounded-full bg-lux-studio border border-subtle text-lux-ink hover:border-champagne-500/50 hover:text-lux-accent transition-colors cursor-pointer" title="Giỏ hàng" aria-label="Giỏ hàng">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="cart-badge hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-lux-ink text-lux-canvas text-[10px] font-mono font-bold rounded-full flex items-center justify-center">0</span>
         </a>
 
-        <!-- Desktop Navigation Links -->
-        <div class="hidden md:flex items-center gap-8" id="nav-categories-list">
-          <a class="font-semibold text-sm text-on-surface-variant hover:text-electric-blue transition-colors" href="/pages/products.html">Tất cả sản phẩm</a>
-          <a class="font-semibold text-sm text-on-surface-variant hover:text-electric-blue transition-colors" href="/pages/products.html?category=gaming">Gaming</a>
-          <a class="font-semibold text-sm text-on-surface-variant hover:text-electric-blue transition-colors" href="/pages/products.html?category=office">Văn phòng</a>
-          <a class="font-semibold text-sm text-on-surface-variant hover:text-electric-blue transition-colors" href="/pages/products.html?category=macbook">MacBook</a>
-          <a class="font-semibold text-sm text-on-surface-variant hover:text-electric-blue transition-colors" href="/pages/products.html?category=creator">Đồ họa & AI</a>
-        </div>
-
-        <!-- Search & Actions -->
-        <div class="flex items-center gap-4">
-          <div class="relative hidden sm:block">
-            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-lg">search</span>
-            <input 
-              id="header-search-input"
-              class="pl-10 pr-4 py-2 rounded-full bg-surface-container-low border border-subtle focus:border-electric-blue focus:outline-none focus:ring-2 focus:ring-electric-blue/20 font-body-md text-sm w-48 focus:w-64 transition-all" 
-              placeholder="Tìm kiếm laptop..." 
-              type="text"
-            >
-          </div>
-
-          <a href="/pages/cart.html" class="relative p-2.5 text-on-surface hover:text-electric-blue hover:bg-surface-container-low rounded-full transition-all" title="Giỏ hàng">
-            <span class="material-symbols-outlined text-2xl">shopping_cart</span>
-            <span class="cart-badge hidden absolute top-0.5 right-0.5 min-w-[20px] h-5 px-1 bg-gradient-to-r from-electric-blue to-neon-purple text-white text-[11px] font-bold rounded-full flex items-center justify-center shadow-md">0</span>
+        <div id="navbar-user-actions">
+          <a href="/pages/login.html" class="inline-flex items-center gap-1.5 h-9 px-4 rounded-full btn-primary text-xs font-semibold transition-colors cursor-pointer">
+            <span class="material-symbols-outlined text-base">login</span>
+            <span>Đăng nhập</span>
           </a>
-
-          <div id="navbar-user-actions">
-            <a href="/pages/login.html" class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-low hover:bg-electric-blue hover:text-white text-xs font-bold transition-all border border-subtle">
-              <span class="material-symbols-outlined text-lg">login</span>
-              <span>Đăng nhập</span>
-            </a>
-          </div>
         </div>
-
       </div>
     </div>
-  </nav>
+  </header>
 
   <!-- ================= MAIN CONTENT ================= -->
-  <main class="flex-1 max-w-container-max mx-auto px-lg py-8 md:py-12 w-full">
-    
+  <main class="flex-1 max-w-container-max mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-20 w-full">
+
     <!-- Breadcrumb -->
-    <nav class="flex items-center gap-2 text-xs text-outline mb-8 overflow-x-auto whitespace-nowrap">
-      <a class="hover:text-electric-blue transition-colors" href="/">Trang chủ</a>
-      <span class="material-symbols-outlined text-sm">chevron_right</span>
-      <a class="hover:text-electric-blue transition-colors" href="/pages/products.html">Sản phẩm</a>
-      <span class="material-symbols-outlined text-sm">chevron_right</span>
-      <span id="breadcrumb-category" class="hover:text-electric-blue transition-colors cursor-pointer">Laptop</span>
-      <span class="material-symbols-outlined text-sm">chevron_right</span>
-      <span id="breadcrumb-title" class="text-on-surface font-semibold truncate max-w-xs">Chi tiết laptop</span>
+    <nav class="flex items-center gap-2 text-xs text-lux-muted mb-8 overflow-x-auto whitespace-nowrap" aria-label="Breadcrumb">
+      <a class="hover:text-lux-ink transition-colors cursor-pointer" href="/">Trang chủ</a>
+      <span>/</span>
+      <a class="hover:text-lux-ink transition-colors cursor-pointer" href="/pages/products.html">Sản phẩm</a>
+      <span>/</span>
+      <span id="breadcrumb-category" class="hover:text-lux-ink transition-colors cursor-pointer">Laptop</span>
+      <span>/</span>
+      <span id="breadcrumb-title" class="text-lux-ink font-medium truncate max-w-xs">Chi tiết laptop</span>
     </nav>
 
-    <!-- Product Main Grid (Gallery + Buy Box) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 mb-16" id="product-detail-container">
-      
-      <!-- Left Column: Gallery (5 cols) -->
+    <!-- Product Main Showcase Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 mb-16" id="product-detail-container">
+
+      <!-- Left Column: Studio Gallery -->
       <div class="lg:col-span-6 flex flex-col gap-4">
-        <div class="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-surface-container-lowest border border-subtle ambient-shadow flex items-center justify-center p-8 group">
-          <img 
-            id="main-product-image" 
-            src="" 
-            alt="Laptop image" 
-            class="w-full h-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-105"
+        <div class="relative w-full aspect-[4/3] rounded-[28px] overflow-hidden bg-lux-studio border border-subtle flex items-center justify-center p-8 sm:p-10 group">
+          <img
+            id="main-product-image"
+            src=""
+            alt="Ảnh sản phẩm"
+            class="w-full h-full object-contain rounded-2xl transition-transform duration-500 group-hover:scale-[1.03]"
           >
           <div class="absolute top-4 left-4">
-            <span id="stock-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+            <span id="stock-badge" class="px-3 py-1 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
               Còn hàng
             </span>
           </div>
         </div>
 
-        <!-- Thumbnails Row -->
         <div class="grid grid-cols-4 gap-3" id="thumbnails-container">
-          <button class="aspect-square rounded-xl overflow-hidden border-2 border-electric-blue bg-surface-container-lowest p-2">
-            <img id="thumb-1" src="" class="w-full h-full object-contain">
+          <button type="button" class="aspect-square rounded-2xl overflow-hidden border border-lux-ink bg-lux-studio p-2.5 cursor-pointer">
+            <img id="thumb-1" src="" alt="Ảnh thu nhỏ" class="w-full h-full object-contain rounded-lg">
           </button>
         </div>
       </div>
 
-      <!-- Right Column: Info & Purchase Box (7 cols) -->
+      <!-- Right Column: Editorial Specs & Purchase Box -->
       <div class="lg:col-span-6 flex flex-col justify-start">
-        
-        <div class="flex items-center gap-3 mb-2">
-          <span id="product-brand-tag" class="text-xs font-extrabold tracking-wider text-electric-blue uppercase px-2.5 py-1 rounded-md bg-electric-blue/10">
+
+        <div class="flex items-center flex-wrap gap-2.5 mb-3">
+          <span id="product-brand-tag" class="text-[11px] font-mono font-semibold tracking-[0.16em] text-champagne-600 dark:text-champagne-400 uppercase px-3 py-1 rounded-full bg-champagne-50 dark:bg-champagne-500/15 border border-champagne-500/25">
             BRAND
           </span>
-          <span id="product-sku" class="text-xs text-outline font-medium">SKU: LP-PRO-2026</span>
+          <span id="product-sku" class="text-xs font-mono text-lux-muted">SKU: LP-2026</span>
+          <span id="product-rating-summary" class="hidden items-center gap-1 text-xs font-mono font-semibold text-lux-ink bg-lux-studio px-3 py-1 rounded-full border border-subtle">
+            <span class="material-symbols-outlined text-sm fill text-champagne-500">star</span>
+            <span id="product-avg-rating">0.0</span>
+            <span id="product-review-count" class="text-lux-muted font-normal">(0 đánh giá)</span>
+          </span>
         </div>
 
-        <h1 id="product-name" class="font-headline-xl text-2xl sm:text-3xl lg:text-4xl font-extrabold text-on-surface mb-3 leading-tight">
+        <h1 id="product-name" class="text-2xl sm:text-4xl font-semibold tracking-[-0.025em] text-lux-ink mb-3 leading-[1.15]">
           Đang tải thông tin sản phẩm...
         </h1>
 
-        <p id="product-short-desc" class="text-sm text-on-surface-variant mb-6 leading-relaxed">
+        <p id="product-short-desc" class="text-sm text-lux-muted mb-7 leading-relaxed">
           Đang tải mô tả...
         </p>
 
-        <!-- Pricing Card -->
-        <div class="p-5 rounded-2xl bg-surface-container-low border border-subtle mb-6 flex items-baseline gap-4">
+        <!-- Minimal Pricing Card -->
+        <div class="p-6 rounded-3xl bg-lux-studio border border-subtle mb-6 flex flex-wrap items-baseline justify-between gap-3">
           <div>
-            <span class="text-xs text-outline block mb-0.5">Giá bán chính hãng:</span>
-            <span id="product-price" class="font-headline-xl text-2xl sm:text-3xl font-extrabold text-electric-blue">
-              0 ₫
-            </span>
+            <span class="text-[11px] font-mono uppercase tracking-[0.14em] text-lux-muted block mb-1">Giá bán chính hãng (Đã gồm VAT)</span>
+            <div class="flex items-baseline gap-3">
+              <span id="product-price" class="text-2xl sm:text-3xl font-mono font-bold text-lux-ink tabular-nums">0 ₫</span>
+              <span id="product-original-price" class="text-xs font-mono text-lux-muted line-through tabular-nums">0 ₫</span>
+            </div>
           </div>
-          <span id="product-original-price" class="text-sm text-outline line-through">0 ₫</span>
-          <span class="ml-auto px-2.5 py-1 rounded-full bg-red-500/10 text-red-600 text-xs font-bold">
+          <span class="px-3 py-1 rounded-full bg-champagne-50 dark:bg-champagne-500/15 text-champagne-600 dark:text-champagne-400 border border-champagne-500/25 text-[11px] font-mono font-semibold">
             TIẾT KIỆM 10%
           </span>
         </div>
 
         <!-- Key Specs Matrix -->
-        <div class="bg-surface-container-lowest rounded-2xl p-5 border border-subtle mb-6 shadow-sm">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-outline mb-3">Thông số nổi bật</h3>
-          <div class="grid grid-cols-2 gap-4 text-xs" id="specs-highlight-grid">
-            <div class="border-b border-subtle pb-2">
-              <span class="text-outline block mb-0.5">Vi xử lý (CPU)</span>
-              <span id="spec-cpu" class="font-bold text-on-surface text-sm">-</span>
+        <div class="rounded-3xl bg-lux-card p-6 border border-subtle mb-7">
+          <h3 class="text-[10px] font-mono font-semibold uppercase tracking-[0.18em] text-lux-muted mb-4">Cấu hình nổi bật</h3>
+          <div class="grid grid-cols-2 gap-x-5 gap-y-4 text-xs" id="specs-highlight-grid">
+            <div class="border-b border-subtle pb-3">
+              <span class="text-[10px] font-mono uppercase tracking-wider text-lux-muted block mb-1">Vi xử lý (CPU)</span>
+              <span id="spec-cpu" class="font-semibold text-lux-ink text-sm">-</span>
             </div>
-            <div class="border-b border-subtle pb-2">
-              <span class="text-outline block mb-0.5">Card đồ họa (GPU)</span>
-              <span id="spec-gpu" class="font-bold text-on-surface text-sm">-</span>
+            <div class="border-b border-subtle pb-3">
+              <span class="text-[10px] font-mono uppercase tracking-wider text-lux-muted block mb-1">Card đồ họa (GPU)</span>
+              <span id="spec-gpu" class="font-semibold text-lux-ink text-sm">-</span>
             </div>
-            <div class="border-b border-subtle pb-2">
-              <span class="text-outline block mb-0.5">Bộ nhớ RAM</span>
-              <span id="spec-ram" class="font-bold text-on-surface text-sm">-</span>
+            <div class="border-b border-subtle pb-3">
+              <span class="text-[10px] font-mono uppercase tracking-wider text-lux-muted block mb-1">Bộ nhớ RAM</span>
+              <span id="spec-ram" class="font-mono font-semibold text-lux-ink text-sm">-</span>
             </div>
-            <div class="border-b border-subtle pb-2">
-              <span class="text-outline block mb-0.5">Ổ cứng lưu trữ</span>
-              <span id="spec-ssd" class="font-bold text-on-surface text-sm">-</span>
+            <div class="border-b border-subtle pb-3">
+              <span class="text-[10px] font-mono uppercase tracking-wider text-lux-muted block mb-1">Lưu trữ SSD</span>
+              <span id="spec-ssd" class="font-mono font-semibold text-lux-ink text-sm">-</span>
             </div>
             <div class="col-span-2 pt-1">
-              <span class="text-outline block mb-0.5">Màn hình</span>
-              <span id="spec-screen" class="font-bold text-on-surface text-sm">-</span>
+              <span class="text-[10px] font-mono uppercase tracking-wider text-lux-muted block mb-1">Màn hình</span>
+              <span id="spec-screen" class="font-semibold text-lux-ink text-sm">-</span>
             </div>
           </div>
         </div>
 
         <!-- Quantity & Purchase Actions -->
-        <div class="flex flex-col sm:flex-row items-center gap-4 mb-6">
-          <div class="flex items-center border border-subtle rounded-xl h-12 bg-surface-container-lowest px-2 w-full sm:w-auto justify-between">
-            <button id="btn-qty-minus" class="w-8 h-8 flex items-center justify-center text-outline hover:text-electric-blue font-bold text-lg transition-colors">-</button>
-            <span id="qty-display" class="w-10 text-center font-bold text-sm">1</span>
-            <button id="btn-qty-plus" class="w-8 h-8 flex items-center justify-center text-outline hover:text-electric-blue font-bold text-lg transition-colors">+</button>
+        <div class="flex flex-col sm:flex-row items-center gap-3 mb-7">
+          <div class="flex items-center border border-subtle rounded-full h-12 bg-lux-studio px-2 w-full sm:w-auto justify-between">
+            <button id="btn-qty-minus" type="button" class="w-9 h-9 rounded-full flex items-center justify-center text-lux-muted hover:text-lux-ink font-semibold text-lg transition-colors cursor-pointer">−</button>
+            <span id="qty-display" class="w-10 text-center font-mono font-semibold text-sm tabular-nums">1</span>
+            <button id="btn-qty-plus" type="button" class="w-9 h-9 rounded-full flex items-center justify-center text-lux-muted hover:text-lux-ink font-semibold text-lg transition-colors cursor-pointer">+</button>
           </div>
 
-          <button 
-            id="btn-add-to-cart"
-            class="flex-1 w-full h-12 rounded-xl btn-primary text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg"
-          >
-            <span class="material-symbols-outlined text-xl">add_shopping_cart</span>
-            <span>Thêm vào giỏ</span>
+          <button id="btn-add-to-cart" type="button" class="flex-1 w-full h-12 rounded-full btn-primary text-sm flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+            <span>Thêm vào giỏ hàng</span>
           </button>
 
-          <button 
-            id="btn-buy-now"
-            class="w-full sm:w-auto h-12 px-6 rounded-xl border-2 border-electric-blue text-electric-blue hover:bg-electric-blue hover:text-white font-bold text-sm transition-all"
-          >
+          <button id="btn-buy-now" type="button" class="w-full sm:w-auto h-12 px-7 rounded-full btn-secondary text-sm cursor-pointer">
             Mua ngay
           </button>
         </div>
 
-        <!-- Trust Badges -->
-        <div class="grid grid-cols-3 gap-3 pt-4 border-t border-subtle text-center text-xs text-outline">
-          <div class="flex flex-col items-center gap-1">
-            <span class="material-symbols-outlined text-electric-blue text-xl">verified_user</span>
+        <!-- Quiet Trust Strip -->
+        <div class="grid grid-cols-3 gap-3 pt-5 border-t border-subtle text-center text-xs text-lux-muted">
+          <div class="flex flex-col items-center gap-1.5">
+            <svg class="w-4 h-4 text-lux-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
             <span>Bảo hành 24T</span>
           </div>
-          <div class="flex flex-col items-center gap-1">
-            <span class="material-symbols-outlined text-neon-purple text-xl">local_shipping</span>
+          <div class="flex flex-col items-center gap-1.5">
+            <svg class="w-4 h-4 text-lux-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
             <span>Giao hỏa tốc 2H</span>
           </div>
-          <div class="flex flex-col items-center gap-1">
-            <span class="material-symbols-outlined text-emerald-500 text-xl">cached</span>
+          <div class="flex flex-col items-center gap-1.5">
+            <svg class="w-4 h-4 text-lux-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
             <span>30 ngày đổi mới</span>
           </div>
         </div>
 
       </div>
-
     </div>
 
     <!-- ================= TABS SECTION ================= -->
     <div class="border-b border-subtle mb-8">
-      <div class="flex gap-8">
-        <button id="tab-btn-desc" class="tab-btn pb-3 border-b-2 border-electric-blue text-electric-blue font-bold text-base font-['Outfit'] transition-all">
+      <div class="flex flex-wrap gap-6 sm:gap-10">
+        <button id="tab-btn-desc" type="button" class="tab-btn pb-3.5 border-b-2 border-lux-ink text-lux-ink font-semibold text-sm sm:text-base transition-colors cursor-pointer">
           Mô tả sản phẩm
         </button>
-        <button id="tab-btn-specs" class="tab-btn pb-3 border-b-2 border-transparent text-outline hover:text-on-surface font-bold text-base font-['Outfit'] transition-all">
+        <button id="tab-btn-specs" type="button" class="tab-btn pb-3.5 border-b-2 border-transparent text-lux-muted hover:text-lux-ink font-semibold text-sm sm:text-base transition-colors cursor-pointer">
           Thông số kỹ thuật chi tiết
         </button>
-        <button id="tab-btn-reviews" class="tab-btn pb-3 border-b-2 border-transparent text-outline hover:text-on-surface font-bold text-base font-['Outfit'] transition-all flex items-center gap-1.5">
+        <button id="tab-btn-reviews" type="button" class="tab-btn pb-3.5 border-b-2 border-transparent text-lux-muted hover:text-lux-ink font-semibold text-sm sm:text-base transition-colors flex items-center gap-2 cursor-pointer">
           <span>Đánh giá khách hàng</span>
-          <span id="reviews-count-badge" class="px-2 py-0.5 rounded-full bg-surface-container text-xs">0</span>
+          <span id="reviews-count-badge" class="px-2 py-0.5 rounded-full bg-lux-studio border border-subtle text-[11px] font-mono">0</span>
         </button>
       </div>
     </div>
 
     <!-- Tab 1: Description Content -->
-    <div id="tab-content-desc" class="tab-pane leading-relaxed text-on-surface-variant max-w-4xl mb-16">
-      <div id="full-description-text" class="space-y-4 text-sm sm:text-base">
-        <!-- Rendered by JS -->
-      </div>
+    <div id="tab-content-desc" class="tab-pane leading-relaxed text-lux-muted max-w-4xl mb-16">
+      <div id="full-description-text" class="space-y-4 text-sm sm:text-base"></div>
     </div>
 
     <!-- Tab 2: Full Specs Content -->
     <div id="tab-content-specs" class="tab-pane hidden max-w-3xl mb-16">
-      <div class="rounded-2xl border border-subtle overflow-hidden bg-surface-container-lowest">
+      <div class="rounded-3xl border border-subtle overflow-hidden bg-lux-card">
         <table class="w-full text-left text-xs sm:text-sm">
-          <tbody id="full-specs-table-body" class="divide-y divide-subtle">
-            <!-- Rendered by JS -->
-          </tbody>
+          <tbody id="full-specs-table-body" class="divide-y divide-subtle"></tbody>
         </table>
       </div>
     </div>
 
     <!-- Tab 3: Reviews Content -->
     <div id="tab-content-reviews" class="tab-pane hidden max-w-4xl mb-16">
-      
-      <!-- Review Write Box -->
-      <div class="p-6 rounded-2xl bg-surface-container-lowest border border-subtle ambient-shadow mb-8" id="write-review-box">
-        <h3 class="font-bold text-base font-['Outfit'] mb-3">Viết đánh giá của bạn</h3>
-        
+      <div class="p-6 sm:p-8 rounded-3xl bg-lux-studio border border-subtle mb-8" id="write-review-box">
+        <h3 class="font-semibold text-base text-lux-ink mb-4">Chia sẻ trải nghiệm của bạn</h3>
         <form id="form-submit-review" class="space-y-4">
           <div>
-            <label class="block text-xs font-semibold text-outline mb-1">Đánh giá số sao:</label>
-            <div class="flex items-center gap-1 text-amber-400 text-2xl cursor-pointer" id="rating-stars-picker">
+            <label class="block text-xs font-medium text-lux-muted mb-1.5">Đánh giá số sao:</label>
+            <div class="flex items-center gap-1 text-champagne-500 text-2xl cursor-pointer" id="rating-stars-picker">
               <span class="material-symbols-outlined star fill" data-rating="1">star</span>
               <span class="material-symbols-outlined star fill" data-rating="2">star</span>
               <span class="material-symbols-outlined star fill" data-rating="3">star</span>
@@ -268,42 +244,32 @@
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-outline mb-1">Cảm nhận và nhận xét:</label>
-            <textarea 
-              id="review-comment" 
-              rows="3" 
-              required 
-              placeholder="Chia sẻ trải nghiệm sử dụng máy của bạn..." 
-              class="w-full p-3 text-xs sm:text-sm rounded-xl bg-surface-container-low border border-subtle focus:border-electric-blue focus:ring-1 focus:ring-electric-blue outline-none"
+            <label class="block text-xs font-medium text-lux-muted mb-1.5" for="review-comment">Nhận xét chi tiết:</label>
+            <textarea
+              id="review-comment"
+              rows="3"
+              required
+              placeholder="Cảm nhận của bạn về thiết kế, màn hình, hiệu năng..."
+              class="w-full p-4 text-sm rounded-2xl bg-lux-card border border-subtle text-lux-ink focus:border-champagne-500/60 focus:ring-0 outline-none"
             ></textarea>
           </div>
 
-          <button type="submit" class="btn-primary px-6 py-2.5 rounded-xl font-bold text-xs">
+          <button type="submit" class="btn-primary px-6 py-2.5 rounded-full text-xs cursor-pointer">
             Gửi đánh giá
           </button>
         </form>
       </div>
 
-      <!-- Reviews List -->
-      <div class="space-y-4" id="reviews-list-container">
-        <!-- Rendered by JS -->
-      </div>
+      <div class="space-y-4" id="reviews-list-container"></div>
     </div>
 
   </main>
 
-  <!-- ================= FOOTER ================= -->
-  <footer class="w-full py-12 bg-surface-dark text-white border-t border-white/10 mt-auto">
-    <div class="max-w-container-max mx-auto px-lg">
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div class="flex items-center gap-2 text-xl font-bold">
-          <span class="material-symbols-outlined text-electric-blue">laptop_mac</span>
-          <span>Huy<span class="text-electric-blue">Com</span></span>
-        </div>
-        <p class="text-xs text-outline-variant">
-          © 2026 HuyCom. Giải pháp Công nghệ Cao Cấp.
-        </p>
-      </div>
+  <!-- ================= MINIMAL FOOTER ================= -->
+  <footer class="border-t border-subtle bg-lux-studio mt-auto">
+    <div class="max-w-container-max mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-lux-muted">
+      <a href="/" class="font-semibold text-lux-ink">HuyCom Studio</a>
+      <p>© 2026 HuyCom Inc. Tinh giản trong từng trải nghiệm phần cứng.</p>
     </div>
   </footer>
 
@@ -314,6 +280,7 @@
   <script src="/js/services/toast.service.js"></script>
   <script src="/js/services/auth.service.js"></script>
   <script src="/js/services/cart.service.js"></script>
+  <script src="/js/services/navbar.service.js"></script>
   <script src="/js/api/product.api.js"></script>
   <script src="/js/api/review.api.js"></script>
   <script src="/js/pages/product-detail.js"></script>

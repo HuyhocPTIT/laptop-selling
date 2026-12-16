@@ -126,8 +126,8 @@ async function loadProducts() {
         <tr class="hover:bg-surface-container-low transition-colors">
           <td class="p-4">
             <div class="flex items-center gap-3">
-              <div class="w-12 h-12 rounded-xl bg-surface-light flex items-center justify-center p-1 flex-shrink-0 border border-subtle">
-                <img src="${FormatUtil.escapeHtml(image)}" alt="${FormatUtil.escapeHtml(p.name)}" class="w-full h-full object-contain mix-blend-multiply" onerror="this.src='${CONFIG.DEFAULT_PLACEHOLDER_IMAGE}'">
+              <div class="w-12 h-12 rounded-2xl bg-lux-studio flex items-center justify-center p-1.5 flex-shrink-0 border border-subtle">
+                <img src="${FormatUtil.escapeHtml(image)}" alt="${FormatUtil.escapeHtml(p.name)}" class="w-full h-full object-contain rounded-lg" onerror="this.src='${CONFIG.DEFAULT_PLACEHOLDER_IMAGE}'">
               </div>
               <div>
                 <a href="/pages/product-detail.html?id=${p.id}" class="font-bold text-on-surface hover:text-electric-blue transition-colors line-clamp-1">
@@ -144,17 +144,17 @@ async function loadProducts() {
           <td class="p-4 text-xs text-on-surface-variant max-w-xs truncate">
             ${FormatUtil.escapeHtml(specsSummary)}
           </td>
-          <td class="p-4 font-bold text-electric-blue font-['Outfit']">
+          <td class="p-4 font-mono font-semibold text-lux-ink tabular-nums">
             ${FormatUtil.formatVND(price)}
           </td>
           <td class="p-4 text-xs">
             ${stockBadge}
           </td>
           <td class="p-4 text-right space-x-1">
-            <a href="/admin/product-form.html?id=${p.id}" class="p-2 text-electric-blue hover:bg-electric-blue/10 rounded-lg transition-colors inline-block" title="Sửa">
+            <a href="/admin/product-form.html?id=${p.id}" class="p-2 text-lux-muted hover:text-lux-ink hover:bg-lux-studio rounded-full transition-colors inline-block cursor-pointer" title="Sửa">
               <span class="material-symbols-outlined text-base">edit</span>
             </a>
-            <button onclick="handleDeleteProduct(${p.id}, '${FormatUtil.escapeHtml(p.name)}')" class="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors inline-block" title="Xóa">
+            <button type="button" onclick="handleDeleteProduct(${p.id}, '${FormatUtil.escapeHtml(p.name)}')" class="p-2 text-lux-muted hover:text-red-500 hover:bg-red-500/10 rounded-full transition-colors inline-block cursor-pointer" title="Xóa">
               <span class="material-symbols-outlined text-base">delete</span>
             </button>
           </td>

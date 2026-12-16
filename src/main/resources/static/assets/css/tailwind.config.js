@@ -3,6 +3,33 @@ tailwind.config = {
   theme: {
     extend: {
       colors: {
+        "champagne": {
+          50: "#FBF8F0",
+          100: "#F5EEDB",
+          400: "#D4B46A",
+          500: "#B8933E",
+          600: "#9A782D"
+        },
+        "lux-canvas": "rgb(var(--color-lux-canvas) / <alpha-value>)",
+        "lux-studio": "rgb(var(--color-lux-studio) / <alpha-value>)",
+        "lux-card": "rgb(var(--color-lux-card) / <alpha-value>)",
+        "lux-ink": "rgb(var(--color-lux-ink) / <alpha-value>)",
+        "lux-muted": "rgb(var(--color-lux-muted) / <alpha-value>)",
+        "lux-accent": "rgb(var(--color-lux-accent) / <alpha-value>)",
+
+        /* Backward-compatible tokens for shared/admin pages */
+        "cobalt": {
+          50: "#FBF8F0",
+          100: "#F5EEDB",
+          500: "#B8933E",
+          600: "#171717",
+          700: "#262626"
+        },
+        "bento-canvas": "rgb(var(--color-lux-canvas) / <alpha-value>)",
+        "bento-card": "rgb(var(--color-lux-card) / <alpha-value>)",
+        "bento-tile": "rgb(var(--color-lux-studio) / <alpha-value>)",
+        "bento-ink": "rgb(var(--color-lux-ink) / <alpha-value>)",
+        "bento-muted": "rgb(var(--color-lux-muted) / <alpha-value>)",
         "tertiary-fixed": "rgb(var(--color-tertiary-fixed) / <alpha-value>)",
         "outline-variant": "rgb(var(--color-outline-variant) / <alpha-value>)",
         "on-tertiary-fixed": "rgb(var(--color-on-tertiary-fixed) / <alpha-value>)",
@@ -58,9 +85,11 @@ tailwind.config = {
         "primary-fixed-dim": "rgb(var(--color-primary-fixed-dim) / <alpha-value>)"
       },
       borderRadius: {
-        "DEFAULT": "0.25rem",
-        "lg": "0.5rem",
-        "xl": "0.75rem",
+        "DEFAULT": "0.75rem",
+        "lg": "1rem",
+        "xl": "1.25rem",
+        "2xl": "1.5rem",
+        "3xl": "1.75rem",
         "full": "9999px"
       },
       spacing: {
@@ -69,26 +98,30 @@ tailwind.config = {
         "sm": "8px",
         "xl": "48px",
         "base": "8px",
-        "container-max": "1280px",
+        "container-max": "1200px",
         "xxl": "80px",
         "md": "16px"
       },
       fontFamily: {
-        "headline-md": ["Outfit", "sans-serif"],
-        "body-md": ["Inter", "sans-serif"],
-        "label-sm": ["Inter", "sans-serif"],
-        "headline-xl": ["Outfit", "sans-serif"],
-        "headline-lg": ["Outfit", "sans-serif"],
-        "headline-xl-mobile": ["Outfit", "sans-serif"],
-        "body-lg": ["Inter", "sans-serif"]
+        "serif": ["Playfair Display", "Georgia", "serif"],
+        "display": ["Plus Jakarta Sans", "Inter", "sans-serif"],
+        "sans": ["Plus Jakarta Sans", "Inter", "sans-serif"],
+        "mono": ["JetBrains Mono", "monospace"],
+        "headline-md": ["Plus Jakarta Sans", "sans-serif"],
+        "body-md": ["Plus Jakarta Sans", "Inter", "sans-serif"],
+        "label-sm": ["Plus Jakarta Sans", "Inter", "sans-serif"],
+        "headline-xl": ["Plus Jakarta Sans", "sans-serif"],
+        "headline-lg": ["Plus Jakarta Sans", "sans-serif"],
+        "headline-xl-mobile": ["Plus Jakarta Sans", "sans-serif"],
+        "body-lg": ["Plus Jakarta Sans", "Inter", "sans-serif"]
       },
       fontSize: {
-        "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }],
-        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
-        "label-sm": ["12px", { "lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "600" }],
-        "headline-xl": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }],
-        "headline-lg": ["32px", { "lineHeight": "1.2", "fontWeight": "600" }],
-        "headline-xl-mobile": ["32px", { "lineHeight": "1.2", "fontWeight": "700" }],
+        "headline-md": ["24px", { "lineHeight": "1.25", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+        "body-md": ["15px", { "lineHeight": "1.6", "fontWeight": "400" }],
+        "label-sm": ["12px", { "lineHeight": "1", "letterSpacing": "0.08em", "fontWeight": "600" }],
+        "headline-xl": ["48px", { "lineHeight": "1.06", "letterSpacing": "-0.03em", "fontWeight": "600" }],
+        "headline-lg": ["32px", { "lineHeight": "1.18", "letterSpacing": "-0.025em", "fontWeight": "600" }],
+        "headline-xl-mobile": ["32px", { "lineHeight": "1.15", "fontWeight": "600" }],
         "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }]
       }
     }

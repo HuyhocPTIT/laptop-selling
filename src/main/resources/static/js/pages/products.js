@@ -1,5 +1,5 @@
 /**
- * HuyCom - Product Catalog Page Logic
+ * HuyCom - Product Catalog Page Logic (Minimal Luxury — Apple Studio)
  */
 
 let state = {
@@ -34,16 +34,24 @@ function parseUrlParams() {
   state.maxPrice = params.get('maxPrice') ? Number(params.get('maxPrice')) : null;
   state.page = params.get('page') ? Number(params.get('page')) : 0;
 
-  // Header category keyword mapping
   const categoryKeyword = params.get('category');
+  const titleEl = document.getElementById('page-category-title');
   if (categoryKeyword) {
-    if (categoryKeyword === 'gaming') state.name = 'Gaming';
-    if (categoryKeyword === 'macbook') state.name = 'MacBook';
-    if (categoryKeyword === 'office') state.name = 'XPS';
-    if (categoryKeyword === 'creator') state.name = 'Pro';
+    if (categoryKeyword === 'gaming') {
+      state.name = 'Gaming';
+      if (titleEl) titleEl.textContent = 'Laptop Gaming & RTX Performance';
+    } else if (categoryKeyword === 'macbook') {
+      state.name = 'MacBook';
+      if (titleEl) titleEl.textContent = 'Apple MacBook Air & Pro';
+    } else if (categoryKeyword === 'office') {
+      state.name = 'XPS';
+      if (titleEl) titleEl.textContent = 'Ultrabook Mỏng nhẹ & Doanh nhân';
+    } else if (categoryKeyword === 'creator') {
+      state.name = 'Pro';
+      if (titleEl) titleEl.textContent = 'Workstation & Đồ họa AI';
+    }
   }
 
-  // Populate filter inputs if provided
   const nameInput = document.getElementById('filter-name');
   if (nameInput && state.name) nameInput.value = state.name;
 
@@ -55,19 +63,25 @@ function parseUrlParams() {
 }
 
 function initEventListeners() {
-  // Header search
   const headerSearch = document.getElementById('header-search-input');
   if (headerSearch) {
     headerSearch.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         state.name = headerSearch.value.trim();
+        const filterName = document.getElementById('filter-name');
+        if (filterName) filterName.value = state.name;
         state.page = 0;
         fetchProducts();
       }
     });
   }
 
-  // Filter name input
+  const mobileNavToggle = document.getElementById('mobile-nav-toggle');
+  const mobileNavDrawer = document.getElementById('mobile-nav-drawer');
+  if (mobileNavToggle && mobileNavDrawer) {
+    mobileNavToggle.addEventListener('click', () => mobileNavDrawer.classList.toggle('hidden'));
+  }
+
   const filterName = document.getElementById('filter-name');
   if (filterName) {
     filterName.addEventListener('keydown', (e) => {
@@ -79,7 +93,6 @@ function initEventListeners() {
     });
   }
 
-  // Apply price button
   const btnApplyPrice = document.getElementById('btn-apply-price');
   if (btnApplyPrice) {
     btnApplyPrice.addEventListener('click', () => {
@@ -88,11 +101,40 @@ function initEventListeners() {
       state.minPrice = min ? Number(min) : null;
       state.maxPrice = max ? Number(max) : null;
       state.page = 0;
+      syncPricePresetButtons();
       fetchProducts();
     });
   }
 
-  // Reset filters
+  document.querySelectorAll('.price-preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const preset = btn.getAttribute('data-price-preset');
+      let nextMin = null;
+      let nextMax = null;
+
+      if (preset === 'under25') { nextMin = null; nextMax = 25000000; }
+      else if (preset === '25to45') { nextMin = 25000000; nextMax = 45000000; }
+      else if (preset === 'over45') { nextMin = 45000000; nextMax = null; }
+
+      if (state.minPrice === nextMin && state.maxPrice === nextMax) {
+        state.minPrice = null;
+        state.maxPrice = null;
+      } else {
+        state.minPrice = nextMin;
+        state.maxPrice = nextMax;
+      }
+
+      const minInput = document.getElementById('filter-min-price');
+      const maxInput = document.getElementById('filter-max-price');
+      if (minInput) minInput.value = state.minPrice || '';
+      if (maxInput) maxInput.value = state.maxPrice || '';
+
+      state.page = 0;
+      syncPricePresetButtons();
+      fetchProducts();
+    });
+  });
+
   const btnReset = document.getElementById('btn-reset-filters');
   if (btnReset) {
     btnReset.addEventListener('click', () => {
@@ -103,35 +145,34 @@ function initEventListeners() {
       state.maxPrice = null;
       state.page = 0;
 
-      document.getElementById('filter-name').value = '';
-      document.getElementById('filter-min-price').value = '';
-      document.getElementById('filter-max-price').value = '';
+      const filterNameEl = document.getElementById('filter-name');
+      const minEl = document.getElementById('filter-min-price');
+      const maxEl = document.getElementById('filter-max-price');
+      if (filterNameEl) filterNameEl.value = '';
+      if (minEl) minEl.value = '';
+      if (maxEl) maxEl.value = '';
+      if (headerSearch) headerSearch.value = '';
 
-      // Reset radio/checkboxes
-      document.querySelectorAll('input[name="category-radio"]').forEach(el => el.checked = false);
-      const allCat = document.getElementById('cat-all');
-      if (allCat) allCat.checked = true;
+      const titleEl = document.getElementById('page-category-title');
+      if (titleEl) titleEl.textContent = 'Tất cả Laptop Chính Hãng';
 
-      // Reset brand active classes
-      document.querySelectorAll('.brand-pill').forEach(el => {
-        el.classList.remove('bg-electric-blue', 'text-white');
-        el.classList.add('bg-surface-container-high', 'text-on-surface');
-      });
-
+      renderCategoryFilters();
+      renderBrandFilters();
+      syncPricePresetButtons();
+      if (window.NavbarService) window.NavbarService.setActiveCategory(null);
       fetchProducts();
     });
   }
 
-  // Sort dropdown
   const sortSelect = document.getElementById('sort-select');
   if (sortSelect) {
     sortSelect.addEventListener('change', (e) => {
       state.sortBy = e.target.value;
-      sortAndRenderProducts();
+      state.page = 0;
+      fetchProducts();
     });
   }
 
-  // Mobile filter modal
   const btnMobileFilter = document.getElementById('btn-mobile-filter');
   const mobileModal = document.getElementById('mobile-filter-modal');
   const btnCloseMobile = document.getElementById('btn-close-mobile-filter');
@@ -143,6 +184,11 @@ function initEventListeners() {
   if (btnCloseMobile && mobileModal) {
     btnCloseMobile.addEventListener('click', () => mobileModal.classList.add('hidden'));
   }
+  if (mobileModal) {
+    mobileModal.addEventListener('click', (e) => {
+      if (e.target === mobileModal) mobileModal.classList.add('hidden');
+    });
+  }
   if (btnApplyMobile && mobileModal) {
     btnApplyMobile.addEventListener('click', () => {
       mobileModal.classList.add('hidden');
@@ -151,9 +197,21 @@ function initEventListeners() {
   }
 }
 
-/**
- * Load categories and brands into filter UI
- */
+function syncPricePresetButtons() {
+  document.querySelectorAll('.price-preset-btn').forEach(btn => {
+    const preset = btn.getAttribute('data-price-preset');
+    const isActive =
+      (preset === 'under25' && state.minPrice === null && state.maxPrice === 25000000) ||
+      (preset === '25to45' && state.minPrice === 25000000 && state.maxPrice === 45000000) ||
+      (preset === 'over45' && state.minPrice === 45000000 && state.maxPrice === null);
+
+    btn.classList.toggle('bg-lux-card', isActive);
+    btn.classList.toggle('text-lux-ink', isActive);
+    btn.classList.toggle('shadow-sm', isActive);
+    btn.classList.toggle('text-lux-muted', !isActive);
+  });
+}
+
 async function loadFiltersData() {
   try {
     const [categories, brands] = await Promise.all([
@@ -166,6 +224,7 @@ async function loadFiltersData() {
 
     renderCategoryFilters();
     renderBrandFilters();
+    updateActiveFilterTags();
   } catch (err) {
     console.warn('Error loading filter meta data:', err);
   }
@@ -176,34 +235,36 @@ function renderCategoryFilters() {
   const mobileContainer = document.getElementById('mobile-filter-categories-container');
   if (!container) return;
 
-  let html = `
-    <label class="flex items-center gap-2 cursor-pointer group py-1">
-      <input type="radio" name="category-radio" id="cat-all" value="" ${state.categoryId === null ? 'checked' : ''} class="w-4 h-4 text-electric-blue border-outline-variant focus:ring-electric-blue">
-      <span class="text-xs text-on-surface group-hover:text-electric-blue transition-colors font-medium">Tất cả danh mục</span>
-    </label>
-  `;
-
-  state.categories.forEach(cat => {
-    const isChecked = state.categoryId === cat.id;
-    html += `
-      <label class="flex items-center gap-2 cursor-pointer group py-1">
-        <input type="radio" name="category-radio" value="${cat.id}" ${isChecked ? 'checked' : ''} class="w-4 h-4 text-electric-blue border-outline-variant focus:ring-electric-blue">
-        <span class="text-xs text-on-surface group-hover:text-electric-blue transition-colors font-medium ${isChecked ? 'text-electric-blue font-bold' : ''}">
-          ${FormatUtil.escapeHtml(cat.name)}
-        </span>
+  const buildHtml = (prefix) => {
+    let html = `
+      <label class="flex items-center gap-2.5 px-3 py-2 rounded-full cursor-pointer transition-colors ${state.categoryId === null ? 'bg-lux-card text-lux-ink font-semibold shadow-sm' : 'text-lux-muted hover:text-lux-ink'}">
+        <input type="radio" name="category-radio-${prefix}" value="" ${state.categoryId === null ? 'checked' : ''} class="w-3.5 h-3.5 text-lux-ink border-outline-variant focus:ring-0">
+        <span class="text-xs">Tất cả danh mục</span>
       </label>
     `;
-  });
 
-  container.innerHTML = html;
-  if (mobileContainer) mobileContainer.innerHTML = html;
+    state.categories.forEach(cat => {
+      const isChecked = state.categoryId === cat.id;
+      html += `
+        <label class="flex items-center gap-2.5 px-3 py-2 rounded-full cursor-pointer transition-colors ${isChecked ? 'bg-lux-card text-lux-ink font-semibold shadow-sm' : 'text-lux-muted hover:text-lux-ink'}">
+          <input type="radio" name="category-radio-${prefix}" value="${cat.id}" ${isChecked ? 'checked' : ''} class="w-3.5 h-3.5 text-lux-ink border-outline-variant focus:ring-0">
+          <span class="text-xs">${FormatUtil.escapeHtml(cat.name)}</span>
+        </label>
+      `;
+    });
+    return html;
+  };
 
-  // Attach change event
-  document.querySelectorAll('input[name="category-radio"]').forEach(radio => {
+  container.innerHTML = buildHtml('desktop');
+  if (mobileContainer) mobileContainer.innerHTML = buildHtml('mobile');
+
+  document.querySelectorAll('input[name^="category-radio-"]').forEach(radio => {
     radio.addEventListener('change', (e) => {
       const val = e.target.value;
       state.categoryId = val ? Number(val) : null;
       state.page = 0;
+      renderCategoryFilters();
+      if (window.NavbarService) window.NavbarService.setActiveCategory(state.categoryId);
       fetchProducts();
     });
   });
@@ -215,9 +276,9 @@ function renderBrandFilters() {
   if (!container) return;
 
   const defaultBrands = state.brands.length > 0 ? state.brands : [
-    { id: 1, name: 'ASUS' },
-    { id: 2, name: 'APPLE' },
-    { id: 3, name: 'DELL' },
+    { id: 1, name: 'APPLE' },
+    { id: 2, name: 'DELL' },
+    { id: 3, name: 'ASUS' },
     { id: 4, name: 'LENOVO' },
     { id: 5, name: 'HP' },
     { id: 6, name: 'MSI' },
@@ -225,20 +286,21 @@ function renderBrandFilters() {
     { id: 8, name: 'RAZER' }
   ];
 
-  let html = '';
-  defaultBrands.forEach(b => {
+  const html = defaultBrands.map(b => {
     const isSelected = state.brandId === b.id;
-    const activeClass = isSelected ? 'bg-electric-blue text-white shadow-md' : 'bg-surface-container-high text-on-surface hover:bg-electric-blue hover:text-white';
-    html += `
-      <button 
-        type="button" 
+    const activeClass = isSelected
+      ? 'bg-lux-ink text-lux-canvas border-lux-ink'
+      : 'bg-lux-card text-lux-ink border-subtle hover:border-champagne-500/50';
+    return `
+      <button
+        type="button"
         data-brand-id="${b.id}"
-        class="brand-pill px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${activeClass}"
+        class="brand-pill px-3 py-1.5 rounded-full border text-[11px] font-mono font-medium transition-colors cursor-pointer ${activeClass}"
       >
         ${FormatUtil.escapeHtml(b.name)}
       </button>
     `;
-  });
+  }).join('');
 
   container.innerHTML = html;
   if (mobileContainer) mobileContainer.innerHTML = html;
@@ -246,11 +308,7 @@ function renderBrandFilters() {
   document.querySelectorAll('.brand-pill').forEach(btn => {
     btn.addEventListener('click', () => {
       const brandId = Number(btn.getAttribute('data-brand-id'));
-      if (state.brandId === brandId) {
-        state.brandId = null; // Toggle off
-      } else {
-        state.brandId = brandId;
-      }
+      state.brandId = state.brandId === brandId ? null : brandId;
       state.page = 0;
       renderBrandFilters();
       fetchProducts();
@@ -258,18 +316,15 @@ function renderBrandFilters() {
   });
 }
 
-/**
- * Fetch products from Spring Boot REST API
- */
 async function fetchProducts() {
   const gridContainer = document.getElementById('products-grid-container');
   const countDisplay = document.getElementById('page-result-count');
-  
+
   if (gridContainer) {
     gridContainer.innerHTML = `
-      <div class="bg-surface-container-lowest rounded-2xl p-5 border border-subtle ambient-shadow flex flex-col h-96 skeleton"></div>
-      <div class="bg-surface-container-lowest rounded-2xl p-5 border border-subtle ambient-shadow flex flex-col h-96 skeleton"></div>
-      <div class="bg-surface-container-lowest rounded-2xl p-5 border border-subtle ambient-shadow flex flex-col h-96 skeleton"></div>
+      <div class="h-[390px] skeleton"></div>
+      <div class="h-[390px] skeleton"></div>
+      <div class="h-[390px] skeleton"></div>
     `;
   }
 
@@ -280,6 +335,7 @@ async function fetchProducts() {
       brandId: state.brandId || undefined,
       minPrice: state.minPrice || undefined,
       maxPrice: state.maxPrice || undefined,
+      sortBy: state.sortBy || 'featured',
       page: state.page,
       size: state.size
     });
@@ -303,7 +359,7 @@ async function fetchProducts() {
     renderPagination();
 
     if (countDisplay) {
-      countDisplay.textContent = `Hiển thị ${state.products.length} trên tổng số ${state.totalElements} sản phẩm cao cấp`;
+      countDisplay.textContent = `Hiển thị ${state.products.length} trên tổng số ${state.totalElements} cấu hình`;
     }
   } catch (error) {
     console.warn('API get products returned error, showing demo products:', error);
@@ -313,7 +369,6 @@ async function fetchProducts() {
 
 function sortAndRenderProducts() {
   let list = [...state.products];
-  
   if (state.sortBy === 'price_asc') {
     list.sort((a, b) => (Number(a.basePrice || a.price) || 0) - (Number(b.basePrice || b.price) || 0));
   } else if (state.sortBy === 'price_desc') {
@@ -321,8 +376,18 @@ function sortAndRenderProducts() {
   } else if (state.sortBy === 'newest') {
     list.sort((a, b) => (b.id || 0) - (a.id || 0));
   }
-
   renderProductGrid(list);
+}
+
+function formatSpecSummary(product) {
+  const s = product.productSpec;
+  if (!s) return product.description ? FormatUtil.truncate(product.description, 48) : 'Chính hãng nguyên seal';
+  const parts = [];
+  if (s.cpu) parts.push(s.cpu);
+  if (s.gpu) parts.push(s.gpu);
+  if (s.ram) parts.push(`${s.ram}GB`);
+  if (s.ssd) parts.push(s.ssd >= 1000 ? `${s.ssd / 1000}TB` : `${s.ssd}GB`);
+  return parts.length > 0 ? parts.join(' · ') : 'Chính hãng nguyên seal';
 }
 
 function renderProductGrid(products) {
@@ -331,11 +396,13 @@ function renderProductGrid(products) {
 
   if (products.length === 0) {
     container.innerHTML = `
-      <div class="col-span-full py-16 flex flex-col items-center justify-center text-center p-8 bg-surface-container-lowest rounded-2xl border border-subtle">
-        <span class="material-symbols-outlined text-5xl text-outline mb-3">search_off</span>
-        <h3 class="text-lg font-bold font-['Outfit'] mb-1">Không tìm thấy sản phẩm nào</h3>
-        <p class="text-xs text-outline mb-4">Hãy thử điều chỉnh bộ lọc hoặc từ khóa tìm kiếm của bạn.</p>
-        <button onclick="document.getElementById('btn-reset-filters').click()" class="btn-primary px-5 py-2 rounded-xl text-xs font-bold">
+      <div class="col-span-full rounded-3xl bg-lux-studio border border-subtle py-16 px-6 flex flex-col items-center justify-center text-center">
+        <svg class="w-10 h-10 text-lux-muted mb-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <h3 class="text-lg font-semibold text-lux-ink mb-1">Không tìm thấy mẫu máy phù hợp</h3>
+        <p class="text-xs text-lux-muted mb-5 max-w-sm">Hãy thử điều chỉnh khoảng giá, thương hiệu hoặc xóa bộ lọc hiện tại.</p>
+        <button type="button" onclick="document.getElementById('btn-reset-filters').click()" class="btn-primary px-6 py-2.5 rounded-full text-xs cursor-pointer">
           Xóa tất cả bộ lọc
         </button>
       </div>
@@ -343,86 +410,78 @@ function renderProductGrid(products) {
     return;
   }
 
-  container.innerHTML = products.map((product, idx) => {
-    const isNew = idx % 2 === 0;
-    const badgeText = isNew ? 'MỚI' : 'BÁN CHẠY';
-    const badgeStyle = isNew 
-      ? 'bg-electric-blue/10 text-electric-blue border-electric-blue/20' 
-      : 'bg-neon-purple/10 text-neon-purple border-neon-purple/20';
-
+  container.innerHTML = products.map((product) => {
     const price = Number(product.basePrice !== undefined ? product.basePrice : product.price) || 0;
     const formattedPrice = FormatUtil.formatVND(price);
     const imageUrl = product.thumbnailUrl || product.imageUrl || CONFIG.DEFAULT_PLACEHOLDER_IMAGE;
-    const brandName = product.brandName || (product.brand ? product.brand.name : 'LAPTOP PRO');
-
-    // Specs summary line
-    let specsText = '';
-    if (product.productSpec) {
-      const s = product.productSpec;
-      const parts = [];
-      if (s.cpu) parts.push(s.cpu);
-      if (s.gpu) parts.push(s.gpu);
-      if (s.ram) parts.push(`${s.ram}GB`);
-      if (s.ssd) parts.push(`${s.ssd >= 1000 ? (s.ssd/1000) + 'TB' : s.ssd + 'GB'}`);
-      specsText = parts.join(' • ');
-    } else {
-      specsText = product.description ? FormatUtil.truncate(product.description, 45) : 'Hiệu năng cao cấp chuẩn chính hãng';
-    }
+    const brandName = product.brandName || (product.brand ? product.brand.name : 'HUYCOM');
+    const specLine = formatSpecSummary(product);
+    const inStock = product.stockQuantity === undefined || product.stockQuantity === null || product.stockQuantity > 0;
+    const safeProductAttr = JSON.stringify(product).replace(/"/g, '&quot;');
 
     return `
-      <div class="group bg-surface-container-lowest rounded-2xl p-5 border border-subtle ambient-shadow card-hover flex flex-col relative overflow-hidden">
-        
-        <!-- Top Badge -->
-        <div class="absolute top-4 left-4 z-10">
-          <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase border tracking-wider backdrop-blur-sm ${badgeStyle}">
-            ${badgeText}
+      <article class="group flex flex-col h-full">
+        <div
+          class="relative w-full aspect-[4/3] rounded-3xl bg-lux-studio border border-subtle group-hover:border-champagne-500/40 p-6 flex items-center justify-center overflow-hidden mb-4 transition-colors cursor-pointer"
+          onclick="window.location.href='/pages/product-detail.html?id=${product.id}'"
+        >
+          <span class="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-lux-card/90 border border-subtle text-[10px] font-mono ${inStock ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}">
+            <span class="w-1.5 h-1.5 rounded-full ${inStock ? 'bg-emerald-500' : 'bg-red-500'}"></span>
+            ${inStock ? 'Sẵn hàng' : 'Hết hàng'}
           </span>
-        </div>
 
-        <!-- Image Wrapper -->
-        <div class="w-full aspect-[4/3] bg-surface-light rounded-xl mb-4 flex items-center justify-center p-3 relative cursor-pointer" onclick="window.location.href='/pages/product-detail.html?id=${product.id}'">
-          <img 
-            src="${FormatUtil.escapeHtml(imageUrl)}" 
-            alt="${FormatUtil.escapeHtml(product.name)}" 
-            class="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-500"
+          <img
+            src="${FormatUtil.escapeHtml(imageUrl)}"
+            alt="${FormatUtil.escapeHtml(product.name)}"
+            class="w-full h-full object-contain rounded-xl group-hover:scale-[1.04] transition-transform duration-500"
             onerror="this.src='${CONFIG.DEFAULT_PLACEHOLDER_IMAGE}'"
           >
-          
-          <!-- Floating Add to Cart FAB -->
-          <button 
+
+          <button
             type="button"
             title="Thêm vào giỏ"
-            onclick="event.stopPropagation(); CartService.addToCart(${JSON.stringify(product).replace(/"/g, '&quot;')}, 1);"
-            class="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-gradient-to-r from-electric-blue to-neon-purple text-white flex items-center justify-center shadow-lg opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 hover:shadow-[0_0_15px_rgba(188,19,254,0.5)] active:scale-95"
+            aria-label="Thêm ${FormatUtil.escapeHtml(product.name)} vào giỏ hàng"
+            onclick="event.stopPropagation(); CartService.addToCart(${safeProductAttr}, 1);"
+            class="absolute bottom-3.5 right-3.5 w-9 h-9 rounded-full bg-lux-card/95 border border-subtle text-lux-ink hover:bg-lux-ink hover:text-lux-canvas shadow-sm flex items-center justify-center transition-colors cursor-pointer"
           >
-            <span class="material-symbols-outlined text-xl">add_shopping_cart</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
           </button>
         </div>
 
-        <!-- Product Info -->
-        <div class="flex flex-col flex-grow">
-          <span class="text-[11px] font-bold text-outline uppercase tracking-wider mb-1">${FormatUtil.escapeHtml(brandName)}</span>
-          
-          <a href="/pages/product-detail.html?id=${product.id}" class="font-bold text-sm sm:text-base text-on-surface hover:text-electric-blue transition-colors line-clamp-2 mb-1">
+        <div class="flex flex-col flex-grow px-1">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[10px] font-mono uppercase tracking-[0.18em] text-lux-muted">${FormatUtil.escapeHtml(brandName)}</span>
+            ${product.reviewCount > 0 ? `
+              <span class="inline-flex items-center gap-1 text-[11px] font-mono text-lux-muted">
+                <svg class="w-3 h-3 text-champagne-500 fill-champagne-500" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                <span class="tabular-nums">${Number(product.averageRating || 0).toFixed(1)}</span>
+                <span>(${product.reviewCount})</span>
+              </span>
+            ` : ''}
+          </div>
+
+          <a
+            href="/pages/product-detail.html?id=${product.id}"
+            class="text-[15px] font-semibold text-lux-ink group-hover:text-lux-accent transition-colors line-clamp-2 leading-snug mb-1.5 cursor-pointer"
+          >
             ${FormatUtil.escapeHtml(product.name)}
           </a>
 
-          <p class="text-xs text-on-surface-variant line-clamp-1 mb-4 opacity-80">${FormatUtil.escapeHtml(specsText)}</p>
+          <p class="text-[11px] font-mono text-lux-muted truncate mb-3.5">${FormatUtil.escapeHtml(specLine)}</p>
 
-          <!-- Price & Details link -->
-          <div class="flex items-center justify-between mt-auto pt-3 border-t border-subtle">
-            <div>
-              <p class="text-xs text-outline line-through">${FormatUtil.formatVND(price * 1.1)}</p>
-              <p class="text-base sm:text-lg font-extrabold text-electric-blue font-['Outfit']">${formattedPrice}</p>
-            </div>
-
-            <a href="/pages/product-detail.html?id=${product.id}" class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-electric-blue hover:text-white text-xs font-semibold transition-all">
+          <div class="mt-auto pt-3 border-t border-subtle flex items-center justify-between gap-2">
+            <span class="text-sm sm:text-[15px] font-mono font-semibold text-lux-ink tabular-nums">${formattedPrice}</span>
+            <a
+              href="/pages/product-detail.html?id=${product.id}"
+              class="text-xs font-semibold text-lux-accent hover:underline underline-offset-4 cursor-pointer"
+            >
               Chi tiết
             </a>
           </div>
         </div>
-
-      </div>
+      </article>
     `;
   }).join('');
 }
@@ -443,9 +502,9 @@ function updateActiveFilterTags() {
     tags.push({ label: `Hãng: ${brand ? brand.name : state.brandId}`, key: 'brandId' });
   }
   if (state.minPrice || state.maxPrice) {
-    tags.push({ 
-      label: `Giá: ${state.minPrice ? FormatUtil.formatVND(state.minPrice) : '0'} - ${state.maxPrice ? FormatUtil.formatVND(state.maxPrice) : '∞'}`, 
-      key: 'price' 
+    tags.push({
+      label: `Giá: ${state.minPrice ? FormatUtil.formatVND(state.minPrice) : '0'} – ${state.maxPrice ? FormatUtil.formatVND(state.maxPrice) : '∞'}`,
+      key: 'price'
     });
   }
 
@@ -453,10 +512,10 @@ function updateActiveFilterTags() {
     bar.classList.remove('hidden');
     bar.classList.add('flex');
     tagsContainer.innerHTML = tags.map(t => `
-      <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-electric-blue/10 text-electric-blue text-xs font-semibold border border-electric-blue/20">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-champagne-50 dark:bg-champagne-500/15 text-champagne-600 dark:text-champagne-400 text-xs font-medium border border-champagne-500/25">
         ${FormatUtil.escapeHtml(t.label)}
-        <button onclick="removeFilter('${t.key}')" class="hover:text-red-500 transition-colors">
-          <span class="material-symbols-outlined text-sm">close</span>
+        <button type="button" onclick="removeFilter('${t.key}')" aria-label="Bỏ bộ lọc" class="hover:text-red-500 transition-colors cursor-pointer inline-flex items-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </span>
     `).join('');
@@ -467,14 +526,30 @@ function updateActiveFilterTags() {
 }
 
 window.removeFilter = function(key) {
-  if (key === 'name') state.name = '';
-  if (key === 'categoryId') state.categoryId = null;
-  if (key === 'brandId') state.brandId = null;
+  if (key === 'name') {
+    state.name = '';
+    const filterNameEl = document.getElementById('filter-name');
+    const headerSearchEl = document.getElementById('header-search-input');
+    if (filterNameEl) filterNameEl.value = '';
+    if (headerSearchEl) headerSearchEl.value = '';
+  }
+  if (key === 'categoryId') {
+    state.categoryId = null;
+    renderCategoryFilters();
+    if (window.NavbarService) window.NavbarService.setActiveCategory(null);
+  }
+  if (key === 'brandId') {
+    state.brandId = null;
+    renderBrandFilters();
+  }
   if (key === 'price') {
     state.minPrice = null;
     state.maxPrice = null;
-    document.getElementById('filter-min-price').value = '';
-    document.getElementById('filter-max-price').value = '';
+    const minEl = document.getElementById('filter-min-price');
+    const maxEl = document.getElementById('filter-max-price');
+    if (minEl) minEl.value = '';
+    if (maxEl) maxEl.value = '';
+    syncPricePresetButtons();
   }
   state.page = 0;
   fetchProducts();
@@ -487,44 +562,44 @@ function renderPagination() {
     return;
   }
 
-  let html = `<nav class="flex items-center gap-1">`;
+  let html = `<nav class="inline-flex items-center gap-1.5 bg-lux-studio border border-subtle rounded-full p-1.5" aria-label="Phân trang">`;
 
-  // Previous
   const prevDisabled = state.page === 0;
   html += `
-    <button 
-      onclick="changePage(${state.page - 1})" 
-      ${prevDisabled ? 'disabled' : ''} 
-      class="w-9 h-9 rounded-xl flex items-center justify-center border border-subtle ${prevDisabled ? 'opacity-40 cursor-not-allowed text-outline' : 'text-on-surface hover:bg-surface-container hover:text-electric-blue'} transition-colors"
-      title="Trang trước"
+    <button
+      type="button"
+      onclick="changePage(${state.page - 1})"
+      ${prevDisabled ? 'disabled' : ''}
+      class="w-9 h-9 rounded-full flex items-center justify-center ${prevDisabled ? 'opacity-35 cursor-not-allowed text-lux-muted' : 'text-lux-ink hover:bg-lux-card cursor-pointer'} transition-colors"
+      aria-label="Trang trước"
     >
-      <span class="material-symbols-outlined text-base">chevron_left</span>
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
     </button>
   `;
 
-  // Pages
   for (let i = 0; i < state.totalPages; i++) {
     const isActive = i === state.page;
     html += `
-      <button 
-        onclick="changePage(${i})" 
-        class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs transition-all ${isActive ? 'bg-electric-blue text-white shadow-md' : 'text-on-surface border border-subtle hover:bg-surface-container'}"
+      <button
+        type="button"
+        onclick="changePage(${i})"
+        class="w-9 h-9 rounded-full flex items-center justify-center font-mono font-semibold text-xs transition-colors cursor-pointer ${isActive ? 'bg-lux-ink text-lux-canvas' : 'text-lux-muted hover:text-lux-ink hover:bg-lux-card'}"
       >
         ${i + 1}
       </button>
     `;
   }
 
-  // Next
   const nextDisabled = state.page >= state.totalPages - 1;
   html += `
-    <button 
-      onclick="changePage(${state.page + 1})" 
-      ${nextDisabled ? 'disabled' : ''} 
-      class="w-9 h-9 rounded-xl flex items-center justify-center border border-subtle ${nextDisabled ? 'opacity-40 cursor-not-allowed text-outline' : 'text-on-surface hover:bg-surface-container hover:text-electric-blue'} transition-colors"
-      title="Trang sau"
+    <button
+      type="button"
+      onclick="changePage(${state.page + 1})"
+      ${nextDisabled ? 'disabled' : ''}
+      class="w-9 h-9 rounded-full flex items-center justify-center ${nextDisabled ? 'opacity-35 cursor-not-allowed text-lux-muted' : 'text-lux-ink hover:bg-lux-card cursor-pointer'} transition-colors"
+      aria-label="Trang sau"
     >
-      <span class="material-symbols-outlined text-base">chevron_right</span>
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
     </button>
   `;
 
@@ -541,58 +616,21 @@ window.changePage = function(newPage) {
 
 function loadDemoProducts() {
   const demoList = [
-    {
-      id: 1,
-      name: 'ASUS ROG Zephyrus G14 OLED RTX 4070',
-      basePrice: 49990000,
-      brandName: 'ASUS ROG',
-      thumbnailUrl: 'https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&w=600&q=80',
-      productSpec: { cpu: 'Ryzen 9 8945HS', gpu: 'RTX 4070 8GB', ram: 32, ssd: 1000 }
-    },
-    {
-      id: 2,
-      name: 'Dell XPS 15 9530 Creator Edition i9 32GB',
-      basePrice: 54990000,
-      brandName: 'DELL',
-      thumbnailUrl: 'https://images.unsplash.com/photo-1593642702821-c8da6771f0c6?auto=format&fit=crop&w=600&q=80',
-      productSpec: { cpu: 'Core i9-13900H', gpu: 'RTX 4060 8GB', ram: 32, ssd: 1000 }
-    },
-    {
-      id: 3,
-      name: 'Lenovo Legion Pro 7i Gen 9 RTX 4080',
-      basePrice: 64990000,
-      brandName: 'LENOVO',
-      thumbnailUrl: 'https://images.unsplash.com/photo-1603302576837-37561b2e2302?auto=format&fit=crop&w=600&q=80',
-      productSpec: { cpu: 'Core i9-14900HX', gpu: 'RTX 4080 12GB', ram: 32, ssd: 1000 }
-    },
-    {
-      id: 4,
-      name: 'Apple MacBook Pro 14" M3 Max 36GB / 1TB',
-      basePrice: 79990000,
-      brandName: 'APPLE',
-      thumbnailUrl: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=600&q=80',
-      productSpec: { cpu: 'Apple M3 Max', gpu: '30-Core GPU', ram: 36, ssd: 1000 }
-    },
-    {
-      id: 5,
-      name: 'Apple MacBook Air 15" M3 16GB / 512GB',
-      basePrice: 38990000,
-      brandName: 'APPLE',
-      thumbnailUrl: 'https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?auto=format&fit=crop&w=600&q=80',
-      productSpec: { cpu: 'Apple M3', gpu: '10-Core GPU', ram: 16, ssd: 512 }
-    },
-    {
-      id: 6,
-      name: 'Razer Blade 16 Dual Mini-LED RTX 4090',
-      basePrice: 99990000,
-      brandName: 'RAZER',
-      thumbnailUrl: 'https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?auto=format&fit=crop&w=600&q=80',
-      productSpec: { cpu: 'Core i9-14900HX', gpu: 'RTX 4090 16GB', ram: 64, ssd: 2000 }
-    }
+    { id: 1, name: 'Apple MacBook Pro 14" M3 Max 36GB / 1TB', basePrice: 79990000, brandName: 'APPLE', stockQuantity: 6, thumbnailUrl: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=600&q=80', productSpec: { cpu: 'Apple M3 Max', gpu: '30-Core GPU', ram: 36, ssd: 1000 } },
+    { id: 2, name: 'Dell XPS 15 9530 Creator Edition i9 32GB', basePrice: 54990000, brandName: 'DELL', stockQuantity: 4, thumbnailUrl: 'https://images.unsplash.com/photo-1593642702821-c8da6771f0c6?auto=format&fit=crop&w=600&q=80', productSpec: { cpu: 'Core i9-13900H', gpu: 'RTX 4060', ram: 32, ssd: 1000 } },
+    { id: 3, name: 'ASUS ROG Zephyrus G14 OLED RTX 4070', basePrice: 49990000, brandName: 'ASUS ROG', stockQuantity: 5, thumbnailUrl: 'https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&w=600&q=80', productSpec: { cpu: 'Ryzen 9 8945HS', gpu: 'RTX 4070', ram: 32, ssd: 1000 } },
+    { id: 4, name: 'Apple MacBook Air 15" M3 16GB / 512GB', basePrice: 38990000, brandName: 'APPLE', stockQuantity: 9, thumbnailUrl: 'https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?auto=format&fit=crop&w=600&q=80', productSpec: { cpu: 'Apple M3', gpu: '10-Core GPU', ram: 16, ssd: 512 } },
+    { id: 5, name: 'Lenovo Legion Pro 7i Gen 9 RTX 4080', basePrice: 64990000, brandName: 'LENOVO', stockQuantity: 3, thumbnailUrl: 'https://images.unsplash.com/photo-1603302576837-37561b2e2302?auto=format&fit=crop&w=600&q=80', productSpec: { cpu: 'Core i9-14900HX', gpu: 'RTX 4080', ram: 32, ssd: 1000 } },
+    { id: 6, name: 'Razer Blade 16 Dual Mini-LED RTX 4090', basePrice: 99990000, brandName: 'RAZER', stockQuantity: 2, thumbnailUrl: 'https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?auto=format&fit=crop&w=600&q=80', productSpec: { cpu: 'Core i9-14900HX', gpu: 'RTX 4090', ram: 64, ssd: 2000 } }
   ];
 
   state.products = demoList;
   state.totalElements = demoList.length;
   state.totalPages = 1;
+  updateActiveFilterTags();
   sortAndRenderProducts();
+  renderPagination();
+
+  const countDisplay = document.getElementById('page-result-count');
+  if (countDisplay) countDisplay.textContent = `Hiển thị ${demoList.length} cấu hình mẫu`;
 }

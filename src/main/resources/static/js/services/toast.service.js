@@ -53,14 +53,14 @@ class ToastService {
   _getTypeStyles(type) {
     switch (type) {
       case 'success':
-        return 'bg-emerald-950/90 text-emerald-200 border-emerald-500/30 shadow-[0_0_20px_rgba(16,185,129,0.2)]';
+        return 'bg-neutral-900/95 text-white border-emerald-500/35';
       case 'error':
-        return 'bg-red-950/90 text-red-200 border-red-500/30 shadow-[0_0_20px_rgba(239,68,68,0.2)]';
+        return 'bg-neutral-900/95 text-white border-red-500/40';
       case 'warning':
-        return 'bg-amber-950/90 text-amber-200 border-amber-500/30 shadow-[0_0_20px_rgba(245,158,11,0.2)]';
+        return 'bg-neutral-900/95 text-white border-amber-400/40';
       case 'info':
       default:
-        return 'bg-slate-900/90 text-cyan-200 border-cyan-500/30 shadow-[0_0_20px_rgba(6,182,212,0.2)]';
+        return 'bg-neutral-900/95 text-white border-white/15';
     }
   }
 

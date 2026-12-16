@@ -4,160 +4,118 @@
   <meta charset="utf-8">
   <script src="/js/services/theme.service.js"></script>
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>Kiểm duyệt Đánh giá - HuyCom Admin</title>
+  <title>Kiểm duyệt Đánh giá — HuyCom Studio Admin</title>
 
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-
-  <!-- Google Fonts & Material Symbols -->
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
 
-  <!-- Tailwind Config & Design System CSS -->
   <script src="/assets/css/tailwind.config.js"></script>
   <link rel="stylesheet" href="/assets/css/design-system.css">
 </head>
-<body class="bg-surface-light text-on-surface font-body-md min-h-screen flex">
+<body class="bg-lux-studio text-lux-ink font-sans text-[15px] antialiased min-h-screen flex selection:bg-lux-ink selection:text-lux-canvas">
 
-  <!-- ================= ADMIN SIDEBAR ================= -->
-  <aside class="bg-surface-container h-screen w-64 fixed left-0 top-0 border-r border-subtle flex flex-col p-5 z-40">
-    
-    <!-- Admin Brand Header -->
-    <div class="flex items-center gap-3 mb-8">
-      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-electric-blue to-neon-purple text-white flex items-center justify-center font-bold text-lg shadow-md">
-        <span class="material-symbols-outlined text-2xl">admin_panel_settings</span>
+  <!-- Minimal Luxury Liquid Glass Sidebar -->
+  <aside class="bg-lux-card/90 backdrop-blur-xl h-screen w-64 fixed left-0 top-0 border-r border-subtle flex flex-col p-5 z-40">
+    <a href="/admin/index.html" class="flex items-center gap-3 mb-7 px-1 cursor-pointer group">
+      <span class="w-9 h-9 rounded-full bg-lux-ink text-lux-canvas flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="12" rx="2"></rect><line x1="2" y1="20" x2="22" y2="20"></line>
+        </svg>
+      </span>
+      <div class="leading-tight">
+        <h2 class="font-semibold text-sm text-lux-ink tracking-tight">HuyCom Studio</h2>
+        <span class="text-[10px] font-mono uppercase tracking-[0.14em] text-lux-accent">Admin Console</span>
       </div>
-      <div>
-        <h2 class="font-headline-md text-base font-bold text-on-surface">HuyCom Admin</h2>
-        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-electric-blue/10 text-electric-blue">Hệ thống Quản trị</span>
-      </div>
-    </div>
+    </a>
 
-    <!-- Navigation Links -->
-    <nav class="flex-1 flex flex-col gap-1.5">
-      <a href="/admin/index.html" class="text-on-surface-variant hover:bg-surface-container-high hover:text-electric-blue rounded-xl flex items-center gap-3 px-4 py-3 transition-colors">
-        <span class="material-symbols-outlined text-xl">dashboard</span>
-        <span class="text-xs font-semibold">Tổng quan Dashboard</span>
-      </a>
-
-      <a href="/admin/products.html" class="text-on-surface-variant hover:bg-surface-container-high hover:text-electric-blue rounded-xl flex items-center gap-3 px-4 py-3 transition-colors">
-        <span class="material-symbols-outlined text-xl">laptop_mac</span>
-        <span class="text-xs font-semibold">Quản lý Sản phẩm</span>
-      </a>
-
-      <a href="/admin/orders.html" class="text-on-surface-variant hover:bg-surface-container-high hover:text-electric-blue rounded-xl flex items-center gap-3 px-4 py-3 transition-colors">
-        <span class="material-symbols-outlined text-xl">shopping_bag</span>
-        <span class="text-xs font-semibold">Quản lý Đơn hàng</span>
-      </a>
-
-      <a href="/admin/categories.html" class="text-on-surface-variant hover:bg-surface-container-high hover:text-electric-blue rounded-xl flex items-center gap-3 px-4 py-3 transition-colors">
-        <span class="material-symbols-outlined text-xl">category</span>
-        <span class="text-xs font-semibold">Danh mục</span>
-      </a>
-
-      <a href="/admin/brands.html" class="text-on-surface-variant hover:bg-surface-container-high hover:text-electric-blue rounded-xl flex items-center gap-3 px-4 py-3 transition-colors">
-        <span class="material-symbols-outlined text-xl">branding_watermark</span>
-        <span class="text-xs font-semibold">Thương hiệu</span>
-      </a>
-
-      <a href="/admin/users.html" class="text-on-surface-variant hover:bg-surface-container-high hover:text-electric-blue rounded-xl flex items-center gap-3 px-4 py-3 transition-colors">
-        <span class="material-symbols-outlined text-xl">manage_accounts</span>
-        <span class="text-xs font-semibold">Người dùng</span>
-      </a>
-
-      <a href="/admin/reviews.html" class="bg-electric-blue text-white rounded-xl font-bold flex items-center gap-3 px-4 py-3 shadow-md transition-all">
-        <span class="material-symbols-outlined text-xl">rate_review</span>
-        <span class="text-xs">Kiểm duyệt Đánh giá</span>
-      </a>
+    <nav id="admin-sidebar-nav" class="flex-1 liquid-sidebar-track" aria-label="Điều hướng quản trị">
+      <span class="liquid-sidebar-pill" aria-hidden="true"></span>
+      <a href="/admin/index.html" class="liquid-sidebar-link"><span class="material-symbols-outlined">dashboard</span><span>Tổng quan</span></a>
+      <a href="/admin/products.html" class="liquid-sidebar-link"><span class="material-symbols-outlined">laptop_mac</span><span>Sản phẩm</span></a>
+      <a href="/admin/orders.html" class="liquid-sidebar-link"><span class="material-symbols-outlined">shopping_bag</span><span>Đơn hàng</span></a>
+      <a href="/admin/categories.html" class="liquid-sidebar-link"><span class="material-symbols-outlined">category</span><span>Danh mục</span></a>
+      <a href="/admin/brands.html" class="liquid-sidebar-link"><span class="material-symbols-outlined">branding_watermark</span><span>Thương hiệu</span></a>
+      <a href="/admin/users.html" class="liquid-sidebar-link"><span class="material-symbols-outlined">manage_accounts</span><span>Người dùng</span></a>
+      <a href="/admin/reviews.html" class="liquid-sidebar-link is-active"><span class="material-symbols-outlined">rate_review</span><span>Đánh giá</span></a>
     </nav>
 
-    <!-- Bottom Actions -->
-    <div class="pt-4 border-t border-subtle space-y-1">
-      <a href="/" class="text-on-surface-variant hover:bg-surface-container-high hover:text-electric-blue rounded-xl flex items-center gap-3 px-4 py-2.5 transition-colors text-xs font-semibold">
+    <div class="pt-4 mt-4 border-t border-subtle space-y-1">
+      <a href="/" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-full text-xs font-medium text-lux-muted hover:text-lux-ink hover:bg-lux-studio transition-colors cursor-pointer">
         <span class="material-symbols-outlined text-lg">storefront</span>
         <span>Về trang bán hàng</span>
       </a>
-      <button onclick="AuthService.logout()" class="w-full text-left text-error hover:bg-red-50 rounded-xl flex items-center gap-3 px-4 py-2.5 transition-colors text-xs font-bold">
+      <button type="button" onclick="AuthService.logout()" class="w-full text-left flex items-center gap-2.5 px-3.5 py-2.5 rounded-full text-xs font-semibold text-error hover:bg-red-500/10 transition-colors cursor-pointer">
         <span class="material-symbols-outlined text-lg">logout</span>
         <span>Đăng xuất</span>
       </button>
     </div>
-
   </aside>
 
-  <!-- ================= MAIN CONTENT AREA ================= -->
-  <main class="ml-64 flex-1 p-6 md:p-8 max-w-7xl w-full">
-    
-    <!-- Top Header Bar -->
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 pb-4 border-b border-subtle">
+  <!-- Main Content -->
+  <main class="ml-64 flex-1 p-6 md:p-10 max-w-7xl w-full">
+
+    <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 pb-6 border-b border-subtle">
       <div>
-        <h1 class="font-headline-lg text-2xl font-extrabold text-on-surface tracking-tight">Kiểm duyệt Đánh giá</h1>
-        <p class="text-xs text-outline mt-0.5">Theo dõi bình luận, số sao của khách hàng và xóa các đánh giá spam, không phù hợp</p>
+        <p class="text-[11px] font-mono uppercase tracking-[0.18em] text-lux-accent mb-1">Moderation</p>
+        <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-lux-ink">Kiểm duyệt Đánh giá</h1>
+        <p class="text-xs sm:text-sm text-lux-muted mt-1">Theo dõi phản hồi, số sao của khách hàng và gỡ bỏ nội dung spam.</p>
       </div>
 
-      <div class="flex items-center gap-3">
-        <button onclick="loadReviews()" class="px-4 py-2 rounded-xl bg-surface-container hover:bg-surface-container-high text-xs font-bold transition-all flex items-center gap-1.5 border border-subtle">
-          <span class="material-symbols-outlined text-base">refresh</span>
-          <span>Làm mới</span>
-        </button>
-      </div>
-    </div>
+      <button type="button" onclick="loadReviews()" class="btn-secondary px-4 py-2 rounded-full text-xs flex items-center gap-1.5 cursor-pointer">
+        <span class="material-symbols-outlined text-base">refresh</span>
+        <span>Làm mới</span>
+      </button>
+    </header>
 
-    <!-- Filters Toolbar -->
-    <div class="bg-surface-container-lowest p-4 rounded-2xl border border-subtle ambient-shadow mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="studio-card p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-3 w-full sm:w-auto">
-        <span class="text-xs font-bold text-outline uppercase tracking-wider">Lọc theo sao:</span>
-        <select id="filter-rating" class="py-2 px-3 bg-surface-container rounded-xl border-none text-xs font-semibold focus:ring-2 focus:ring-electric-blue cursor-pointer">
+        <label for="filter-rating" class="text-[11px] font-mono uppercase tracking-wider text-lux-muted">Lọc theo sao:</label>
+        <select id="filter-rating" class="py-2 px-4 bg-lux-studio rounded-full border border-subtle text-xs font-medium text-lux-ink focus:border-champagne-500/60 focus:ring-0 outline-none cursor-pointer">
           <option value="">Tất cả đánh giá</option>
-          <option value="5">⭐⭐⭐⭐⭐ (5 sao)</option>
-          <option value="4">⭐⭐⭐⭐ (4 sao)</option>
-          <option value="3">⭐⭐⭐ (3 sao)</option>
-          <option value="2">⭐⭐ (2 sao)</option>
-          <option value="1">⭐ (1 sao)</option>
+          <option value="5">5 sao — Xuất sắc</option>
+          <option value="4">4 sao — Tốt</option>
+          <option value="3">3 sao — Trung bình</option>
+          <option value="2">2 sao — Kém</option>
+          <option value="1">1 sao — Rất kém</option>
         </select>
       </div>
-      <div class="text-xs text-outline whitespace-nowrap" id="total-reviews-count">
-        Tổng số: 0 đánh giá
-      </div>
+      <div class="text-xs font-mono text-lux-muted whitespace-nowrap" id="total-reviews-count">Tổng số: 0 đánh giá</div>
     </div>
 
-    <!-- Reviews Table -->
-    <div class="bg-surface-container-lowest rounded-3xl border border-subtle ambient-shadow overflow-hidden mb-6">
+    <div class="studio-card overflow-hidden mb-6">
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs sm:text-sm">
           <thead>
-            <tr class="bg-surface-container-low text-outline uppercase text-[10px] font-bold tracking-wider">
-              <th class="p-3.5">ID</th>
-              <th class="p-3.5">Khách hàng</th>
-              <th class="p-3.5">Sản phẩm</th>
-              <th class="p-3.5">Đánh giá</th>
-              <th class="p-3.5">Nội dung nhận xét</th>
-              <th class="p-3.5">Ngày gửi</th>
-              <th class="p-3.5 text-right">Thao tác</th>
+            <tr class="bg-lux-studio text-lux-muted font-mono uppercase text-[10px] tracking-wider">
+              <th class="p-4">ID</th>
+              <th class="p-4">Khách hàng</th>
+              <th class="p-4">Sản phẩm</th>
+              <th class="p-4">Đánh giá</th>
+              <th class="p-4">Nội dung nhận xét</th>
+              <th class="p-4">Ngày gửi</th>
+              <th class="p-4 text-right">Thao tác</th>
             </tr>
           </thead>
           <tbody id="reviews-table-body" class="divide-y divide-subtle">
-            <tr>
-              <td colspan="7" class="p-8 text-center text-xs text-outline">Đang tải danh sách đánh giá...</td>
-            </tr>
+            <tr><td colspan="7" class="p-8 text-center text-xs text-lux-muted">Đang tải danh sách đánh giá...</td></tr>
           </tbody>
         </table>
       </div>
 
-      <!-- Pagination Footer -->
-      <div class="p-4 border-t border-subtle flex flex-col sm:flex-row justify-between items-center gap-3 bg-surface-container-lowest" id="pagination-container">
-        <!-- Rendered by JS -->
-      </div>
+      <div class="p-4 border-t border-subtle flex flex-col sm:flex-row justify-between items-center gap-3" id="pagination-container"></div>
     </div>
 
   </main>
 
-  <!-- Scripts -->
   <script src="/js/config/api.config.js"></script>
   <script src="/js/utils/format.util.js"></script>
   <script src="/js/utils/fetch.util.js"></script>
   <script src="/js/services/toast.service.js"></script>
   <script src="/js/services/auth.service.js"></script>
+  <script src="/js/services/admin-sidebar.service.js"></script>
   <script src="/js/api/admin.api.js"></script>
   <script src="/js/pages/admin/reviews.js"></script>
 </body>

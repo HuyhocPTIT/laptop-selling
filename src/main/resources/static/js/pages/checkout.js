@@ -72,21 +72,21 @@ function renderCheckoutSummary() {
   if (!listContainer) return;
 
   listContainer.innerHTML = cart.map(item => `
-    <div class="flex items-center gap-3 pt-3 first:pt-0">
-      <div class="w-12 h-12 rounded-lg bg-surface-container-low flex items-center justify-center p-1 flex-shrink-0">
+    <div class="flex items-center gap-3 pt-3.5 first:pt-0">
+      <div class="w-12 h-12 rounded-xl bg-lux-card border border-subtle flex items-center justify-center p-1.5 flex-shrink-0">
         <img 
           src="${FormatUtil.escapeHtml(item.imageUrl)}" 
           alt="${FormatUtil.escapeHtml(item.name)}" 
-          class="w-full h-full object-contain mix-blend-multiply"
+          class="w-full h-full object-contain rounded"
           onerror="this.src='${CONFIG.DEFAULT_PLACEHOLDER_IMAGE}'"
         >
       </div>
       <div class="flex-grow min-w-0">
-        <p class="text-xs font-bold text-on-surface truncate">${FormatUtil.escapeHtml(item.name)}</p>
-        <p class="text-[11px] text-outline">Số lượng: ${item.quantity}</p>
+        <p class="text-xs font-semibold text-lux-ink truncate">${FormatUtil.escapeHtml(item.name)}</p>
+        <p class="text-[11px] font-mono text-lux-muted">SL: ${item.quantity}</p>
       </div>
       <div class="text-right flex-shrink-0">
-        <p class="text-xs font-bold text-electric-blue font-['Outfit']">${FormatUtil.formatVND((item.price || 0) * item.quantity)}</p>
+        <p class="text-xs font-mono font-semibold text-lux-ink tabular-nums">${FormatUtil.formatVND((item.price || 0) * item.quantity)}</p>
       </div>
     </div>
   `).join('');
@@ -100,14 +100,14 @@ function initPaymentMethodSelector() {
   radios.forEach(radio => {
     radio.addEventListener('change', () => {
       document.querySelectorAll('.payment-method-card').forEach(card => {
-        card.classList.remove('border-2', 'border-electric-blue', 'bg-electric-blue/5');
+        card.classList.remove('border-2', 'border-lux-ink', 'bg-lux-studio/70');
         card.classList.add('border', 'border-subtle');
       });
 
       const parent = radio.closest('.payment-method-card');
       if (parent) {
         parent.classList.remove('border', 'border-subtle');
-        parent.classList.add('border-2', 'border-electric-blue', 'bg-electric-blue/5');
+        parent.classList.add('border-2', 'border-lux-ink', 'bg-lux-studio/70');
       }
     });
   });
@@ -148,6 +148,7 @@ function initCheckoutForm() {
       const orderPayload = {
         shippingAddress: shippingAddress,
         phoneNumber: phoneNumber,
+        paymentMethod: paymentMethod,
         items: cart.map(item => ({
           productId: Number(item.id),
           quantity: Number(item.quantity)

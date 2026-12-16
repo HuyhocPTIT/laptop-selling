@@ -133,53 +133,53 @@ const AuthService = {
       const isAdmin = this.isAdmin();
 
       container.innerHTML = `
-        <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-2">
           ${isAdmin ? `
-            <a href="/admin/index.html" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-gradient-to-r from-electric-blue to-neon-purple text-white text-xs font-bold shadow-md hover:shadow-lg hover:scale-105 transition-all" title="Bảng quản trị hệ thống">
+            <a href="/admin/index.html" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-champagne-50 dark:bg-champagne-500/15 text-champagne-600 dark:text-champagne-400 border border-champagne-500/30 text-xs font-semibold hover:bg-champagne-500 hover:text-white transition-colors cursor-pointer" title="Bảng quản trị hệ thống">
               <span class="material-symbols-outlined text-base">admin_panel_settings</span>
-              <span class="hidden sm:inline">Trang Admin</span>
+              <span class="hidden lg:inline">Admin</span>
             </a>
           ` : ''}
 
           <div class="relative group" id="user-menu-dropdown">
-            <button id="user-menu-btn" class="flex items-center gap-2 p-1.5 pl-3 pr-2.5 bg-surface-container-low hover:bg-surface-container rounded-full transition-all border border-subtle cursor-pointer select-none">
-              <span class="material-symbols-outlined text-electric-blue text-xl">account_circle</span>
-              <span class="text-xs font-semibold max-w-[120px] truncate text-on-surface">${FormatUtil.escapeHtml(displayName)}</span>
-              <span class="material-symbols-outlined text-sm text-outline transition-transform group-hover:rotate-180">expand_more</span>
+            <button id="user-menu-btn" class="flex items-center gap-1.5 h-9 px-3 bg-lux-studio hover:border-champagne-500/40 rounded-full transition-colors border border-subtle cursor-pointer select-none">
+              <span class="material-symbols-outlined text-lux-accent text-lg">account_circle</span>
+              <span class="text-xs font-semibold max-w-[110px] truncate text-lux-ink">${FormatUtil.escapeHtml(displayName)}</span>
+              <span class="material-symbols-outlined text-sm text-lux-muted transition-transform group-hover:rotate-180">expand_more</span>
             </button>
             
             <!-- Continuous hover wrapper with pt-2 to bridge the mouse gap -->
             <div class="absolute right-0 top-full pt-2 w-56 hidden group-hover:block transition-all z-50">
-              <div class="bg-surface-container-lowest border border-subtle rounded-2xl shadow-2xl py-2 ambient-shadow backdrop-blur-xl">
+              <div class="bg-lux-card border border-subtle rounded-2xl shadow-2xl py-2 backdrop-blur-xl">
                 <div class="px-4 py-2.5 border-b border-subtle">
                   <div class="flex items-center justify-between">
-                    <p class="text-[10px] uppercase font-bold text-outline tracking-wider">Tài khoản</p>
-                    ${isAdmin ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-electric-blue/10 text-electric-blue">ADMIN</span>` : ''}
+                    <p class="text-[10px] font-mono uppercase font-semibold text-lux-muted tracking-wider">Tài khoản</p>
+                    ${isAdmin ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-mono font-bold bg-champagne-50 dark:bg-champagne-500/15 text-champagne-600 dark:text-champagne-400">ADMIN</span>` : ''}
                   </div>
-                  <p class="text-xs font-bold text-on-surface truncate mt-0.5">${FormatUtil.escapeHtml(user.email || user.username)}</p>
+                  <p class="text-xs font-semibold text-lux-ink truncate mt-0.5">${FormatUtil.escapeHtml(user.email || user.username)}</p>
                 </div>
                 
                 <div class="py-1">
                   ${isAdmin ? `
-                    <a href="/admin/index.html" class="flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-electric-blue hover:bg-electric-blue/10 transition-colors">
+                    <a href="/admin/index.html" class="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-lux-accent hover:bg-lux-studio transition-colors cursor-pointer">
                       <span class="material-symbols-outlined text-base">dashboard</span>
                       <span>Bảng Quản trị Admin</span>
                     </a>
                   ` : ''}
                   
-                  <a href="/pages/profile.html" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-low transition-colors">
-                    <span class="material-symbols-outlined text-base text-outline">person</span>
+                  <a href="/pages/profile.html" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-lux-ink hover:bg-lux-studio transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-base text-lux-muted">person</span>
                     <span>Hồ sơ cá nhân</span>
                   </a>
 
-                  <a href="/pages/my-orders.html" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-low transition-colors">
-                    <span class="material-symbols-outlined text-base text-outline">inventory_2</span>
+                  <a href="/pages/my-orders.html" class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-lux-ink hover:bg-lux-studio transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-base text-lux-muted">inventory_2</span>
                     <span>Đơn hàng của tôi</span>
                   </a>
                 </div>
 
                 <div class="pt-1 border-t border-subtle">
-                  <button onclick="AuthService.logout()" class="w-full text-left flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-error hover:bg-red-50 transition-colors">
+                  <button onclick="AuthService.logout()" class="w-full text-left flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-error hover:bg-red-500/10 transition-colors cursor-pointer">
                     <span class="material-symbols-outlined text-base">logout</span>
                     <span>Đăng xuất</span>
                   </button>
@@ -191,8 +191,8 @@ const AuthService = {
       `;
     } else {
       container.innerHTML = `
-        <a href="/pages/login.html" class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-low hover:bg-electric-blue hover:text-white text-xs font-bold transition-all border border-subtle">
-          <span class="material-symbols-outlined text-lg">login</span>
+        <a href="/pages/login.html" class="inline-flex items-center gap-1.5 h-9 px-4 rounded-full btn-primary text-xs font-semibold transition-colors cursor-pointer">
+          <span class="material-symbols-outlined text-base">login</span>
           <span>Đăng nhập</span>
         </a>
       `;

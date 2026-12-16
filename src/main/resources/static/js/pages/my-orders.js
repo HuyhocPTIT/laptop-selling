@@ -25,10 +25,10 @@ function initFilterButtons() {
       currentFilter = btn.getAttribute('data-status');
 
       buttons.forEach(b => {
-        b.className = 'status-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-surface-container-lowest text-on-surface border border-subtle hover:bg-surface-container transition-all';
+        b.className = 'status-filter-btn px-4 py-1.5 rounded-full text-xs font-medium text-lux-muted hover:text-lux-ink transition-all cursor-pointer';
       });
 
-      btn.className = 'status-filter-btn px-4 py-1.5 rounded-full text-xs font-bold bg-electric-blue text-white shadow-sm transition-all';
+      btn.className = 'status-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-lux-ink text-lux-canvas transition-all cursor-pointer';
       filterAndRenderOrders();
     });
   });
@@ -106,47 +106,45 @@ function filterAndRenderOrders() {
       : '';
 
     return `
-      <div class="glass-panel bg-surface-container-lowest rounded-2xl p-5 border border-subtle ambient-shadow card-hover transition-all">
+      <div class="studio-card studio-card-hover p-6 transition-all">
         
         <!-- Header -->
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-subtle pb-4 mb-4">
           <div>
-            <div class="flex items-center gap-3">
-              <span class="font-extrabold text-sm sm:text-base text-on-surface font-['Outfit']">Đơn hàng #LP-${order.id}</span>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="font-mono font-semibold text-sm sm:text-base text-lux-ink">Đơn hàng #LP-${order.id}</span>
               ${statusBadge}
             </div>
-            <p class="text-xs text-outline mt-1">Đặt ngày: ${FormatUtil.formatDate(order.orderDate || new Date())}</p>
+            <p class="text-xs font-mono text-lux-muted mt-1">Đặt ngày: ${FormatUtil.formatDate(order.orderDate || new Date())}</p>
             ${cancelReasonHtml}
           </div>
 
           <div class="text-left sm:text-right">
-            <span class="text-xs text-outline block">Tổng giá trị:</span>
-            <span class="font-headline-xl text-lg sm:text-xl font-extrabold text-electric-blue">${FormatUtil.formatVND(order.totalAmount)}</span>
+            <span class="text-[11px] text-lux-muted block">Tổng giá trị</span>
+            <span class="font-mono text-lg sm:text-xl font-bold text-lux-ink tabular-nums">${FormatUtil.formatVND(order.totalAmount)}</span>
           </div>
         </div>
 
         <!-- Body items preview -->
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div class="flex items-center gap-4">
-            <div class="w-14 h-14 rounded-xl bg-surface-container-low flex items-center justify-center p-1 flex-shrink-0 overflow-hidden border border-subtle">
+            <div class="w-14 h-14 rounded-2xl bg-lux-studio flex items-center justify-center p-1.5 flex-shrink-0 overflow-hidden border border-subtle">
               ${thumbImg}
             </div>
             <div>
-              <p class="font-bold text-xs sm:text-sm text-on-surface">${FormatUtil.escapeHtml(firstItem.productName || 'Sản phẩm HuyCom')} ${items.length > 1 ? `và +${items.length - 1} sản phẩm khác` : ''}</p>
-              <p class="text-xs text-outline">Số lượng: ${itemCount} thiết bị • Giao tới: ${FormatUtil.escapeHtml(order.shippingAddress || '')}</p>
+              <p class="font-semibold text-sm text-lux-ink">${FormatUtil.escapeHtml(firstItem.productName || 'Sản phẩm HuyCom')} ${items.length > 1 ? `và +${items.length - 1} sản phẩm khác` : ''}</p>
+              <p class="text-xs text-lux-muted mt-0.5">Số lượng: ${itemCount} thiết bị · ${FormatUtil.escapeHtml(order.shippingAddress || '')}</p>
             </div>
           </div>
 
           <div class="flex items-center gap-2 w-full sm:w-auto">
             ${isCancelable ? `
-              <button onclick="handleCancelOrder(${order.id})" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl border border-red-500/30 text-red-500 hover:bg-red-500 hover:text-white font-bold text-xs transition-all flex items-center justify-center gap-1">
-                <span class="material-symbols-outlined text-sm">cancel</span>
+              <button type="button" onclick="handleCancelOrder(${order.id})" class="flex-1 sm:flex-initial px-4 py-2 rounded-full border border-red-500/30 text-red-500 hover:bg-red-500 hover:text-white font-semibold text-xs transition-colors flex items-center justify-center gap-1 cursor-pointer">
                 <span>Hủy đơn</span>
               </button>
             ` : ''}
-            <a href="/pages/order-detail.html?id=${order.id}" class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl border border-electric-blue text-electric-blue hover:bg-electric-blue hover:text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5">
-              <span>Chi tiết</span>
-              <span class="material-symbols-outlined text-base">arrow_forward</span>
+            <a href="/pages/order-detail.html?id=${order.id}" class="flex-1 sm:flex-initial px-5 py-2 rounded-full btn-secondary text-xs text-center cursor-pointer">
+              Chi tiết →
             </a>
           </div>
         </div>
